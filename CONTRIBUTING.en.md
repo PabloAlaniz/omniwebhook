@@ -89,6 +89,21 @@ so that an example is not left using an API that has already changed:
 pnpm check:docs
 ```
 
+## The documentation site
+
+The guides, the specification and this file are published on a
+[site](https://pabloalaniz.github.io/omniwebhook/en/) built with VitePress. The Markdown files are
+not moved or reshaped: they still read fine on GitHub, with relative links between files. To see it
+on your machine:
+
+```bash
+pnpm docs:dev       # reloads on save
+pnpm docs:build     # the same thing continuous integration runs
+```
+
+The build fails if a link points to a file that does not exist. A new page in `docs/` is published
+on its own; for it to show up in the menu, add it to `docs/.vitepress/config.mts`.
+
 ## Runnable examples
 
 The receivers in [`examples/`](examples/) are tested too: the checker starts each one and sends

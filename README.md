@@ -171,6 +171,8 @@ Los demás extras de Python (`httpx`, `starlette`, `django`, `postgres`, `firest
 
 ## Documentación
 
+Todo esto se lee mejor en el [sitio de documentación](https://pabloalaniz.github.io/omniwebhook/), con buscador.
+
 | | |
 |---|---|
 | [Guía para recibir](docs/recibir.md) | Esquemas, almacenes, claves de evento y respuestas |

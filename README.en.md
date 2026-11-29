@@ -174,6 +174,8 @@ The other Python extras (`httpx`, `starlette`, `django`, `postgres`, `firestore`
 
 ## Documentation
 
+All of this reads better on the [documentation site](https://pabloalaniz.github.io/omniwebhook/en/), which has search.
+
 | | |
 |---|---|
 | [Receiving guide](docs/en/recibir.md) | Schemes, stores, event keys and responses |

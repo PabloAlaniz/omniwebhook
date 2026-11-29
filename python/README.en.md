@@ -98,9 +98,9 @@ standard_scheme(secrets=[secreto], signer=native_signer)
 
 ## Documentation
 
-- [Receiving guide](https://github.com/PabloAlaniz/omniwebhook/blob/main/docs/en/recibir.md)
-- [Sending guide](https://github.com/PabloAlaniz/omniwebhook/blob/main/docs/en/emitir.md)
-- [Specification](https://github.com/PabloAlaniz/omniwebhook/blob/main/spec/SPEC.en.md)
+- [Receiving guide](https://pabloalaniz.github.io/omniwebhook/en/recibir)
+- [Sending guide](https://pabloalaniz.github.io/omniwebhook/en/emitir)
+- [Specification](https://pabloalaniz.github.io/omniwebhook/en/especificacion)
 - [Repository](https://github.com/PabloAlaniz/omniwebhook#readme)
 
 ## License

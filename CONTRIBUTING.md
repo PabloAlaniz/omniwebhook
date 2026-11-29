@@ -87,6 +87,21 @@ lenguaje, para que un ejemplo no quede usando una API que ya cambió:
 pnpm check:docs
 ```
 
+## El sitio de documentación
+
+Las guías, la especificación y este archivo se publican en un
+[sitio](https://pabloalaniz.github.io/omniwebhook/) armado con VitePress. Los Markdown no se mueven
+ni cambian de forma: se siguen leyendo en GitHub, con enlaces relativos entre archivos. Para verlo
+en tu máquina:
+
+```bash
+pnpm docs:dev       # con recarga al guardar
+pnpm docs:build     # lo mismo que corre la integración continua
+```
+
+La construcción falla si un enlace apunta a un archivo que no existe. Una página nueva en `docs/`
+se publica sola; para que aparezca en el menú hay que sumarla a `docs/.vitepress/config.mts`.
+
 ## Ejemplos ejecutables
 
 Los receptores de [`examples/`](examples/) también se prueban: el comprobador levanta cada uno y le

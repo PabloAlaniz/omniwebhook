@@ -167,6 +167,8 @@ Python 的其他可选依赖（`httpx`、`starlette`、`django`、`postgres`、`
 
 ## 文档
 
+这些内容在[文档站点](https://pabloalaniz.github.io/omniwebhook/en/)上阅读更方便，并支持搜索。
+
 以下文档为英文；西班牙语原文位于相同的目录中。
 
 | | |

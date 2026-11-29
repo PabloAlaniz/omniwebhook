@@ -40,6 +40,7 @@ PAIRS = [
     Pair("README.md", "README.zh-CN.md", code_from="README.en.md"),
     Pair("README.md", "README.pt-BR.md", code_from="README.en.md"),
     Pair("spec/SPEC.md", "spec/SPEC.en.md", exact_code=True),
+    Pair("docs/index.md", "docs/en/index.md"),
     Pair("docs/recibir.md", "docs/en/recibir.md"),
     Pair("docs/emitir.md", "docs/en/emitir.md"),
     Pair("docs/telemetria.md", "docs/en/telemetria.md"),

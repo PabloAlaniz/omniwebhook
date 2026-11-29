@@ -18,3 +18,7 @@ ts/LICENSE
 
 # Archivos temporales del comprobador de ejemplos
 .docscheck/
+
+# El sitio de documentación
+docs/.vitepress/dist/
+docs/.vitepress/cache/
