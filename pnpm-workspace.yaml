@@ -4,3 +4,6 @@ packages:
 onlyBuiltDependencies:
   - esbuild
   - "@biomejs/biome"
+overrides:
+  # typedoc pide una versión de minimatch con un aviso de seguridad abierto.
+  "typedoc>minimatch": ^11.0.1
