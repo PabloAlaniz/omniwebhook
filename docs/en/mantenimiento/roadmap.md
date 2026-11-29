@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Translation.** This is a translation of the [Spanish original](../roadmap.md). If the two disagree, the Spanish text wins.
+> **Translation.** This is a translation of the [Spanish original](../../mantenimiento/roadmap.md). If the two disagree, the Spanish text wins.
 
 Three two-week sprints. Each one closes with a published minor version and leaves the repository
 in a state that is coherent on its own: if the next one is delayed, the previous one is still useful.
@@ -10,9 +10,9 @@ afterwards inherits that base. Then the places where you can receive are widened
 almost everyone who adopts the package comes in. Last, sending is completed, which is what asks for
 the most new design.
 
-The rules in [CONTRIBUTING.md](../../CONTRIBUTING.en.md) apply to every item: a change in
+The rules in [CONTRIBUTING.md](../../../CONTRIBUTING.en.md) apply to every item: a change in
 behavior starts in the specification and in the vectors, reaches both packages in the same
-pull request, and a new design decision is a new file in [`adr/`](../adr/).
+pull request, and a new design decision is a new file in [`adr/`](../../adr/).
 
 | Sprint | Theme | What changes for whoever uses the package |
 |---|---|---|
@@ -72,7 +72,7 @@ for the limits that are implicit today to be in the specification.
 ### Project health
 
 - Issue templates (bug, new scheme, proposal) and a pull request template with the checklist from
-  [CONTRIBUTING.md](../../CONTRIBUTING.en.md).
+  [CONTRIBUTING.md](../../../CONTRIBUTING.en.md).
 - Code of conduct and a file of review owners.
 - Written compatibility policy: what is public API, which versions of Node and of Python are
   supported and for how long, and how a deprecation is announced before 1.0.
@@ -91,13 +91,13 @@ you already have, and for testing that integration not to require writing the si
 ### Entry adapters
 
 The problem they solve is always the same and is already named in the
-[guide to receiving](recibir.md): getting to the raw body. Each adapter is a separate entry
+[guide to receiving](../recibir.md): getting to the raw body. Each adapter is a separate entry
 module, with no mandatory dependency.
 
 - **Done. TypeScript:** Node's `IncomingMessage` and `ServerResponse` (covers the frameworks
   built on top of them) and a helper for the frameworks that already hand over the body as a `Buffer`.
 - **Done. Python:** WSGI (covers Flask and any other) and Django.
-- **Done. Runnable examples** in [`examples/`](../../examples/): `node:http`, WSGI, Starlette and
+- **Done. Runnable examples** in [`examples/`](../../../examples/): `node:http`, WSGI, Starlette and
   Django. Continuous integration (CI) starts each one and sends it a signed event, the same one
   repeated and one with another secret. **Pending:** one for the Fetch API inside a Worker, which
   goes together with the smoke test in Workers from sprint 1.
@@ -108,7 +108,7 @@ module, with no mandatory dependency.
   format, `v2a` (Ed25519 over the SHA-256 of the content, with the endpoint identifier
   in front); the previous one, `v1a`, is obsolete and is not implemented. It is a separate scheme,
   `standard-v2a`, and in Python it uses `cryptography` as an optional dependency. See
-  [decision 0007](adr/0007-firma-asimetrica.md).
+  [decision 0007](../adr/0007-firma-asimetrica.md).
 - **Three of four done. Four more senders**, chosen by demand and for covering variants that
   are not there today. Done: timestamp in a separate header with a version prefix (Slack), HMAC
   in base64 over the body (Shopify) and a public key per sender (Discord). Postponed, outside
@@ -128,7 +128,7 @@ module, with no mandatory dependency.
 - **Done. Store on top of any key-value store with expiry.** A single store against a
   port of three methods, with clients for DynamoDB and Workers KV, and an in-memory one as a
   reference. It says which guarantee it gives: full if the client writes conditionally, reduced if
-  not. See [decision 0008](adr/0008-almacen-clave-valor.md). **Pending:** test the
+  not. See [decision 0008](../adr/0008-almacen-clave-valor.md). **Pending:** test the
   DynamoDB and Workers KV clients against the service; today they run against in-memory doubles.
 
 ### Testing helpers
@@ -171,7 +171,7 @@ asymmetric signature when sending, telemetry and, last, documentation in English
   integrator's transaction. Adapters: memory and PostgreSQL.
 - **Done. Dispatching a batch.** `DispatchDue` claims what is pending and already due, makes one
   attempt per delivery and closes it with the outcome. It brings no loop and no scheduler. See
-  [decision 0009](adr/0009-bandeja-de-salida.md). **Pending:** outbox on SQLite.
+  [decision 0009](../adr/0009-bandeja-de-salida.md). **Pending:** outbox on SQLite.
 - **Pending. Order and concurrency per endpoint.** A cap on simultaneous deliveries per endpoint,
   so as not to knock over a slow receiver.
 
@@ -199,7 +199,7 @@ asymmetric signature when sending, telemetry and, last, documentation in English
 - **Done. Asymmetric signature when sending.** `standardKeySigner` signs with a private key; the
   receiver keeps the public one. A combined signer sends both signatures together to migrate. The
   package generates pairs and derives the public key. See
-  [decision 0010](adr/0010-firma-asimetrica-al-emitir.md).
+  [decision 0010](../adr/0010-firma-asimetrica-al-emitir.md).
 - **Postponed. Dated rotation.** A previous secret stops signing on its own after a deadline, instead of
   depending on someone removing it from the list.
 
@@ -208,7 +208,7 @@ asymmetric signature when sending, telemetry and, last, documentation in English
 - **Done. Telemetry with [OpenTelemetry](https://opentelemetry.io/)**, as optional
   adapters: metrics of receptions by outcome and of attempts by class and status, with their
   duration, and one HTTP client span per attempt with the attributes of the semantic
-  conventions. The names are the same in both packages. See the [guide](telemetria.md).
+  conventions. The names are the same in both packages. See the [guide](../telemetria.md).
 - **Done. Trace context propagation** in the `traceparent` header.
 
 ### Documentation to get to 1.0

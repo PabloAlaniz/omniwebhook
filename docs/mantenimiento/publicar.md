@@ -5,7 +5,7 @@ Los dos paquetes llevan siempre la misma versión y se publican juntos.
 ## El circuito
 
 1. Cada commit en `main` sigue [Conventional Commits](https://www.conventionalcommits.org/es/).
-2. El workflow [`release.yml`](../.github/workflows/release.yml) mantiene abierto un pull request
+2. El workflow [`release.yml`](../../.github/workflows/release.yml) mantiene abierto un pull request
    con la próxima versión y el CHANGELOG, calculados a partir de esos commits.
 3. Integrar ese pull request crea el tag y la versión en GitHub.
 4. El mismo workflow publica en npm y en PyPI desde ese tag, después de correr los tests.

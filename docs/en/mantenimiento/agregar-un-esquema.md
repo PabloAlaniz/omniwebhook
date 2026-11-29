@@ -1,6 +1,6 @@
 # How to add a signature scheme
 
-> **Translation.** This is a translation of the [Spanish original](../agregar-un-esquema.md). If the two disagree, the Spanish text wins.
+> **Translation.** This is a translation of the [Spanish original](../../mantenimiento/agregar-un-esquema.md). If the two disagree, the Spanish text wins.
 
 A scheme is an adapter: it knows how to read a sender's request, compute the signature that should
 have arrived and say what the event key is. The order of the checks, the constant-time
@@ -10,7 +10,7 @@ Adding one does not touch the core. It goes in this order.
 
 ## 1. Write it in the specification
 
-Add a section to [`spec/SPEC.en.md`](../../spec/SPEC.en.md), next to the other schemes, with the
+Add a section to [`spec/SPEC.en.md`](../../../spec/SPEC.en.md), next to the other schemes, with the
 sender's public documentation in front of you. It has to answer:
 
 - which headers or parameters it requires and which are optional;
@@ -25,7 +25,7 @@ generic `hmac-body` scheme already covers it with configuration.
 
 ## 2. Add the vectors
 
-The vectors are generated with [`tools/gen_vectors.py`](../../tools/gen_vectors.py), which is a
+The vectors are generated with [`tools/gen_vectors.py`](../../../tools/gen_vectors.py), which is a
 separate implementation of the specification. Add:
 
 - the verification of the scheme in the `check` function;
@@ -53,8 +53,8 @@ With the vectors generated, the tests of both packages already fail. The adapter
 | The expected signature | Compute, for a key, the signature that should have arrived |
 
 In TypeScript it is an object that is passed to `schemeVerifier`
-([`ts/src/adapters/schemes/`](../../ts/src/adapters/schemes/)); in Python, a class that is passed to
-`scheme_verifier` ([`python/src/omniwebhook/adapters/schemes/`](../../python/src/omniwebhook/adapters/schemes/)).
+([`ts/src/adapters/schemes/`](../../../ts/src/adapters/schemes/)); in Python, a class that is passed to
+`scheme_verifier` ([`python/src/omniwebhook/adapters/schemes/`](../../../python/src/omniwebhook/adapters/schemes/)).
 The Stripe scheme is the shortest example with a timestamp; the GitHub one, without it.
 
 Rules worth following:
@@ -81,7 +81,7 @@ pnpm test:interop               # both give the same answer
 ```
 
 Add the scheme to the list in `tools/interop.py` so that the random variations cover it
-too, and to the table in the [guide to receiving](recibir.md).
+too, and to the table in the [guide to receiving](../recibir.md).
 
 If the scheme signs, also add it to the testing helpers (`ts/src/testing.ts`,
 `python/src/omniwebhook/testing.py`) and to the command line list (`ts/src/cli.ts`,

@@ -87,77 +87,98 @@ function decisions(folder: string): DefaultTheme.SidebarItem[] {
     }));
 }
 
-const sidebarEs: DefaultTheme.SidebarItem[] = [
+// El menú es uno solo: cada entrada lleva su texto en español y en inglés.
+type Entry = [es: string, en: string, link: string];
+type Group = { es: string; en: string; collapsed?: boolean; entries: Entry[] };
+
+const MENU: Group[] = [
   {
-    text: 'Guías',
-    items: [
-      { text: 'Recibir', link: '/recibir' },
-      { text: 'Emitir', link: '/emitir' },
-      { text: 'Telemetría', link: '/telemetria' },
-      { text: 'Ejemplos', link: '/ejemplos' },
+    es: 'Recibir',
+    en: 'Receiving',
+    entries: [
+      ['Cómo funciona', 'How it works', 'recibir'],
+      ['El cuerpo crudo y tu framework', 'The raw body and your framework', 'recibir/frameworks'],
+      ['Esquemas de firma', 'Signature schemes', 'recibir/esquemas'],
+      ['Almacenes de reservas', 'Idempotency stores', 'recibir/almacenes'],
+      ['Qué responder', 'What to respond', 'recibir/resultados'],
+      ['Validar el payload y medir', 'Validating and measuring', 'recibir/validar-y-medir'],
     ],
   },
   {
-    text: 'Referencia',
-    items: [
-      { text: 'Especificación', link: '/especificacion' },
-      { text: 'Compatibilidad', link: '/compatibilidad' },
-      { text: 'Seguridad', link: '/seguridad' },
-      { text: 'Registro de cambios', link: `${GITHUB}/blob/main/CHANGELOG.md` },
+    es: 'Emitir',
+    en: 'Sending',
+    entries: [
+      ['Cómo funciona', 'How it works', 'emitir'],
+      ['La bandeja de salida', 'The outbox', 'emitir/bandeja-de-salida'],
+      ['Suscripciones', 'Subscriptions', 'emitir/suscripciones'],
+      ['Destinos caídos', 'Endpoints that are down', 'emitir/salud-de-destinos'],
+      ['Estados y reintentos', 'States and retries', 'emitir/estados-y-reintentos'],
+      ['Política de URLs de destino', 'Destination URL policy', 'emitir/seguridad-de-destinos'],
+      ['El registro de entregas', 'The delivery ledger', 'emitir/registro-de-entregas'],
+      ['La firma', 'Signing', 'emitir/firma'],
+      ['Cabeceras, tamaño y respuesta', 'Headers, size and response', 'emitir/limites'],
     ],
   },
   {
-    text: 'Decisiones de arquitectura',
+    es: 'Herramientas',
+    en: 'Tools',
+    entries: [
+      ['Probar tu integración', 'Testing your integration', 'probar'],
+      ['Línea de comandos', 'Command line', 'cli'],
+      ['Telemetría', 'Telemetry', 'telemetria'],
+      ['Ejemplos', 'Examples', 'ejemplos'],
+      ['Sincrónico o asincrónico, en Python', 'Sync or async, in Python', 'python-sync-async'],
+    ],
+  },
+  {
+    es: 'Referencia',
+    en: 'Reference',
+    entries: [
+      ['Especificación', 'Specification', 'especificacion'],
+      ['Compatibilidad', 'Compatibility', 'compatibilidad'],
+      ['Seguridad', 'Security', 'seguridad'],
+      ['Registro de cambios', 'Changelog', `${GITHUB}/blob/main/CHANGELOG.md`],
+    ],
+  },
+  {
+    es: 'Mantenimiento',
+    en: 'Maintenance',
     collapsed: true,
-    items: [{ text: 'Índice', link: '/adr/' }, ...decisions('docs/adr')],
-  },
-  {
-    text: 'El proyecto',
-    items: [
-      { text: 'Contribuir', link: '/contribuir' },
-      { text: 'Agregar un esquema de firma', link: '/agregar-un-esquema' },
-      { text: 'Publicar una versión', link: '/publicar' },
-      { text: 'Hoja de ruta', link: '/roadmap' },
-      { text: 'Criterios de la 1.0', link: '/criterios-1.0' },
+    entries: [
+      ['Contribuir', 'Contributing', 'contribuir'],
+      ['Agregar un esquema de firma', 'Adding a signature scheme', 'mantenimiento/agregar-un-esquema'],
+      ['Publicar una versión', 'Publishing a version', 'mantenimiento/publicar'],
+      ['Hoja de ruta', 'Roadmap', 'mantenimiento/roadmap'],
+      ['Criterios de la 1.0', '1.0 criteria', 'mantenimiento/criterios-1.0'],
     ],
   },
 ];
 
-const sidebarEn: DefaultTheme.SidebarItem[] = [
-  {
-    text: 'Guides',
-    items: [
-      { text: 'Receiving', link: '/en/recibir' },
-      { text: 'Sending', link: '/en/emitir' },
-      { text: 'Telemetry', link: '/en/telemetria' },
-      { text: 'Examples', link: '/en/ejemplos' },
-    ],
-  },
-  {
-    text: 'Reference',
-    items: [
-      { text: 'Specification', link: '/en/especificacion' },
-      { text: 'Compatibility', link: '/en/compatibilidad' },
-      { text: 'Security', link: '/en/seguridad' },
-      { text: 'Changelog', link: `${GITHUB}/blob/main/CHANGELOG.md` },
-    ],
-  },
-  {
-    text: 'Architecture decisions',
+function sidebar(language: 'es' | 'en'): DefaultTheme.SidebarItem[] {
+  const prefix = language === 'es' ? '/' : '/en/';
+  const groups: DefaultTheme.SidebarItem[] = MENU.map((group) => ({
+    text: group[language],
+    collapsed: group.collapsed,
+    items: group.entries.map(([es, en, link]) => ({
+      text: language === 'es' ? es : en,
+      link: link.startsWith('https:') ? link : `${prefix}${link}`,
+    })),
+  }));
+  const folder = language === 'es' ? 'docs/adr' : 'docs/en/adr';
+  // Las decisiones van antes del mantenimiento, y salen de los archivos que haya.
+  groups.splice(groups.length - 1, 0, {
+    text: language === 'es' ? 'Decisiones de arquitectura' : 'Architecture decisions',
     collapsed: true,
-    items: [{ text: 'Index', link: '/en/adr/' }, ...decisions('docs/en/adr')],
-  },
-  {
-    text: 'The project',
     items: [
-      { text: 'Contributing', link: '/en/contribuir' },
-      { text: 'Adding a signature scheme', link: '/en/agregar-un-esquema' },
-      { text: 'Publishing a version', link: '/en/publicar' },
-      { text: 'Roadmap', link: '/en/roadmap' },
-      { text: '1.0 criteria', link: '/en/criterios-1.0' },
+      { text: language === 'es' ? 'Índice' : 'Index', link: `${prefix}adr/` },
+      ...decisions(folder),
     ],
-  },
-];
+  });
+  return groups;
+}
+
+// Dos bloques seguidos, uno en cada lenguaje, son el mismo ejemplo: se muestran en pestañas.
+const LANGUAGES: Record<string, string> = { ts: 'TypeScript', python: 'Python' };
 
 export default defineConfig({
   title: 'omniwebhook',
@@ -187,6 +208,35 @@ export default defineConfig({
 
   markdown: {
     config(md) {
+      md.core.ruler.push('language_pairs', (state) => {
+        const grouped: typeof state.tokens = [];
+        for (let index = 0; index < state.tokens.length; index++) {
+          const first = state.tokens[index];
+          const second = state.tokens[index + 1];
+          const pair =
+            first?.type === 'fence' &&
+            second?.type === 'fence' &&
+            first.info.trim() in LANGUAGES &&
+            second.info.trim() in LANGUAGES &&
+            first.info.trim() !== second.info.trim();
+          if (!first) continue;
+          if (!pair || !second) {
+            grouped.push(first);
+            continue;
+          }
+          const open = new state.Token('container_code-group_open', 'div', 1);
+          const close = new state.Token('container_code-group_close', 'div', -1);
+          open.block = true;
+          close.block = true;
+          for (const fence of [first, second]) {
+            fence.info = `${fence.info.trim()} [${LANGUAGES[fence.info.trim()]}]`;
+          }
+          grouped.push(open, first, second, close);
+          index++;
+        }
+        state.tokens = grouped;
+      });
+
       // Los enlaces se escriben relativos al archivo, como los resuelve GitHub. Acá se
       // traducen a la dirección del sitio, o a GitHub si apuntan a algo que no es una página.
       const render = md.renderer.rules.link_open;
@@ -214,7 +264,7 @@ export default defineConfig({
           { text: 'Emitir', link: '/emitir' },
           { text: 'Especificación', link: '/especificacion' },
         ],
-        sidebar: sidebarEs,
+        sidebar: sidebar('es'),
         outline: { label: 'En esta página', level: [2, 3] },
         docFooter: { prev: 'Anterior', next: 'Siguiente' },
         lastUpdated: { text: 'Última actualización' },
@@ -248,7 +298,7 @@ export default defineConfig({
           { text: 'Sending', link: '/en/emitir' },
           { text: 'Specification', link: '/en/especificacion' },
         ],
-        sidebar: sidebarEn,
+        sidebar: sidebar('en'),
         outline: { level: [2, 3] },
         editLink: {
           pattern: `${GITHUB}/edit/main/:path`,

@@ -32,6 +32,19 @@ procesar dos veces, un reintento a mano. `omniwebhook` separa las reglas de todo
 2. **Cada evento produce efecto una sola vez.** El evento se reserva antes de procesarlo. Si el
    procesamiento falla, la reserva se libera para que el reintento del emisor funcione.
 
+## Instalación
+
+```bash
+npm install omniwebhook                   # TypeScript
+npm install standardwebhooks              # sólo para omniwebhook/standard
+
+pip install omniwebhook                   # Python
+pip install "omniwebhook[standard]"       # con la librería de referencia de Standard Webhooks
+```
+
+Los demás extras de Python (`httpx`, `starlette`, `django`, `postgres`, `firestore`, `ed25519`,
+`otel`) están descritos en el [README del paquete](python/README.md).
+
 ## Recibir
 
 TypeScript, en cualquier entorno con la API Fetch:
@@ -156,36 +169,31 @@ Los de Redis también comparten las reservas: corren los mismos scripts.
 Lo mismo pasa con el registro de entregas: los intentos que registra uno los lee el otro. Y lo
 mismo con SQLite.
 
-## Instalación
-
-```bash
-npm install omniwebhook                   # TypeScript
-npm install standardwebhooks              # sólo para omniwebhook/standard
-
-pip install omniwebhook                   # Python
-pip install "omniwebhook[standard]"       # con la librería de referencia de Standard Webhooks
-```
-
-Los demás extras de Python (`httpx`, `starlette`, `django`, `postgres`, `firestore`, `ed25519`,
-`otel`) están descritos en el [README del paquete](python/README.md).
-
 ## Documentación
 
 Todo esto se lee mejor en el [sitio de documentación](https://pabloalaniz.github.io/omniwebhook/), con buscador.
+
+### Para usar el paquete
 
 | | |
 |---|---|
 | [Guía para recibir](docs/recibir.md) | Esquemas, almacenes, claves de evento y respuestas |
 | [Guía para emitir](docs/emitir.md) | Firma, política de URLs, reintentos, bandeja de salida y salud de destinos |
+| [Probar y depurar](docs/probar.md) | Pedidos firmados para tus tests y el comando `omniwebhook` |
 | [Telemetría](docs/telemetria.md) | Métricas y trazas con OpenTelemetry |
 | [Ejemplos](examples/README.md) | Receptores mínimos y una bandeja de salida, probados en la integración continua |
-| [Cómo agregar un esquema de firma](docs/agregar-un-esquema.md) | De la especificación al adaptador |
 | [Especificación](spec/SPEC.md) | El comportamiento que comparten todos los paquetes |
-| [Decisiones de arquitectura](docs/adr/README.md) | Por qué está hecho así |
-| [Cómo se publica una versión](docs/publicar.md) | El circuito de versiones y la publicación de confianza |
 | [Compatibilidad](docs/compatibilidad.md) | Qué es estable, qué entornos se soportan y cómo se avisa un cambio |
-| [Hoja de ruta](docs/roadmap.md) | Qué está hecho y qué falta |
-| [Criterios de la 1.0](docs/criterios-1.0.md) | Qué tiene que pasar para congelar la API |
+
+### Para entender y contribuir
+
+| | |
+|---|---|
+| [Decisiones de arquitectura](docs/adr/README.md) | Por qué está hecho así |
+| [Cómo agregar un esquema de firma](docs/mantenimiento/agregar-un-esquema.md) | De la especificación al adaptador |
+| [Cómo se publica una versión](docs/mantenimiento/publicar.md) | El circuito de versiones y la publicación de confianza |
+| [Hoja de ruta](docs/mantenimiento/roadmap.md) | Qué está hecho y qué falta |
+| [Criterios de la 1.0](docs/mantenimiento/criterios-1.0.md) | Qué tiene que pasar para congelar la API |
 
 ## Estructura del repositorio
 
