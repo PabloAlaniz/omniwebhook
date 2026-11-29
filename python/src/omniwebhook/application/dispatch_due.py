@@ -78,6 +78,16 @@ class DisabledEndpoint:
 
 @dataclass(frozen=True, slots=True)
 class DispatchResult:
+    """Cómo terminó el despacho de una tanda (sección 8.5).
+
+    - `dispatched`: las entregas que se intentaron o se cancelaron, una por entrada.
+    - `failures`: las que no llegaron a intentarse por un error. No se cierran: vuelven a salir al
+      vencer la toma.
+    - `disabled`: los destinos que quedaron para deshabilitar, una vez cada uno. Vacío sin `health`.
+
+    Los tres están vacíos por defecto.
+    """
+
     dispatched: Sequence[Dispatched] = field(default_factory=tuple)
     failures: Sequence[DispatchFailure] = field(default_factory=tuple)
     disabled: Sequence[DisabledEndpoint] = field(default_factory=tuple)

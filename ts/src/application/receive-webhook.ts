@@ -29,8 +29,17 @@ export interface ValidatedEvent<T> extends VerifiedEvent {
 /** El evento que recibe quien procesa: con payload sólo si se configuró un validador. */
 export type ReceivedEvent<T> = [T] extends [never] ? VerifiedEvent : ValidatedEvent<T>;
 
+/**
+ * La función que procesa el evento. Corre sólo si el pedido se verificó y el evento quedó
+ * reservado. Si lanza, la recepción termina en `failed` y la reserva se libera.
+ */
 export type EventHandler<T = never> = (event: ReceivedEvent<T>) => void | Promise<void>;
 
+/**
+ * Cómo terminó una recepción (sección 6.2). `outcome` dice qué pasó; salvo en `too_large` y en
+ * los rechazos de la verificación, viene la clave del evento. `failed` trae el error que lanzó
+ * la función que procesa.
+ */
 export type Reception =
   | { readonly outcome: 'ok' | 'duplicate' | 'in_progress'; readonly eventKey: string }
   | { readonly outcome: 'failed'; readonly eventKey: string; readonly error: unknown }
@@ -43,19 +52,36 @@ export type Reception =
     }
   | Rejected;
 
+/** Lo que necesita `ReceiveWebhook`: los puertos y las opciones de la recepción. */
 export interface ReceiveWebhookDependencies<T = never> {
+  /** El esquema de firma del emisor: comprueba el origen de cada pedido. */
   readonly verifier: Verifier;
+  /** El almacén de reservas: recuerda qué eventos ya se procesaron. */
   readonly store: IdempotencyStore;
+  /** La hora, en segundos, para los plazos de las reservas. */
   readonly clock: Clock;
+  /** Genera el token de cada reserva. */
   readonly tokens: TokenGenerator;
+  /**
+   * Cuánto dura una reserva, en segundos. Tiene que ser más de lo que puede tardar el
+   * procesamiento: una vez vencida, otro proceso puede tomar el evento. Por defecto, 300.
+   */
   readonly leaseSeconds?: number;
+  /**
+   * Cuánto se recuerda un evento ya procesado, en segundos. Tiene que cubrir la ventana en la
+   * que el emisor reintenta. Por defecto, 604 800 (siete días).
+   */
   readonly retentionSeconds?: number;
-  /** El tamaño máximo del cuerpo, en bytes. Uno más grande termina en `too_large` sin verificarse. */
+  /**
+   * El tamaño máximo del cuerpo, en bytes. Uno más grande termina en `too_large` sin
+   * verificarse. Por defecto, 1 048 576 (1 MiB).
+   */
   readonly maxBodyBytes?: number;
   /** Reemplaza la clave del evento por una propia, calculada del pedido ya verificado. */
   readonly eventKey?: (event: VerifiedEvent) => string;
   /** Recibe el resultado y la duración de cada recepción (sección 6.4). Necesita `timer`. */
   readonly observer?: ReceptionObserver;
+  /** Mide la duración que recibe `observer`. */
   readonly timer?: Timer;
   /**
    * Valida el payload después de verificar y antes de reservar. Uno que no es JSON o que el
@@ -99,6 +125,13 @@ export class ReceiveWebhook<T = never> {
     }
   }
 
+  /**
+   * Recibe un pedido y devuelve cómo terminó. `handler` corre sólo si el pedido se verificó y el
+   * evento quedó reservado; cuando termina, el evento se da por procesado.
+   *
+   * Un pedido inválido no lanza, y un `handler` que lanza tampoco: termina en `failed`, con el
+   * error adjunto. Un error del almacén de reservas sí se propaga.
+   */
   async execute(request: IncomingRequest, handler: EventHandler<T>): Promise<Reception> {
     const { observer, timer } = this.deps;
     if (observer === undefined || timer === undefined) return this.receive(request, handler);

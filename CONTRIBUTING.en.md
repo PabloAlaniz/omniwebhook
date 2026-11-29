@@ -101,6 +101,10 @@ pnpm docs:dev       # reloads on save
 pnpm docs:build     # the same thing continuous integration runs
 ```
 
+The API reference is not written by hand: it comes from the comments in the code (TSDoc and
+docstrings) every time the site is built. `pnpm check:api` fails if a public class, function or
+option does not have one.
+
 The build fails if a link points to a file that does not exist. A new page in `docs/` is published
 on its own; for it to show up in the menu, add it to `docs/.vitepress/config.mts`.
 

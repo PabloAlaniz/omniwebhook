@@ -44,6 +44,14 @@ class TokenGenerator(Protocol):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ClaimRequest:
+    """Lo que recibe `claim` del almacén de reservas (sección 6.1).
+
+    - `key`: la clave del evento que se quiere reservar.
+    - `token`: identifica a quien reserva. `complete` y `release` sólo se aplican con el mismo.
+    - `now`: la hora actual, en segundos desde la época Unix.
+    - `lease_seconds`: cuánto dura la reserva, en segundos. Vence en `now + lease_seconds`.
+    """
+
     key: str
     token: str
     now: int
@@ -52,6 +60,15 @@ class ClaimRequest:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CompleteRequest:
+    """Lo que recibe `complete` del almacén de reservas (sección 6.1).
+
+    - `key`: la clave del evento que se terminó de procesar.
+    - `token`: el mismo con el que se hizo la reserva.
+    - `now`: la hora actual, en segundos desde la época Unix.
+    - `retention_seconds`: cuánto se recuerda el evento como procesado, en segundos. Hasta `now +
+      retention_seconds`, otro `claim` de la misma clave da `duplicate`.
+    """
+
     key: str
     token: str
     now: int
@@ -60,6 +77,12 @@ class CompleteRequest:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReleaseRequest:
+    """Lo que recibe `release` del almacén de reservas (sección 6.1): borra la reserva.
+
+    - `key`: la clave del evento cuya reserva se libera.
+    - `token`: el mismo con el que se hizo la reserva.
+    """
+
     key: str
     token: str
 
@@ -135,6 +158,16 @@ class AsyncDnsResolver(Protocol):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class TransportRequest:
+    """El POST de un intento, tal como lo recibe el transporte.
+
+    - `url`: la URL de destino.
+    - `address`: la dirección IP ya validada a la que hay que conectarse, en lugar de resolver el
+      nombre otra vez (sección 8.1).
+    - `headers`: las cabeceras a enviar, con las de la firma incluidas.
+    - `body`: el cuerpo, byte a byte como se firmó.
+    - `timeout_seconds`: el plazo del intento completo, en segundos (sección 8.2).
+    """
+
     url: str
     address: str
     """La dirección ya validada a la que hay que conectarse."""
@@ -145,12 +178,24 @@ class TransportRequest:
 
 @dataclass(frozen=True, slots=True)
 class TransportResponse:
+    """La respuesta de un intento: lo que hace falta para clasificarlo (sección 8.2).
+
+    - `status`: el estado HTTP.
+    - `retry_after`: la cabecera `retry-after` tal como llegó. Por defecto, `None`: no vino.
+    """
+
     status: int
     retry_after: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class TransportFailure:
+    """Un intento que no llegó a tener respuesta.
+
+    - `failure`: `"network"` si falló la conexión o `"timeout"` si se agotó el tiempo de espera. Los
+      dos se reintentan (sección 8.2).
+    """
+
     failure: Literal["network", "timeout"]
 
 
@@ -205,6 +250,15 @@ OutboxState = DeliveryState | Literal["cancelled"]
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EnqueueRequest:
+    """Lo que recibe `enqueue` de la bandeja de salida (sección 8.5).
+
+    - `message_id`: el identificador del mensaje.
+    - `endpoint_id`: el identificador del destino, nunca su URL. El par `(message_id, endpoint_id)`
+      es único.
+    - `payload`: el cuerpo, byte a byte como se va a enviar.
+    - `now`: la hora actual, en segundos. La entrada queda disponible desde ese momento.
+    """
+
     message_id: str
     endpoint_id: str
     payload: bytes
@@ -214,6 +268,15 @@ class EnqueueRequest:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class OutboxClaimRequest:
+    """Lo que recibe `claim` de la bandeja de salida (sección 8.5).
+
+    - `token`: identifica a quien toma las entradas. `settle` sólo se aplica con el mismo.
+    - `now`: la hora actual, en segundos.
+    - `limit`: cuántas entradas tomar, como mucho.
+    - `lease_seconds`: cuánto dura la toma, en segundos. Al vencer, otro proceso puede tomar la
+      entrada.
+    """
+
     token: str
     now: int
     limit: int
@@ -234,6 +297,17 @@ class OutboxEntry:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class SettleRequest:
+    """Lo que recibe `settle` de la bandeja de salida (sección 8.5): cierra una entrada tomada.
+
+    - `message_id`: el identificador del mensaje.
+    - `endpoint_id`: el identificador del destino.
+    - `token`: el mismo con el que se tomó la entrada.
+    - `state`: el estado en que queda. Con `"pending"` sube el número de intento y la entrada se
+      libera para más adelante; cualquier otro es final.
+    - `next_at`: desde cuándo vuelve a estar disponible, en segundos. Obligatorio con
+      `state="pending"`. Por defecto, `None`.
+    """
+
     message_id: str
     endpoint_id: str
     token: str
@@ -244,6 +318,18 @@ class SettleRequest:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RequeueRequest:
+    """Lo que recibe `requeue` de la bandeja de salida (sección 8.5).
+
+    Reenvía las entradas de un destino que se cerraron sin entregar: vuelven a quedar pendientes,
+    con el intento 1 y el mismo identificador de mensaje.
+
+    - `endpoint_id`: el destino cuyas entradas se reenvían.
+    - `since`: el comienzo del rango, en segundos. Se compara con el momento de disponibilidad de
+      cada entrada, con el borde incluido.
+    - `until`: el final del rango, en segundos, también incluido.
+    - `now`: la hora actual, en segundos. Las entradas quedan disponibles desde ese momento.
+    """
+
     endpoint_id: str
     since: int
     """El rango del momento de disponibilidad de las entradas, con los dos bordes incluidos."""

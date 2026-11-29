@@ -14,6 +14,9 @@ const MESSAGE_NUMBER_DIGITS = 20;
  *
  * El secreto es el token con el que se creó el canal. El token no cubre el cuerpo ni las demás
  * cabeceras: conviene tratar el aviso como una señal y consultar los cambios a la API.
+ *
+ * Devuelve el verificador que se le pasa a `createReceiver`. No lanza `ConfigurationError`: sin
+ * tokens, o con uno vacío, cada pedido termina en `unconfigured`.
  */
 export function googleChannelScheme(config: SchemeConfig): Verifier {
   return tokenVerifier((request) => {

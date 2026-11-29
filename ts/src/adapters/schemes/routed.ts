@@ -14,6 +14,9 @@ export interface VerifierRoute {
  * Atiende a varios emisores en una misma URL (sección 4.7). El pedido se verifica con la
  * única ruta cuya cabecera llegó: sin ninguna es `missing` y con más de una, `ambiguous`.
  * Nunca prueba un esquema después de otro.
+ *
+ * Devuelve el verificador que se le pasa a `createReceiver`. Lanza `ConfigurationError` si no
+ * hay rutas, o si una cabecera está en blanco o se repite entre rutas.
  */
 export function routedVerifier(routes: readonly VerifierRoute[]): Verifier {
   if (routes.length === 0) throw new ConfigurationError('routes no puede estar vacío');

@@ -15,6 +15,7 @@ const SECRET_PREFIX = 'whsk_';
 const PUBLIC_PREFIX = 'whpk_';
 const SEED_BYTES = 32;
 
+/** La configuración de `standardKeySigner`. */
 export interface StandardKeySignerConfig {
   /** Las claves privadas, con la forma `whsk_…`. Se manda una firma por cada una, en orden. */
   readonly secretKeys: readonly string[];
@@ -31,6 +32,10 @@ function seedOf(text: string): Uint8Array | null {
  * Firma lo que se emite con la variante asimétrica del formato, `v2a` (sección 7.1). Quien
  * recibe verifica con la clave pública y con el identificador del destino, que es parte de lo
  * que se firma.
+ *
+ * Devuelve el firmante que se le pasa a `createSender`. No lanza: sin claves, o con una que no
+ * se puede usar, la firma termina en `unconfigured` y es `execute` el que lanza
+ * `ConfigurationError`.
  */
 export function standardKeySigner(config: StandardKeySignerConfig): MessageSigner {
   const seeds = config.secretKeys.map(seedOf);

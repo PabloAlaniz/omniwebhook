@@ -39,6 +39,14 @@ class HealthPolicy:
 
 @dataclass(frozen=True, slots=True)
 class EndpointHealth:
+    """La salud de un destino (sección 8.5).
+
+    - `status`: `"healthy"` si no tiene fallos desde su última entrega, `"failing"` si los tiene y
+      `"disabled"` si conviene deshabilitarlo.
+    - `reason`: por qué conviene deshabilitarlo: `"gone"` si respondió 410, `"failing"` si lleva
+      fallando la cantidad y el tiempo de la política. Por defecto, `None`: no está `disabled`.
+    """
+
     status: Literal["healthy", "failing", "disabled"]
     reason: Literal["gone", "failing"] | None = None
     """Por qué conviene deshabilitarlo; `None` si no está `disabled`."""

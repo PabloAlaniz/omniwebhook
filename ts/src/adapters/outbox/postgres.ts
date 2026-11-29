@@ -8,6 +8,7 @@ import type {
 } from '../../application/ports';
 import { checkedTable, type SqlClient } from '../stores/postgres';
 
+/** Las opciones de `PostgresOutbox`. */
 export interface PostgresOutboxOptions {
   /** La tabla de la bandeja, con esquema opcional. Por defecto, `omniwebhook_outbox`. */
   readonly table?: string;

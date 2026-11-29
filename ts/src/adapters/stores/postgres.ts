@@ -12,9 +12,11 @@ import type { ClaimOutcome } from '../../domain/reservation';
  * parámetros `$1, $2…` y devolver las filas. Lo cumplen los clientes habituales.
  */
 export interface SqlClient {
+  /** Ejecuta una consulta con parámetros `$1, $2…` y devuelve sus filas en `rows`. */
   query(text: string, params: unknown[]): Promise<{ readonly rows: readonly unknown[] }>;
 }
 
+/** Las opciones de `PostgresIdempotencyStore`. */
 export interface PostgresStoreOptions {
   /** La tabla de reservas, con esquema opcional. Por defecto, `omniwebhook_events`. */
   readonly table?: string;
@@ -57,6 +59,7 @@ export class PostgresIdempotencyStore implements IdempotencyStore {
     this.table = checkedTable(options.table ?? DEFAULT_TABLE);
   }
 
+  /** {@inheritDoc IdempotencyStore.claim} */
   async claim({ key, token, now, leaseSeconds }: ClaimRequest): Promise<ClaimOutcome> {
     const taken = await this.client.query(
       `INSERT INTO ${this.table} AS e (key, state, token, expires_at)

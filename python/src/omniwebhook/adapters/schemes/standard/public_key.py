@@ -103,9 +103,16 @@ def standard_public_key_scheme(
 ) -> Verifier:
     """Verifica el formato Standard Webhooks con firma asimétrica `v2a`.
 
-    `public_keys` son las claves aceptadas, con la forma `whpk_…`; vale cualquiera, así se
-    rotan. `endpoint_id` es el identificador que el emisor le asignó a este destino: es
-    parte de lo que se firma y nunca se toma del pedido.
+    Lanza `ConfigurationError` si `endpoint_id` está vacío o contiene un punto, o si
+    `tolerance_seconds` no es un entero mayor que cero.
+
+    - `public_keys`: las claves aceptadas, con la forma `whpk_…`; vale cualquiera, así se rotan. Con
+      la lista vacía o con una clave que no se puede usar, todo pedido da `unconfigured`.
+    - `endpoint_id`: el identificador que el emisor le asignó a este destino: es parte de lo que se
+      firma y nunca se toma del pedido.
+    - `tolerance_seconds`: cuánto puede alejarse de ahora la marca de tiempo firmada, en segundos,
+      hacia el pasado o hacia el futuro. Por defecto, 300.
+    - `clock`: la hora actual, en segundos. Por defecto, el reloj del sistema.
     """
     if not isinstance(endpoint_id, str) or endpoint_id == "" or "." in endpoint_id:
         raise ConfigurationError("endpoint_id no puede estar vacío ni contener un punto")

@@ -69,12 +69,20 @@ def shared_token_scheme(
 ) -> Verifier:
     """Verifica a un emisor que manda un token secreto, tal cual, en una cabecera o en la URL.
 
-    Hay que dar exactamente uno entre `header` y `query`. `name` es el nombre del esquema en
-    la clave del evento. Sin `id_header`, la clave es la huella del cuerpo.
-
     El token no cubre el cuerpo ni las demás cabeceras: conviene tratar el aviso como una
     señal de cambio y consultar el recurso al emisor antes de actuar. Un token en la URL
     suele quedar en los logs de acceso.
+
+    Lanza `ConfigurationError` si no se da exactamente uno entre `header` y `query`, o si alguno de
+    los nombres está vacío.
+
+    - `secrets`: los tokens aceptados. Vale cualquiera, así se rotan. Con la lista vacía o con uno
+      vacío, todo pedido da `unconfigured`.
+    - `header`: la cabecera que trae el token. Hay que dar exactamente uno entre `header` y `query`.
+    - `query`: el parámetro de la URL que trae el token.
+    - `name`: el nombre del esquema en la clave del evento. Por defecto, `shared-token`.
+    - `id_header`: la cabecera que identifica el evento, si el emisor manda una. Por defecto,
+      `None`. Sin ella, o si no llega, la clave del evento es la huella del cuerpo.
     """
     if (header is None) == (query is None):
         raise ConfigurationError("hay que configurar header o query, y sólo uno de los dos")

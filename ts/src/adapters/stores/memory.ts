@@ -19,6 +19,7 @@ interface Entry {
 export class MemoryIdempotencyStore implements IdempotencyStore {
   private readonly entries = new Map<string, Entry>();
 
+  /** {@inheritDoc IdempotencyStore.claim} */
   async claim({ key, token, now, leaseSeconds }: ClaimRequest): Promise<ClaimOutcome> {
     const entry = this.entries.get(key);
     if (entry !== undefined && now < entry.until) {

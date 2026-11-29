@@ -13,13 +13,19 @@ import type { ClaimOutcome } from '../../domain/reservation';
  * `d1Client` y `sqliteClient` adaptan los clientes habituales.
  */
 export interface SqliteClient {
+  /** Ejecuta una sentencia con parámetros `?` y devuelve sus filas como objetos. */
   all(sql: string, params: readonly unknown[]): Promise<readonly unknown[]>;
 }
 
 /** Lo que se usa de una base D1 de Cloudflare. No depende de sus tipos. */
 export interface D1Like {
+  /** Prepara una sentencia con parámetros `?`. */
   prepare(sql: string): {
-    bind(...values: unknown[]): { all(): Promise<{ readonly results: readonly unknown[] }> };
+    /** Les da valor a los parámetros, en orden. */
+    bind(...values: unknown[]): {
+      /** Ejecuta la sentencia y devuelve sus filas en `results`. */
+      all(): Promise<{ readonly results: readonly unknown[] }>;
+    };
   };
 }
 
@@ -41,7 +47,11 @@ export function d1Client(db: D1Like): SqliteClient {
  * `better-sqlite3` y `bun:sqlite` lo cumplen.
  */
 export interface PreparedSqlite {
-  prepare(sql: string): { all(...params: never[]): unknown[] };
+  /** Prepara una sentencia con parámetros `?`. */
+  prepare(sql: string): {
+    /** Ejecuta la sentencia con esos parámetros y devuelve sus filas como objetos. */
+    all(...params: never[]): unknown[];
+  };
 }
 
 /** Adapta una base SQLite sincrónica (`node:sqlite`, `better-sqlite3`, `bun:sqlite`). */
@@ -54,6 +64,7 @@ export function sqliteClient(db: PreparedSqlite): SqliteClient {
   };
 }
 
+/** Las opciones de `SqliteIdempotencyStore`. */
 export interface SqliteStoreOptions {
   /** La tabla de reservas. Por defecto, `omniwebhook_events`. */
   readonly table?: string;
@@ -95,6 +106,7 @@ export class SqliteIdempotencyStore implements IdempotencyStore {
     this.table = checkedSqliteTable(options.table ?? DEFAULT_TABLE);
   }
 
+  /** {@inheritDoc IdempotencyStore.claim} */
   async claim({ key, token, now, leaseSeconds }: ClaimRequest): Promise<ClaimOutcome> {
     const taken = await this.client.all(
       `INSERT INTO ${this.table} AS e (key, state, token, expires_at)

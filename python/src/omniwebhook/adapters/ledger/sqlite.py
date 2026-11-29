@@ -75,6 +75,16 @@ class _Statements:
 
 
 class SqliteDeliveryLedger:
+    """Registro de entregas sobre SQLite (sección 8.4). Cada intento es una fila.
+
+    La tabla se crea con `sqlite_ledger_schema`. Cumple también `EndpointFailureSource`, así que
+    sirve como `health` del despacho. Lanza `ConfigurationError` si `table` no es un identificador
+    en minúsculas.
+
+    - `client`: quien ejecuta las sentencias, como `Sqlite3Client`.
+    - `table`: el nombre de la tabla. Por defecto, `omniwebhook_attempts`.
+    """
+
     def __init__(self, client: SqliteClient, *, table: str = DEFAULT_LEDGER_TABLE) -> None:
         self._client = client
         self._sql = _Statements(_checked_sqlite_table(table))

@@ -36,7 +36,12 @@ class _StandardMessageSigner:
 def standard_signer(*, secrets: Sequence[str], signer: StandardSigner | None = None) -> MessageSigner:
     """Arma quien firma los mensajes a emitir.
 
-    Con más de un secreto se manda una firma por cada uno, en el orden de la lista
-    (rotación). `signer` es quien calcula la firma; por defecto, la librería de referencia.
+    Lanza `ConfigurationError` si falta la librería de referencia y no se indica `signer`.
+
+    - `secrets`: los secretos con los que se firma, con la forma `whsec_…`. Con más de uno se manda
+      una firma por cada uno, en el orden de la lista (rotación). Con la lista vacía o con un
+      secreto que no se puede usar, no se firma: el resultado es `unconfigured`.
+    - `signer`: quien calcula la firma. Por defecto, la librería de referencia del formato
+      (`omniwebhook[standard]`); con `native_signer` no hace falta.
     """
     return _StandardMessageSigner(secrets, signer)

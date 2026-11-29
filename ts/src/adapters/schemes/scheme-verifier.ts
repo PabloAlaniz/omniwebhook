@@ -44,12 +44,18 @@ export interface PublicKeySchemeDefinition<R extends Reading> extends KeyedDefin
   ): boolean | Promise<boolean>;
 }
 
+/** Lo que configura cualquier esquema: los secretos con los que se comprueba la firma. */
 export interface SchemeConfig {
   /** Los secretos aceptados. La firma vale si coincide con cualquiera (rotación). */
   readonly secrets: readonly string[];
+  /**
+   * El reloj con el que se mide la tolerancia de la marca de tiempo. Por defecto, el del
+   * sistema. Un esquema sin marca de tiempo no lo usa.
+   */
   readonly clock?: Clock;
 }
 
+/** La configuración de un esquema cuya firma lleva marca de tiempo: suma la tolerancia. */
 export interface TimedSchemeConfig extends SchemeConfig {
   /** Cuánto puede alejarse de ahora la marca de tiempo, en segundos. Por defecto, 300. */
   readonly toleranceSeconds?: number;

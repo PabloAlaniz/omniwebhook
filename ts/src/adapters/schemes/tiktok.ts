@@ -12,7 +12,13 @@ interface TikTokReading extends Reading {
   readonly rawTimestamp: string;
 }
 
-/** Verifica el formato de firma de TikTok (sección 5.6). */
+/**
+ * Verifica el formato de firma de TikTok (sección 5.6).
+ *
+ * Devuelve el verificador que se le pasa a `createReceiver`. Lanza `ConfigurationError` si
+ * `toleranceSeconds` no es un entero mayor que cero. Sin secretos, o con uno vacío, no lanza:
+ * cada pedido termina en `unconfigured`.
+ */
 export function tiktokScheme(config: TimedSchemeConfig): Verifier {
   return schemeVerifier<TikTokReading>(
     {

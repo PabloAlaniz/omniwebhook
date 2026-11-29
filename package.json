@@ -18,10 +18,15 @@
     "check:translations": "python3 tools/check_translations.py",
     "check:examples": "pnpm build && python3 tools/check_examples.py",
     "docs:dev": "vitepress dev docs",
-    "docs:build": "vitepress build docs",
+    "check:api": "typedoc --emit none && cd python && uv run python ../tools/gen_api_python.py --check",
+    "docs:api": "typedoc && cd python && uv run python ../tools/gen_api_python.py",
+    "docs:build": "pnpm docs:api && vitepress build docs",
     "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
+    "typedoc": "0.28.20",
+    "typedoc-plugin-markdown": "4.14.1",
+    "typescript": "^5.9.3",
     "vitepress": "2.0.0-alpha.21"
   }
 }

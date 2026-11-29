@@ -129,6 +129,17 @@ def _record(row: Row) -> AttemptRecord:
 
 
 class PostgresDeliveryLedger:
+    """Registro de entregas sobre PostgreSQL (sección 8.4). Cada intento es una fila.
+
+    La tabla se crea con `postgres_ledger_schema`. Cumple también `EndpointFailureSource`, así que
+    sirve como `health` del despacho. Lanza `ConfigurationError` si `table` no es un identificador
+    en minúsculas, con esquema opcional.
+
+    - `client`: quien ejecuta las sentencias, como `PsycopgClient`.
+    - `table`: el nombre de la tabla, sola o como `esquema.tabla`. Por defecto,
+      `omniwebhook_attempts`.
+    """
+
     def __init__(self, client: SqlClient, *, table: str = DEFAULT_LEDGER_TABLE) -> None:
         self._client = client
         self._sql = _Statements(_checked_table(table))
@@ -152,6 +163,11 @@ class PostgresDeliveryLedger:
 
 
 class AsyncPostgresDeliveryLedger:
+    """La variante asincrónica de `PostgresDeliveryLedger`: mismos argumentos.
+
+    `client` es un `AsyncSqlClient`, como `AsyncPsycopgClient`.
+    """
+
     def __init__(self, client: AsyncSqlClient, *, table: str = DEFAULT_LEDGER_TABLE) -> None:
         self._client = client
         self._sql = _Statements(_checked_table(table))

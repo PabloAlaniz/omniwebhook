@@ -30,7 +30,8 @@ DOCUMENTS = [
     *sorted(
         str(file.relative_to(ROOT))
         for file in (ROOT / "docs").rglob("*.md")
-        if "node_modules" not in file.parts
+        # La referencia de la API se genera: sus bloques son firmas, no ejemplos.
+        if "node_modules" not in file.parts and "api" not in file.relative_to(ROOT / "docs").parts[:1]
     ),
 ]
 BLOCK = re.compile(r"^```(ts|python)\n(.*?)^```$", re.DOTALL | re.MULTILINE)
@@ -89,6 +90,8 @@ def missing_imports(imports: str, body: str) -> str:
     lines = []
     for entry, file in ENTRIES.items():
         source = (ROOT / "ts" / "src" / file).read_text(encoding="utf-8")
+        # Sin los comentarios: un ejemplo dentro de uno nombra cosas que la entrada no exporta.
+        source = re.sub(r"/\*.*?\*/", "", source, flags=re.DOTALL)
         exported = set(re.findall(r"\b([a-z][A-Za-z]+)\b(?=[,\s]*(?:,|\}| as))", source))
         exported |= set(re.findall(r"export function ([a-z][A-Za-z]+)", source))
         used = sorted(

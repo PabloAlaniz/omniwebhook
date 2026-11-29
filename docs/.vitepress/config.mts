@@ -145,6 +145,8 @@ const MENU: Group[] = [
     en: 'Reference',
     entries: [
       ['Especificación', 'Specification', 'especificacion'],
+      ['API de TypeScript', 'TypeScript API (in Spanish)', '/api/ts/'],
+      ['API de Python', 'Python API (in Spanish)', '/api/python/'],
       ['Compatibilidad', 'Compatibility', 'compatibilidad'],
       ['Seguridad', 'Security', 'seguridad'],
       ['Registro de cambios', 'Changelog', `${GITHUB}/blob/main/CHANGELOG.md`],
@@ -171,7 +173,8 @@ function sidebar(language: 'es' | 'en'): DefaultTheme.SidebarItem[] {
     collapsed: group.collapsed,
     items: group.entries.map(([es, en, link]) => ({
       text: language === 'es' ? es : en,
-      link: link.startsWith('https:') ? link : `${prefix}${link}`,
+      // La referencia de la API es una sola, sin traducción: su enlace no lleva idioma.
+      link: /^(https:|\/)/.test(link) ? link : `${prefix}${link}`,
     })),
   }));
   const folder = language === 'es' ? 'docs/adr' : 'docs/en/adr';
@@ -214,6 +217,14 @@ export default defineConfig({
   rewrites: (file) => {
     const page = sitePath(file);
     return page === null ? file : `${page}.md`;
+  },
+
+  // Las páginas generadas no tienen un archivo que editar ni una fecha propia.
+  transformPageData(pageData) {
+    if (pageData.relativePath.startsWith('api/')) {
+      pageData.frontmatter.editLink = false;
+      pageData.frontmatter.lastUpdated = false;
+    }
   },
 
   markdown: {

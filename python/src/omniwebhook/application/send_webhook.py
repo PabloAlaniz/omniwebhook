@@ -39,6 +39,13 @@ DEFAULT_CONTENT_TYPE: Final = "application/json"
 
 @dataclass(frozen=True, slots=True)
 class Endpoint:
+    """El destino de una entrega.
+
+    - `id`: cómo llama al destino quien integra. Es lo que queda en el registro, en lugar de la URL,
+      y parte de lo que se firma con la firma asimétrica (sección 7.1).
+    - `url`: adónde se hace el POST. Se valida antes de cada intento (sección 8.1).
+    """
+
     id: str
     """Cómo llama al destino quien integra. Es lo que queda en el registro, en lugar de la URL."""
     url: str
@@ -46,6 +53,15 @@ class Endpoint:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Delivery:
+    """Un intento de entrega: un mensaje para un destino.
+
+    - `endpoint`: el destino.
+    - `message_id`: el identificador del mensaje. Es el mismo en todos los intentos; no puede estar
+      vacío ni contener un punto (sección 7).
+    - `payload`: el cuerpo, byte a byte como se va a firmar y enviar.
+    - `attempt`: el número de este intento. Por defecto, 1, que es el primero.
+    """
+
     endpoint: Endpoint
     message_id: str
     """El mismo en todos los intentos de un mensaje."""

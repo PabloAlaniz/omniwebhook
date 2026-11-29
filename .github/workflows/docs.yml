@@ -26,8 +26,14 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: "24", cache: pnpm }
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with: { python-version: "3.13" }
       - run: pnpm install --frozen-lockfile
-      # Falla si un enlace de la documentación apunta a un archivo que no existe.
+      # La referencia de la API de Python se arma importando el paquete con sus extras.
+      - run: uv sync --locked
+        working-directory: python
+      # Genera la referencia y construye. Falla si un enlace apunta a un archivo que no existe
+      # o si algo de la API pública no está documentado.
       - run: pnpm docs:build
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

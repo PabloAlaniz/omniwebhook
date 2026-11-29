@@ -4,27 +4,45 @@ import { ConfigurationError, positiveInteger } from './errors';
 export const DEFAULT_RETRY_SCHEDULE: readonly number[] = [
   5, 300, 1800, 7200, 18_000, 36_000, 50_400, 72_000, 86_400,
 ];
+/** El tope de la espera entre dos intentos, en segundos, antes de sumarle la variación: un día. */
 export const DEFAULT_MAX_DELAY_SECONDS = 86_400;
+/** La variación al azar que se le suma a cada espera, como fracción de la espera: hasta el 10 %. */
 export const DEFAULT_JITTER_RATIO = 0.1;
 
 /** La política de reintentos es un dato. Lo que no se indica toma el valor por defecto. */
 export interface RetryPolicy {
+  /**
+   * Las esperas entre un intento y el siguiente, en segundos. Hay un intento más que esperas.
+   * Por defecto, `DEFAULT_RETRY_SCHEDULE`.
+   */
   readonly schedule?: readonly number[];
+  /**
+   * El tope de cada espera, en segundos, también cuando el destino pide más con `retry-after`.
+   * Por defecto, 86 400 (un día).
+   */
   readonly maxDelaySeconds?: number;
+  /** La variación al azar que se le suma a cada espera, como fracción de ella. Por defecto, 0.1. */
   readonly jitterRatio?: number;
 }
 
+/** Lo que hace falta para calcular cuándo corresponde el próximo intento. */
 export interface NextAttemptInput {
   /** El número del intento que acaba de fallar. El primero es el 1. */
   readonly attempt: number;
+  /** La hora actual, en segundos. */
   readonly now: number;
   /** Un número en [0, 1) para la variación. */
   readonly random: number;
   /** El valor de la cabecera `retry-after` de la respuesta, si la hubo. */
   readonly retryAfter?: string | null;
+  /** La política de reintentos. Por defecto, la de la sección 8.3. */
   readonly policy?: RetryPolicy;
 }
 
+/**
+ * El próximo intento: no queda ninguno (`exhausted`), o cuánto hay que esperar y en qué momento
+ * corresponde, las dos cosas en segundos.
+ */
 export type NextAttempt =
   | { readonly exhausted: true }
   | { readonly exhausted: false; readonly delaySeconds: number; readonly nextAt: number };

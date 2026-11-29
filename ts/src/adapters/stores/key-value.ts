@@ -28,14 +28,20 @@ export interface KeyValueClient {
   readonly conditional: boolean;
   /** Tiene que ser una lectura consistente: ver lo último que se escribió. */
   get(key: string): Promise<KeyValueRecord | null>;
+  /**
+   * Guarda `value` con un vencimiento de `ttlSeconds` segundos. Devuelve si se escribió: `false`
+   * si la versión guardada no es `onlyIf`.
+   */
   put(
     key: string,
     value: string,
     options: { readonly ttlSeconds: number; readonly onlyIf: string | null },
   ): Promise<boolean>;
+  /** Borra la clave. Devuelve si se borró: `false` si la versión guardada no es `onlyIf`. */
   delete(key: string, options: { readonly onlyIf: string }): Promise<boolean>;
 }
 
+/** Las opciones de `KeyValueIdempotencyStore`. */
 export interface KeyValueStoreOptions {
   /** Lo que va antes de cada clave. Por defecto, `omniwebhook:events:`. */
   readonly prefix?: string;
@@ -46,7 +52,9 @@ export interface KeyValueStoreOptions {
   readonly graceSeconds?: number;
 }
 
+/** Lo que va antes de cada clave en el almacén clave-valor si no se indica otro prefijo. */
 export const DEFAULT_KEY_VALUE_PREFIX = 'omniwebhook:events:';
+/** Cuánto se conserva una reserva después de vencer su plazo, en segundos, por defecto: un día. */
 export const DEFAULT_KEY_VALUE_GRACE_SECONDS = 86_400;
 // Cuántas veces se vuelve a leer después de perder una escritura condicional.
 const CLAIM_ATTEMPTS = 3;
@@ -115,6 +123,12 @@ export class KeyValueIdempotencyStore implements IdempotencyStore {
     return this.client.conditional ? 'atomic' : 'best-effort';
   }
 
+  /**
+   * Reserva la clave para `token`. Devuelve `claimed` si quedó reservada, `in_progress` si otro
+   * la tiene reservada y su plazo no venció, o `duplicate` si el evento ya se completó y todavía
+   * se recuerda. Si pierde la escritura condicional tres veces seguidas contra otros procesos,
+   * también devuelve `in_progress`.
+   */
   async claim({ key, token, now, leaseSeconds }: ClaimRequest): Promise<ClaimOutcome> {
     const name = this.prefix + key;
     const reserved = encode({ state: 'reserved', token, expiresAt: now + leaseSeconds });
@@ -176,6 +190,7 @@ export class MemoryKeyValueClient implements KeyValueClient {
     return this.records.get(key) ?? null;
   }
 
+  /** {@inheritDoc KeyValueClient.put} */
   async put(
     key: string,
     value: string,
@@ -187,6 +202,7 @@ export class MemoryKeyValueClient implements KeyValueClient {
     return true;
   }
 
+  /** {@inheritDoc KeyValueClient.delete} */
   async delete(key: string, options: { readonly onlyIf: string }): Promise<boolean> {
     if (this.records.get(key)?.version !== options.onlyIf) return false;
     return this.records.delete(key);
@@ -195,8 +211,11 @@ export class MemoryKeyValueClient implements KeyValueClient {
 
 /** Lo que se usa de un espacio de nombres de Workers KV. */
 export interface WorkersKvNamespace {
+  /** El valor guardado en la clave, como texto; `null` si no existe. */
   get(key: string): Promise<string | null>;
+  /** Guarda el valor con un vencimiento de `expirationTtl` segundos. */
   put(key: string, value: string, options: { expirationTtl: number }): Promise<unknown>;
+  /** Borra la clave. */
   delete(key: string): Promise<unknown>;
 }
 
@@ -232,11 +251,16 @@ export function workersKvClient(namespace: WorkersKvNamespace): KeyValueClient {
  * que tiene `DynamoDBDocument` de `@aws-sdk/lib-dynamodb`.
  */
 export interface DynamoDbDocumentClient {
+  /** Lee un ítem por su clave. El adaptador siempre pide una lectura consistente. */
   get(input: {
     TableName: string;
     Key: Record<string, string>;
     ConsistentRead: boolean;
   }): Promise<{ Item?: Record<string, unknown> | undefined }>;
+  /**
+   * Escribe un ítem sólo si se cumple la condición. Si no se cumple, rechaza con un error de
+   * nombre `ConditionalCheckFailedException`.
+   */
   put(input: {
     TableName: string;
     Item: Record<string, unknown>;
@@ -244,6 +268,10 @@ export interface DynamoDbDocumentClient {
     ExpressionAttributeNames: Record<string, string>;
     ExpressionAttributeValues?: Record<string, unknown>;
   }): Promise<unknown>;
+  /**
+   * Borra un ítem sólo si se cumple la condición. Si no se cumple, rechaza con un error de
+   * nombre `ConditionalCheckFailedException`.
+   */
   delete(input: {
     TableName: string;
     Key: Record<string, string>;
@@ -253,7 +281,9 @@ export interface DynamoDbDocumentClient {
   }): Promise<unknown>;
 }
 
+/** Las opciones de `dynamoDbClient`. */
 export interface DynamoDbClientOptions {
+  /** El nombre de la tabla. */
   readonly table: string;
   /** El atributo de la clave de partición de la tabla. Por defecto, `pk`. */
   readonly keyAttribute?: string;

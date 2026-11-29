@@ -218,8 +218,9 @@ firma asimétrica al emitir, telemetría y, al final, documentación en inglés 
   original en español como referencia, y sus ejemplos pasan por el comprobador. Las guías y la
   especificación no se traducen a estos idiomas. **Pendiente:** que las revise alguien que hable
   cada idioma.
-- **Postergado. Sitio de documentación** generado desde el repositorio, con referencia de la API extraída de
-  los tipos.
+- **Hecho. Sitio de documentación** generado desde el repositorio, en español y en inglés, con
+  buscador y con la referencia de la API extraída de los comentarios del código. La referencia
+  está sólo en español, como los comentarios.
 - **Pendiente. Guía para implementar la especificación en otro lenguaje**, con los vectores publicados como
   artefacto versionado para consumirlos sin clonar el repositorio.
 - **Hecho. Criterios de la 1.0** escritos en [su propia página](criterios-1.0.md): qué tiene que

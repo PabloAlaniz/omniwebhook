@@ -18,6 +18,16 @@ from omniwebhook.application.ports import TransportFailure, TransportRequest, Tr
 
 
 class AsyncHttpxTransport:
+    """Hace el POST con httpx. No usa proxies ni sigue redirecciones.
+
+    Se conecta a la dirección validada y comprueba el certificado contra el nombre de la URL. No lee
+    el cuerpo de la respuesta ni reutiliza conexiones. El cliente queda abierto hasta llamar a
+    `aclose`.
+
+    - `verify`: cómo se comprueban los certificados: `True` para las autoridades por defecto, un
+      `ssl.SSLContext` propio, o `False` para no comprobarlos. Por defecto, `True`.
+    """
+
     def __init__(self, *, verify: ssl.SSLContext | bool = True) -> None:
         self._client = httpx.AsyncClient(
             verify=verify,

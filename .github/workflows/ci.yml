@@ -221,5 +221,7 @@ jobs:
         working-directory: python
       - run: pnpm test:interop
       - run: pnpm check:docs
+      # Todo lo que es API pública tiene que estar documentado en el código: de ahí sale la referencia.
+      - run: pnpm check:api
       # Levanta cada ejemplo de examples/ y le manda pedidos firmados. Usa lo ya compilado.
       - run: python3 tools/check_examples.py

@@ -50,8 +50,8 @@ PAIRS = [
     *(
         Pair(str(file.relative_to(ROOT)), str(Path("docs/en") / file.relative_to(ROOT / "docs")))
         for file in sorted((ROOT / "docs").rglob("*.md"))
-        if "en" not in file.relative_to(ROOT / "docs").parts[:1]
-        and "node_modules" not in file.parts
+        # `en` son las traducciones mismas; `api` se genera del código y no se traduce.
+        if file.relative_to(ROOT / "docs").parts[0] not in ("en", "api") and "node_modules" not in file.parts
     ),
 ]
 

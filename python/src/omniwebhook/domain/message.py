@@ -10,6 +10,16 @@ DEFAULT_MAX_PAYLOAD_BYTES: Final = 262_144
 
 @dataclass(frozen=True, slots=True)
 class OutgoingMessage:
+    """Un mensaje a emitir, tal como lo recibe quien firma (sección 7).
+
+    - `id`: identifica al mensaje, no al intento: es el mismo en todos los reintentos. No puede
+      estar vacío ni contener un punto.
+    - `timestamp`: la hora del intento, en segundos.
+    - `payload`: el cuerpo, byte a byte como se va a enviar.
+    - `endpoint_id`: el identificador del destino. Lo necesita la firma asimétrica (sección 7.1).
+      Por defecto, `None`.
+    """
+
     id: str
     """Identifica al mensaje, no al intento: es el mismo en todos los reintentos."""
     timestamp: int
@@ -26,12 +36,26 @@ SigningProblem = MessageProblem | Literal["invalid_endpoint", "unconfigured"]
 
 @dataclass(frozen=True, slots=True)
 class Signed:
+    """El mensaje se firmó.
+
+    - `headers`: las cabeceras de la firma, para enviar junto con el cuerpo. En el formato estándar:
+      `webhook-id`, `webhook-timestamp` y `webhook-signature`.
+    - `outcome`: siempre `"signed"`. Distingue este resultado de `NotSigned`.
+    """
+
     headers: Mapping[str, str]
     outcome: Literal["signed"] = "signed"
 
 
 @dataclass(frozen=True, slots=True)
 class NotSigned:
+    """El mensaje no se pudo firmar.
+
+    - `outcome`: el motivo. `"invalid_id"` e `"invalid_timestamp"` son del mensaje;
+      `"invalid_endpoint"`, del identificador del destino que exige la firma asimétrica;
+      `"unconfigured"`, de quien firma: no tiene secretos o alguno no se puede usar.
+    """
+
     outcome: SigningProblem
 
 

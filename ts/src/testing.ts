@@ -17,6 +17,7 @@ import { standardKey } from './adapters/schemes/standard/secret';
 import { ConfigurationError } from './domain/errors';
 import type { Field, IncomingRequest } from './domain/incoming-request';
 
+/** Los esquemas para los que `signedRequest` sabe firmar. */
 export type SignedScheme =
   | 'standard'
   | 'standard-v2a'
@@ -30,6 +31,7 @@ export type SignedScheme =
   | 'creem'
   | 'hmac-body';
 
+/** Las opciones de `signedRequest`: el secreto, el cuerpo y lo que cada esquema lleva aparte. */
 export interface SignedRequestOptions {
   /**
    * El secreto con el que firma el emisor: el mismo que recibe el esquema. En los esquemas de
@@ -54,8 +56,11 @@ export interface SignedRequestOptions {
   readonly dataId?: string;
   /** Sólo `hmac-body`: la misma configuración que recibe `hmacBodyScheme`. */
   readonly header?: string;
+  /** Sólo `hmac-body`: el texto fijo antes de la firma. Por defecto, ninguno. */
   readonly prefix?: string;
+  /** Sólo `hmac-body`: cómo se codifica la firma. Por defecto, `hex`. */
   readonly encoding?: 'hex' | 'base64';
+  /** Sólo `hmac-body`: la cabecera en la que se manda `id`. */
   readonly idHeader?: string;
 }
 

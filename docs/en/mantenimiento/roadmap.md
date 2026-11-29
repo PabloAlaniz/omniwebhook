@@ -221,8 +221,9 @@ asymmetric signature when sending, telemetry and, last, documentation in English
   Spanish original as the reference, and their examples go through the checker. The guides and the
   specification are not translated into these languages. **Pending:** have them reviewed by someone who speaks
   each language.
-- **Postponed. Documentation site** generated from the repository, with an API reference extracted from
-  the types.
+- **Done. Documentation site** generated from the repository, in Spanish and in English, with
+  search and with the API reference extracted from the comments in the code. The reference is
+  only in Spanish, like the comments.
 - **Pending. Guide to implementing the specification in another language**, with the vectors published as a
   versioned artifact so they can be consumed without cloning the repository.
 - **Done. Criteria for 1.0** written on [their own page](criterios-1.0.md): what has to

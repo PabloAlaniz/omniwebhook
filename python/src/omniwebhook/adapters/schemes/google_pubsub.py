@@ -33,5 +33,11 @@ def google_pubsub_scheme(*, secrets: Sequence[str], query: str = "token") -> Ver
     `query`. No se verifica el token de identidad (JWT) de la cabecera `authorization`. El
     token no cubre el cuerpo: conviene tratar el aviso como una señal y consultar los cambios
     a la API. Un token en la URL suele quedar en los logs de acceso.
+
+    Lanza `ConfigurationError` si `query` está vacío.
+
+    - `secrets`: los tokens aceptados. Vale cualquiera, así se rotan. Con la lista vacía o con uno
+      vacío, todo pedido da `unconfigured`.
+    - `query`: el parámetro de la URL de entrega que trae el token. Por defecto, `token`.
     """
     return scheme_verifier(_GooglePubSub(checked_name("query", query)), secrets=secrets)

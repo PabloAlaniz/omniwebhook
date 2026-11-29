@@ -5,6 +5,7 @@ import { type FailureSummary, summarizeFailures } from '../../domain/endpoint-he
 export class MemoryDeliveryLedger implements DeliveryLedger, EndpointFailureSource {
   private readonly records: AttemptRecord[] = [];
 
+  /** {@inheritDoc DeliveryLedger.record} */
   async record(attempt: AttemptRecord): Promise<void> {
     this.records.push(attempt);
   }
