@@ -50,7 +50,8 @@ def _comprobar(caso: Caso, resultado: Reception, llamadas: int, falla: Falla) ->
 
 
 def _rechazar(_valor: object) -> object:
-    raise ValueError("rechazado")
+    msg = "rechazado"
+    raise ValueError(msg)
 
 
 def _opciones(caso: Caso) -> dict[str, Any]:
@@ -282,7 +283,8 @@ def test_al_observador_se_lo_llama_despues_de_liberar_la_reserva() -> None:
     recibir, almacen = _recibir(observer=observador, timer=Cronometro())
 
     def falla(_evento: VerifiedEvent) -> None:
-        raise Falla("falló")
+        msg = "falló"
+        raise Falla(msg)
 
     recibir.execute(PEDIDO, falla)
 
@@ -332,7 +334,8 @@ def test_create_receiver_pone_el_cronometro_por_defecto() -> None:
 
 def _con_tipo(valor: object) -> dict[str, str]:
     if not isinstance(valor, dict) or not isinstance(valor.get("tipo"), str):
-        raise TypeError("falta tipo")
+        msg = "falta tipo"
+        raise TypeError(msg)
     return {"tipo": valor["tipo"]}
 
 

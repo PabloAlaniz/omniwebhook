@@ -149,7 +149,8 @@ def _parser() -> _Parser:
 def _secret(options: argparse.Namespace, io: CliIo) -> str:
     secret = io.env.get(options.secret_env, "")
     if secret == "":
-        raise UsageError(f"la variable de entorno {options.secret_env} está vacía o no existe")
+        msg = f"la variable de entorno {options.secret_env} está vacía o no existe"
+        raise UsageError(msg)
     return secret
 
 
@@ -157,7 +158,8 @@ def _integer(value: str | None, name: str) -> int | None:
     if value is None:
         return None
     if not (value.isascii() and value.isdigit() and len(value) <= 11):
-        raise UsageError(f"--{name} tiene que ser un entero")
+        msg = f"--{name} tiene que ser un entero"
+        raise UsageError(msg)
     return int(value)
 
 
@@ -165,7 +167,8 @@ def _encoding(options: argparse.Namespace) -> dict[str, Any]:
     if options.encoding is None:
         return {}
     if options.encoding not in ("hex", "base64"):
-        raise UsageError("--encoding tiene que ser hex o base64")
+        msg = "--encoding tiene que ser hex o base64"
+        raise UsageError(msg)
     return {"encoding": options.encoding}
 
 
@@ -176,7 +179,8 @@ def _hmac_body(options: argparse.Namespace) -> dict[str, Any]:
 
 def _signed(options: argparse.Namespace, io: CliIo) -> IncomingRequest:
     if options.scheme not in SCHEMES:
-        raise UsageError(f"esquema desconocido: {options.scheme}")
+        msg = f"esquema desconocido: {options.scheme}"
+        raise UsageError(msg)
     return signed_request(
         options.scheme,
         secret=_secret(options, io),
@@ -216,10 +220,12 @@ def _verifier(options: argparse.Namespace, io: CliIo) -> Verifier:
             return shopify_scheme(secrets=secrets)
         case "hmac-body":
             if options.header is None:
-                raise UsageError("falta --header")
+                msg = "falta --header"
+                raise UsageError(msg)
             return hmac_body_scheme(secrets=secrets, **_hmac_body(options))
         case _:
-            raise UsageError(f"esquema desconocido: {options.scheme}")
+            msg = f"esquema desconocido: {options.scheme}"
+            raise UsageError(msg)
 
 
 def _ed25519(build: Callable[[], Any]) -> Any:
@@ -227,7 +233,8 @@ def _ed25519(build: Callable[[], Any]) -> Any:
     try:
         return build()
     except ImportError as error:
-        raise UsageError("falta la librería de Ed25519: instalá omniwebhook[ed25519]") from error
+        msg = "falta la librería de Ed25519: instalá omniwebhook[ed25519]"
+        raise UsageError(msg) from error
 
 
 def _public_key_verifier(options: argparse.Namespace, keys: list[str], tolerance: int | None) -> Verifier:
@@ -243,7 +250,8 @@ def _public_key_verifier(options: argparse.Namespace, keys: list[str], tolerance
         from omniwebhook.adapters.schemes.standard.public_key import standard_public_key_scheme
 
         if options.endpoint_id is None:
-            raise UsageError("falta --endpoint-id")
+            msg = "falta --endpoint-id"
+            raise UsageError(msg)
         return standard_public_key_scheme(endpoint_id=options.endpoint_id, **timed)
 
     verifier: Verifier = _ed25519(build)
@@ -270,17 +278,20 @@ def _pairs(value: object, name: str) -> list[Field]:
         ]
         if len(found) == len(value):
             return found
-    raise UsageError(f"{name} tiene que ser una lista de pares de texto")
+    msg = f"{name} tiene que ser una lista de pares de texto"
+    raise UsageError(msg)
 
 
 def _saved_request(text: bytes) -> IncomingRequest:
     try:
         data = json.loads(text.decode("utf-8"))
     except ValueError as error:
-        raise UsageError("el pedido no es JSON") from error
+        msg = "el pedido no es JSON"
+        raise UsageError(msg) from error
     saved = data if isinstance(data, dict) else {}
     if not isinstance(saved.get("body"), str):
-        raise UsageError("body tiene que ser un texto")
+        msg = "body tiene que ser un texto"
+        raise UsageError(msg)
     return IncomingRequest(
         headers=_pairs(saved.get("headers"), "headers"),
         query=_pairs(saved.get("query", []), "query"),
@@ -303,7 +314,8 @@ def _shown(request: IncomingRequest) -> str:
 def _with_query(url: str, query: Sequence[Field]) -> str:
     parts = urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.hostname:
-        raise UsageError("--url tiene que ser una URL http o https")
+        msg = "--url tiene que ser una URL http o https"
+        raise UsageError(msg)
     merged = [*parse_qsl(parts.query, keep_blank_values=True), *query]
     return urlunsplit(parts._replace(query=urlencode(merged)))
 

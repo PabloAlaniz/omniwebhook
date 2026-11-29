@@ -58,16 +58,15 @@ def __getattr__(name: str) -> object:
         try:
             from omniwebhook.adapters.schemes.standard import key_signer
         except ImportError as error:
-            raise ConfigurationError(
-                "falta la librería de Ed25519: instalá `omniwebhook[ed25519]`"
-            ) from error
+            msg = "falta la librería de Ed25519: instalá `omniwebhook[ed25519]`"
+            raise ConfigurationError(msg) from error
         return getattr(key_signer, name)
     if name == "standard_public_key_scheme":
         try:
             from omniwebhook.adapters.schemes.standard.public_key import standard_public_key_scheme
         except ImportError as error:
-            raise ConfigurationError(
-                "falta la librería de Ed25519: instalá `omniwebhook[ed25519]`"
-            ) from error
+            msg = "falta la librería de Ed25519: instalá `omniwebhook[ed25519]`"
+            raise ConfigurationError(msg) from error
         return standard_public_key_scheme
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    msg = f"module {__name__!r} has no attribute {name!r}"
+    raise AttributeError(msg)

@@ -65,7 +65,8 @@ librería de modelos, como `Modelo.model_validate`.
 
 
 def _not_json(constant: str) -> NoReturn:
-    raise ValueError(f"{constant} no es JSON")
+    msg = f"{constant} no es JSON"
+    raise ValueError(msg)
 
 
 def _parse_json(body: bytes) -> Any:
@@ -73,7 +74,8 @@ def _parse_json(body: bytes) -> Any:
     try:
         return json.loads(body.decode("utf-8"), parse_constant=_not_json)
     except (ValueError, RecursionError) as error:
-        raise ValueError("el cuerpo no es JSON") from error
+        msg = "el cuerpo no es JSON"
+        raise ValueError(msg) from error
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,7 +129,8 @@ class _Receiving:
         self._max_body_bytes = positive_integer("max_body_bytes", max_body_bytes)
         self._event_key = event_key
         if observer is not None and timer is None:
-            raise ConfigurationError("observer necesita timer para medir la duración")
+            msg = "observer necesita timer para medir la duración"
+            raise ConfigurationError(msg)
         self._observer = observer
         self._timer = timer
         self._payload = payload

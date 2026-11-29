@@ -43,15 +43,15 @@ def wait_for(port: int, process: subprocess.Popen[str]) -> None:
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
         if process.poll() is not None:
-            raise RuntimeError(
-                f"terminó antes de escuchar:\n{process.stdout.read() if process.stdout else ''}"
-            )
+            msg = f"terminó antes de escuchar:\n{process.stdout.read() if process.stdout else ''}"
+            raise RuntimeError(msg)
         with socket.socket() as probe:
             probe.settimeout(0.2)
             if probe.connect_ex(("127.0.0.1", port)) == 0:
                 return
         time.sleep(0.1)
-    raise RuntimeError("no empezó a escuchar a tiempo")
+    msg = "no empezó a escuchar a tiempo"
+    raise RuntimeError(msg)
 
 
 def send(port: int, body: Path, variable: str, env: dict[str, str]) -> str:

@@ -96,7 +96,8 @@ def _network(cidr: str) -> _Network:
     text, _, prefix = cidr.partition("/")
     address = _parse_address(text)
     if address is None:
-        raise ValueError(f"rango inválido: {cidr}")
+        msg = f"rango inválido: {cidr}"
+        raise ValueError(msg)
     return _Network(address, int(prefix))
 
 
@@ -171,12 +172,14 @@ def allowed_networks(cidrs: Sequence[str]) -> AllowedNetworks:
     configuración.
     """
     if isinstance(cidrs, str):
-        raise ConfigurationError("las redes permitidas van en una lista, no en un texto")
+        msg = "las redes permitidas van en una lista, no en un texto"
+        raise ConfigurationError(msg)
     networks = []
     for cidr in cidrs:
         network = _parse_network(cidr)
         if network is None:
-            raise ConfigurationError(f"red permitida inválida: {cidr}")
+            msg = f"red permitida inválida: {cidr}"
+            raise ConfigurationError(msg)
         networks.append(network)
     return AllowedNetworks(tuple(networks))
 

@@ -53,7 +53,8 @@ class Agent:
         self._process.stdin.flush()
         line = self._process.stdout.readline()
         if not line:
-            raise RuntimeError(f"el agente de {self.name} terminó sin responder")
+            msg = f"el agente de {self.name} terminó sin responder"
+            raise RuntimeError(msg)
         reply: Json = json.loads(line)
         return reply
 

@@ -88,7 +88,8 @@ class HttpClientTransport:
         parts = urlsplit(request.url)
         host, port = parts.hostname, parts.port
         if not host:
-            raise ValueError("la URL no tiene nombre de host")
+            msg = "la URL no tiene nombre de host"
+            raise ValueError(msg)
         target = quote(parts.path or "/", safe=_SAFE_IN_TARGET)
         if parts.query:
             target += "?" + quote(parts.query, safe=_SAFE_IN_TARGET)
@@ -109,4 +110,5 @@ class HttpClientTransport:
                 _PinnedHTTPConnection(host, port, address=request.address, timeout=request.timeout_seconds),
                 target,
             )
-        raise ValueError("el esquema de la URL no es http ni https")
+        msg = "el esquema de la URL no es http ni https"
+        raise ValueError(msg)

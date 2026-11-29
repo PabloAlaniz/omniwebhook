@@ -22,6 +22,7 @@ def incoming_request(*, headers: Fields, query: Fields | str = "", body: bytes) 
     como llegaron, antes de interpretarlos.
     """
     if not isinstance(body, bytes | bytearray | memoryview):
-        raise TypeError("body tiene que ser el cuerpo crudo, en bytes")
+        msg = "body tiene que ser el cuerpo crudo, en bytes"
+        raise TypeError(msg)
     parsed = parse_qsl(query, keep_blank_values=True) if isinstance(query, str) else _pairs(query)
     return IncomingRequest(headers=_pairs(headers), query=parsed, body=bytes(body))

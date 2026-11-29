@@ -38,7 +38,8 @@ DEFAULT_TABLE: Final = "omniwebhook_events"
 
 def _checked_table(table: str) -> str:
     if not isinstance(table, str) or _IDENTIFIER.fullmatch(table) is None:
-        raise ConfigurationError("table tiene que ser un identificador en minúsculas, con esquema opcional")
+        msg = "table tiene que ser un identificador en minúsculas, con esquema opcional"
+        raise ConfigurationError(msg)
     return table
 
 

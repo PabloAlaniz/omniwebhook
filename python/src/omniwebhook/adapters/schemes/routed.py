@@ -38,13 +38,16 @@ def routed_verifier(routes: Sequence[VerifierRoute]) -> Verifier:
     y con más de una, `ambiguous`. Nunca prueba un esquema después de otro.
     """
     if not routes:
-        raise ConfigurationError("routes no puede estar vacío")
+        msg = "routes no puede estar vacío"
+        raise ConfigurationError(msg)
     seen: set[str] = set()
     for route in routes:
         name = route.header.strip().lower() if isinstance(route.header, str) else ""
         if name == "":
-            raise ConfigurationError("header no puede estar vacío")
+            msg = "header no puede estar vacío"
+            raise ConfigurationError(msg)
         if name in seen:
-            raise ConfigurationError(f"header está repetido entre rutas: {name}")
+            msg = f"header está repetido entre rutas: {name}"
+            raise ConfigurationError(msg)
         seen.add(name)
     return _Routed(routes)

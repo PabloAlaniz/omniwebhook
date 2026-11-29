@@ -38,7 +38,8 @@ def pubsub_message_key(scheme: str, body: bytes) -> str:
 
 
 def _not_json(constant: str) -> NoReturn:
-    raise ValueError(f"{constant} no es JSON")
+    msg = f"{constant} no es JSON"
+    raise ValueError(msg)
 
 
 def _json_object(body: bytes) -> dict[str, Any] | None:

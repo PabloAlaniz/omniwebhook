@@ -20,7 +20,8 @@ class AttemptOutcome:
 
     def __post_init__(self) -> None:
         if (self.status is None) == (self.failure is None):
-            raise ValueError("un intento tiene un estado o una falla, no los dos ni ninguno")
+            msg = "un intento tiene un estado o una falla, no los dos ni ninguno"
+            raise ValueError(msg)
 
 
 def classify_delivery(outcome: AttemptOutcome) -> DeliveryClass:

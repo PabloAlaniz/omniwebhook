@@ -34,5 +34,6 @@ def combined_signer(signers: Sequence[MessageSigner]) -> MessageSigner:
     problema del primero.
     """
     if not signers:
-        raise ConfigurationError("signers no puede estar vacío")
+        msg = "signers no puede estar vacío"
+        raise ConfigurationError(msg)
     return _CombinedSigner(signers)

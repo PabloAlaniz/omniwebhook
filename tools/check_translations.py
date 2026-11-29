@@ -46,7 +46,7 @@ PAIRS = [
     Pair("examples/README.md", "examples/README.en.md"),
     Pair("ts/README.md", "ts/README.en.md"),
     Pair("python/README.md", "python/README.en.md"),
-    # Todo lo que hay en `docs/`: una página nueva no puede quedar sin traducir.
+    # TODO lo que hay en `docs/`: una página nueva no puede quedar sin traducir.
     *(
         Pair(str(file.relative_to(ROOT)), str(Path("docs/en") / file.relative_to(ROOT / "docs")))
         for file in sorted((ROOT / "docs").rglob("*.md"))

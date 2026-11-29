@@ -69,7 +69,8 @@ def _claim_outcome(reply: object) -> ClaimOutcome:
         return "duplicate"
     if text == "in_progress":
         return "in_progress"
-    raise RuntimeError("el almacén de Redis devolvió una respuesta inesperada")
+    msg = "el almacén de Redis devolvió una respuesta inesperada"
+    raise RuntimeError(msg)
 
 
 class _Scripts:
@@ -79,9 +80,11 @@ class _Scripts:
         self, *, prefix: str = DEFAULT_REDIS_PREFIX, grace_seconds: int = DEFAULT_REDIS_GRACE_SECONDS
     ) -> None:
         if not isinstance(prefix, str) or prefix == "":
-            raise ConfigurationError("prefix no puede estar vacío")
+            msg = "prefix no puede estar vacío"
+            raise ConfigurationError(msg)
         if isinstance(grace_seconds, bool) or not isinstance(grace_seconds, int) or grace_seconds < 0:
-            raise ConfigurationError("grace_seconds tiene que ser un entero mayor o igual que cero")
+            msg = "grace_seconds tiene que ser un entero mayor o igual que cero"
+            raise ConfigurationError(msg)
         self._prefix = prefix
         self._grace_seconds = grace_seconds
 

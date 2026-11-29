@@ -330,7 +330,8 @@ async def test_create_async_dispatcher_usa_el_reloj_y_los_tokens_por_defecto() -
 
     class Envio:
         async def execute(self, delivery: Delivery) -> AttemptRecord:
-            raise AssertionError("no se tenía que intentar")
+            msg = "no se tenía que intentar"
+            raise AssertionError(msg)
 
     await bandeja.enqueue(EnqueueRequest(message_id="msg_1", endpoint_id="ep_1", payload=CUERPO, now=1))
 

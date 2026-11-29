@@ -40,12 +40,15 @@ def subscribes(patterns: Sequence[str] | None, event_type: str) -> bool:
     quien integra, no un evento que no coincide.
     """
     if not is_event_type(event_type):
-        raise ConfigurationError("el tipo de evento no es válido")
+        msg = "el tipo de evento no es válido"
+        raise ConfigurationError(msg)
     if patterns is None:
         return True
     if isinstance(patterns, str):
-        raise ConfigurationError("patterns tiene que ser una lista de patrones, no un texto")
+        msg = "patterns tiene que ser una lista de patrones, no un texto"
+        raise ConfigurationError(msg)
     for pattern in patterns:
         if not is_event_pattern(pattern):
-            raise ConfigurationError("un patrón de tipos de evento no es válido")
+            msg = "un patrón de tipos de evento no es válido"
+            raise ConfigurationError(msg)
     return any(_matches(pattern, event_type) for pattern in patterns)

@@ -84,7 +84,8 @@ class _LedgerMetrics:
 
     def _source(self) -> Any:
         if not hasattr(self._ledger, "failures_of"):
-            raise RuntimeError("el registro envuelto no da el resumen de fallos de un destino")
+            msg = "el registro envuelto no da el resumen de fallos de un destino"
+            raise RuntimeError(msg)
         return self._ledger
 
 

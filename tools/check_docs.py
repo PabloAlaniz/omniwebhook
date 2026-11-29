@@ -26,7 +26,7 @@ DOCUMENTS = [
     "python/README.md",
     "ts/README.en.md",
     "python/README.en.md",
-    # Todo lo que hay en `docs/`, así una página nueva no queda sin revisar.
+    # TODO lo que hay en `docs/`, así una página nueva no queda sin revisar.
     *sorted(
         str(file.relative_to(ROOT))
         for file in (ROOT / "docs").rglob("*.md")

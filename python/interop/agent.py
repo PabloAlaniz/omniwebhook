@@ -134,7 +134,8 @@ def verifier(scheme: str, secrets: list[str], now: int, options: Json) -> Verifi
         return google_channel_scheme(secrets=secrets)
     if scheme == "google-pubsub":
         return google_pubsub_scheme(secrets=secrets, **options)
-    raise ValueError(f"esquema desconocido: {scheme}")
+    msg = f"esquema desconocido: {scheme}"
+    raise ValueError(msg)
 
 
 class Agent:

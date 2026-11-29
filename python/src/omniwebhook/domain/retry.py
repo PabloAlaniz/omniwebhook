@@ -27,11 +27,13 @@ class RetryPolicy:
         # Se comprueba al configurarla, para no descubrir el error en un reintento.
         for delay in self.schedule:
             if isinstance(delay, bool) or not isinstance(delay, int) or delay < 0:
-                raise ConfigurationError("schedule tiene que ser una lista de enteros no negativos")
+                msg = "schedule tiene que ser una lista de enteros no negativos"
+                raise ConfigurationError(msg)
         object.__setattr__(self, "schedule", tuple(self.schedule))
         positive_integer("max_delay_seconds", self.max_delay_seconds)
         if not self.jitter_ratio >= 0:
-            raise ConfigurationError("jitter_ratio no puede ser negativo")
+            msg = "jitter_ratio no puede ser negativo"
+            raise ConfigurationError(msg)
 
 
 @dataclass(frozen=True, slots=True)

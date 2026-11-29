@@ -132,12 +132,14 @@ def pubsub_key(body: bytes) -> str:
 def need(found: list[list[str]]) -> None:
     """Sección 4.1: primero lo que falta, después lo repetido."""
     if any(not group for group in found):
-        raise Stop("missing")
+        msg = "missing"
+        raise Stop(msg)
 
 
 def unique(*groups: list[str]) -> None:
     if any(len(group) > 1 for group in groups):
-        raise Stop("ambiguous")
+        msg = "ambiguous"
+        raise Stop(msg)
 
 
 def check(case: dict[str, Any]) -> dict[str, Any]:
@@ -147,19 +149,22 @@ def check(case: dict[str, Any]) -> dict[str, Any]:
     headers, query, body = request["headers"], request["query"], request["body"].encode("utf-8")
     try:
         if not secrets or any(not secret for secret in secrets):
-            raise Stop("unconfigured")
+            msg = "unconfigured"
+            raise Stop(msg)
         stamp: int | None = None
 
         if scheme == "standard":
             keys = [std_key(secret) for secret in secrets]
             if any(key is None for key in keys):
-                raise Stop("unconfigured")
+                msg = "unconfigured"
+                raise Stop(msg)
             ident, ts, sig = (values(headers, f"webhook-{part}") for part in ("id", "timestamp", "signature"))
             need([ident, ts, sig])
             unique(ident, ts, sig)
             candidates = [token[3:] for token in sig[0].split(" ") if token.startswith("v1,")]
             if not SECONDS.fullmatch(ts[0]) or not candidates:
-                raise Stop("malformed")
+                msg = "malformed"
+                raise Stop(msg)
             signed = f"{ident[0]}.{ts[0]}.".encode() + body
             valid = any(b64mac(key, signed) in candidates for key in keys if key is not None)
             stamp, event = int(ts[0]), f"standard:{ident[0]}"
@@ -167,13 +172,15 @@ def check(case: dict[str, Any]) -> dict[str, Any]:
         elif scheme == "standard-v2a":
             publics = [v2a_public(secret) for secret in secrets]
             if any(public is None for public in publics):
-                raise Stop("unconfigured")
+                msg = "unconfigured"
+                raise Stop(msg)
             ident, ts, sig = (values(headers, f"webhook-{part}") for part in ("id", "timestamp", "signature"))
             need([ident, ts, sig])
             unique(ident, ts, sig)
             candidates = [token[4:] for token in sig[0].split(" ") if token.startswith("v2a,")]
             if not SECONDS.fullmatch(ts[0]) or not candidates:
-                raise Stop("malformed")
+                msg = "malformed"
+                raise Stop(msg)
             content = v2a_content(options["endpoint_id"], ident[0], ts[0], body)
             # Ed25519 es determinista: para una clave conocida hay una sola firma que este
             # generador puede esperar.
@@ -188,13 +195,15 @@ def check(case: dict[str, Any]) -> dict[str, Any]:
         elif scheme == "discord":
             publics = [discord_public(secret) for secret in secrets]
             if any(public is None for public in publics):
-                raise Stop("unconfigured")
+                msg = "unconfigured"
+                raise Stop(msg)
             sig = values(headers, "x-signature-ed25519")
             ts = values(headers, "x-signature-timestamp")
             need([sig, ts])
             unique(sig, ts)
             if not SECONDS.fullmatch(ts[0]):
-                raise Stop("malformed")
+                msg = "malformed"
+                raise Stop(msg)
             expected_sigs = [
                 ed_sign(V2A_SEEDS[public], ts[0].encode() + body).hex()
                 for public in publics
@@ -212,7 +221,8 @@ def check(case: dict[str, Any]) -> dict[str, Any]:
             sigs = [value.lower() for key, value in parts if key == "v1"]
             unique(times)
             if not times or not sigs or not SECONDS.fullmatch(times[0]):
-                raise Stop("malformed")
+                msg = "malformed"
+                raise Stop(msg)
             signed = f"{times[0]}.".encode() + body
             valid = any(hexmac(secret, signed) in sigs for secret in secrets)
             stamp, event = int(times[0]), json_id("stripe", body)
@@ -226,7 +236,8 @@ def check(case: dict[str, Any]) -> dict[str, Any]:
             sigs = [value.lower() for key, value in parts if key == "s"]
             unique(times, sigs)
             if not times or not sigs or not SECONDS.fullmatch(times[0]):
-                raise Stop("malformed")
+                msg = "malformed"
+                raise Stop(msg)
             signed = f"{times[0]}.".encode() + body
             valid = any(hexmac(secret, signed) == sigs[0] for secret in secrets)
             stamp, event = int(times[0]), fingerprint("tiktok", body)
@@ -237,7 +248,8 @@ def check(case: dict[str, Any]) -> dict[str, Any]:
             need([sig, ts])
             unique(sig, ts)
             if not SECONDS.fullmatch(ts[0]) or not sig[0].startswith("v0="):
-                raise Stop("malformed")
+                msg = "malformed"
+                raise Stop(msg)
             signed = f"v0:{ts[0]}:".encode() + body
             valid = any(hexmac(secret, signed) == sig[0][3:].lower() for secret in secrets)
             stamp, event = int(ts[0]), json_id("slack", body, "event_id")
@@ -253,7 +265,8 @@ def check(case: dict[str, Any]) -> dict[str, Any]:
             sigs = [value.lower() for key, value in parts if key == "v1"]
             unique(times, sigs)
             if not times or not sigs or not SECONDS_OR_MILLIS.fullmatch(times[0]):
-                raise Stop("malformed")
+                msg = "malformed"
+                raise Stop(msg)
             manifest = "".join(
                 f"{label}:{group[0]};"
                 for label, group in (("id", data_id), ("request-id", request_id), ("ts", times))
@@ -289,7 +302,8 @@ def check(case: dict[str, Any]) -> dict[str, Any]:
             unique(header, ident)
             prefix = preset.get("prefix", "")
             if not header[0].startswith(prefix):
-                raise Stop("malformed")
+                msg = "malformed"
+                raise Stop(msg)
             received = header[0][len(prefix) :]
             if preset.get("encoding", "hex") == "hex":
                 valid = any(hexmac(secret, body) == received.lower() for secret in secrets)
@@ -317,7 +331,8 @@ def check(case: dict[str, Any]) -> dict[str, Any]:
                 need([token, channel, number])
                 unique(token, channel, number)
                 if not MESSAGE_NUMBER.fullmatch(number[0]):
-                    raise Stop("malformed")
+                    msg = "malformed"
+                    raise Stop(msg)
                 event = f"google-channel:{channel[0]}:{number[0]}"
             else:
                 token = values(query, options.get("query", "token"))
@@ -329,9 +344,11 @@ def check(case: dict[str, Any]) -> dict[str, Any]:
             raise AssertionError(scheme)
 
         if not valid:
-            raise Stop("invalid")
+            msg = "invalid"
+            raise Stop(msg)
         if stamp is not None and abs(case["now"] - stamp) > tolerance:
-            raise Stop("stale")
+            msg = "stale"
+            raise Stop(msg)
         return {"outcome": "ok", "event_key": event, "timestamp": stamp}
     except Stop as stop:
         return {"outcome": stop.outcome}

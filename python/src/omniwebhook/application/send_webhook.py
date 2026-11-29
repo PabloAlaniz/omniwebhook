@@ -139,9 +139,8 @@ class _Sending:
         """Lo que impide hacer el intento y es un error de quien integra, no un resultado."""
         positive_integer("attempt", delivery.attempt)
         if len(delivery.payload) > self._max_payload_bytes:
-            raise ConfigurationError(
-                f"el payload supera el máximo de {self._max_payload_bytes} bytes: no se envía"
-            )
+            msg = f"el payload supera el máximo de {self._max_payload_bytes} bytes: no se envía"
+            raise ConfigurationError(msg)
 
     def _plan(self, delivery: Delivery, at: int) -> _Planned | _Attempted:
         signing = self._signer.sign(
@@ -153,7 +152,8 @@ class _Sending:
             )
         )
         if signing.outcome != "signed":
-            raise ConfigurationError(f"no se puede firmar el mensaje: {signing.outcome}")
+            msg = f"no se puede firmar el mensaje: {signing.outcome}"
+            raise ConfigurationError(msg)
 
         inspected = inspect_destination(delivery.endpoint.url, allow_http=self._allow_http)
         if isinstance(inspected, str):

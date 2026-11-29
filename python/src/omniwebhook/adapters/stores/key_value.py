@@ -101,7 +101,8 @@ def _decode(value: str) -> _Entry:
         or isinstance(expires_at, bool)
         or not isinstance(expires_at, int)
     ):
-        raise RuntimeError("el almacén clave-valor tiene una entrada que no es de omniwebhook")
+        msg = "el almacén clave-valor tiene una entrada que no es de omniwebhook"
+        raise RuntimeError(msg)
     return _Entry(state, token, expires_at)
 
 
@@ -110,9 +111,11 @@ class _Rules:
 
     def __init__(self, *, conditional: bool, prefix: str, grace_seconds: int) -> None:
         if not isinstance(prefix, str) or prefix == "":
-            raise ConfigurationError("prefix no puede estar vacío")
+            msg = "prefix no puede estar vacío"
+            raise ConfigurationError(msg)
         if isinstance(grace_seconds, bool) or not isinstance(grace_seconds, int) or grace_seconds < 0:
-            raise ConfigurationError("grace_seconds tiene que ser un entero mayor o igual que cero")
+            msg = "grace_seconds tiene que ser un entero mayor o igual que cero"
+            raise ConfigurationError(msg)
         self._conditional = conditional
         self._prefix = prefix
         self._grace_seconds = grace_seconds
@@ -300,7 +303,8 @@ class _DynamoDbRequests:
         self, table: Any, *, key_attribute: str = "pk", now: Callable[[], int] | None = None
     ) -> None:
         if not isinstance(key_attribute, str) or key_attribute == "":
-            raise ConfigurationError("key_attribute no puede estar vacío")
+            msg = "key_attribute no puede estar vacío"
+            raise ConfigurationError(msg)
         self._table = table
         self._key_attribute = key_attribute
         self._now = now or (lambda: int(time.time()))

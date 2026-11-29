@@ -30,7 +30,8 @@ class Consola:
     def _leer(self, ruta: str) -> bytes:
         contenido = {"cuerpo.json": CUERPO, **self.archivos}.get(ruta)
         if contenido is None:
-            raise FileNotFoundError(f"no existe {ruta}")
+            msg = f"no existe {ruta}"
+            raise FileNotFoundError(msg)
         return contenido.encode("utf-8")
 
     def _enviar(self, url: str, cabeceras: Sequence[tuple[str, str]], cuerpo: bytes) -> int:

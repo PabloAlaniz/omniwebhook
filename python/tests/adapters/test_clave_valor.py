@@ -266,10 +266,12 @@ def test_dynamodb_lee_de_forma_consistente_y_escribe_con_condicion_y_vencimiento
 def test_dynamodb_propaga_un_error_que_no_es_de_la_condicion() -> None:
     class SinPermisos(Tabla):
         def put_item(self, **pedido: Any) -> None:
-            raise PermissionError("sin permisos")
+            msg = "sin permisos"
+            raise PermissionError(msg)
 
         def delete_item(self, **pedido: Any) -> None:
-            raise PermissionError("sin permisos")
+            msg = "sin permisos"
+            raise PermissionError(msg)
 
     cliente = DynamoDbTableClient(SinPermisos())
 
@@ -282,10 +284,12 @@ def test_dynamodb_propaga_un_error_que_no_es_de_la_condicion() -> None:
 async def test_dynamodb_asincronico_propaga_un_error_que_no_es_de_la_condicion() -> None:
     class SinPermisos(TablaAsincronica):
         async def put_item(self, **pedido: Any) -> None:
-            raise PermissionError("sin permisos")
+            msg = "sin permisos"
+            raise PermissionError(msg)
 
         async def delete_item(self, **pedido: Any) -> None:
-            raise PermissionError("sin permisos")
+            msg = "sin permisos"
+            raise PermissionError(msg)
 
     cliente = AsyncDynamoDbTableClient(SinPermisos())
 

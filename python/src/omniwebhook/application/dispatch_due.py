@@ -152,7 +152,8 @@ class _Dispatching:
     @staticmethod
     def _close(entry: OutboxEntry, token: str, record: AttemptRecord) -> SettleRequest:
         if record.state == "pending" and record.next_at is None:
-            raise RuntimeError("el intento quedó pendiente pero sin próximo intento")
+            msg = "el intento quedó pendiente pero sin próximo intento"
+            raise RuntimeError(msg)
         return SettleRequest(
             message_id=entry.message_id,
             endpoint_id=entry.endpoint_id,

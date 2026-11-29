@@ -24,8 +24,9 @@ def default_signer() -> StandardSigner:
     try:
         from omniwebhook.adapters.schemes.standard.reference_signer import reference_signer
     except ImportError as error:
-        raise ConfigurationError(
+        msg = (
             "falta la librería de referencia del formato estándar: instalá `omniwebhook[standard]` "
             "o pasá `signer=native_signer`"
-        ) from error
+        )
+        raise ConfigurationError(msg) from error
     return reference_signer

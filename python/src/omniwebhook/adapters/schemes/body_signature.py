@@ -34,9 +34,11 @@ class BodySignatureFormat:
     def __post_init__(self) -> None:
         for option, value in (("name", self.name), ("header", self.header)):
             if not isinstance(value, str) or value.strip() == "":
-                raise ConfigurationError(f"{option} no puede estar vacío")
+                msg = f"{option} no puede estar vacío"
+                raise ConfigurationError(msg)
         if self.encoding not in ("hex", "base64"):
-            raise ConfigurationError('encoding tiene que ser "hex" o "base64"')
+            msg = 'encoding tiene que ser "hex" o "base64"'
+            raise ConfigurationError(msg)
 
 
 @dataclass(frozen=True, slots=True)
