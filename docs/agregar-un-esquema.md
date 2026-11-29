@@ -64,6 +64,9 @@ Reglas que conviene respetar:
 - La clave del evento se calcula recién cuando la firma resultó válida.
 - En hexadecimal, pasar a minúsculas la firma recibida. En base64, dejarla como llegó.
 
+Un esquema de token, que compara un valor en lugar de calcular una firma, no pasa por ahí: se
+arma sobre `tokenVerifier` (`TokenDefinition` en Python), como el de Pub/Sub de Google.
+
 Después, registrar el esquema en los tests de vectores de cada paquete y exportarlo en la entrada
 pública.
 
@@ -77,3 +80,7 @@ pnpm test:interop               # los dos responden lo mismo
 
 Sumá el esquema a la lista de `tools/interop.py` para que las variaciones al azar también lo
 cubran, y a la tabla de la [guía para recibir](recibir.md).
+
+Si el esquema firma, sumalo también a las ayudas para probar (`ts/src/testing.ts`,
+`python/src/omniwebhook/testing.py`) y a la lista de la línea de comandos (`ts/src/cli.ts`,
+`python/src/omniwebhook/cli.py`). La guía dice que las dos cubren los esquemas de firma incluidos.

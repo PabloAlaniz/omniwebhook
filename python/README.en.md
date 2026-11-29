@@ -41,7 +41,8 @@ async def stripe_webhook(request: Request) -> Response:
 ```
 
 Included schemes: `stripe_scheme`, `tiktok_scheme`, `mercadopago_scheme`, `github_scheme`, `creem_scheme`,
-`google_channel_scheme`, `google_pubsub_scheme`, `slack_scheme`, `shopify_scheme`, `hmac_body_scheme`, `shared_token_scheme` and, in `omniwebhook.standard`, `standard_scheme`.
+`google_channel_scheme`, `google_pubsub_scheme`, `slack_scheme`, `shopify_scheme`, `hmac_body_scheme`, `shared_token_scheme`; in `omniwebhook.standard`, `standard_scheme` and `standard_public_key_scheme`; and in
+`omniwebhook.discord`, `discord_scheme`.
 
 ## Send
 
@@ -71,7 +72,7 @@ attempt = send.execute(
 |---|---|---|
 | `omniwebhook` | Receiving, sending, schemes, in-memory store and standard library transport | None |
 | `omniwebhook.standard` | The Standard Webhooks format: verifying and signing | `omniwebhook[standard]`; `omniwebhook[ed25519]` for asymmetric signatures |
-| `omniwebhook.postgres` | The idempotency store on PostgreSQL | `omniwebhook[postgres]`, for the psycopg pool |
+| `omniwebhook.postgres` | The idempotency store, the delivery ledger and the outbox on PostgreSQL | `omniwebhook[postgres]`, for the psycopg pool |
 | `omniwebhook.redis` | The idempotency store on Redis | None: it takes your `redis` client |
 | `omniwebhook.key_value` | The idempotency store on DynamoDB or any key-value store | None: it takes your client |
 | `omniwebhook.sqlite` | The idempotency store and the delivery ledger on SQLite | None: it uses `sqlite3` |
@@ -82,6 +83,9 @@ attempt = send.execute(
 | `omniwebhook.otel` | Metrics and traces with OpenTelemetry | `omniwebhook[otel]` |
 | `omniwebhook.testing` | Signed requests for testing your integration | None |
 | `omniwebhook.httpx` | An asynchronous transport over httpx | `omniwebhook[httpx]` |
+
+The package also installs the `omniwebhook` command, for signing, verifying and sending test
+requests from the terminal.
 
 `omniwebhook.standard` uses the format's reference library by default. With
 `signer=native_signer` it signs with the standard library and the extra is not needed:

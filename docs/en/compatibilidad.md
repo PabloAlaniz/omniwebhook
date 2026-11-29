@@ -11,7 +11,7 @@ What you can rely on as stable, which runtimes are supported and how a change is
 - **Python:** what is in `__all__` of `omniwebhook` and what is exported by the root modules
   (`omniwebhook.standard`, `omniwebhook.postgres`, `omniwebhook.sqlite`, `omniwebhook.redis`, `omniwebhook.key_value`, `omniwebhook.httpx`,
   `omniwebhook.starlette`, `omniwebhook.django`, `omniwebhook.discord`, `omniwebhook.firestore`, `omniwebhook.otel`, `omniwebhook.testing`).
-- **The command line:** the `sign`, `verify` and `send` commands, their options and their exit
+- **The command line:** the `sign`, `verify`, `send` and `keygen` commands, their options and their exit
   codes.
 - **The telemetry names:** the metrics and the attributes in the [guide](telemetria.md).
   Changing them breaks dashboards and alerts, so they are treated as a breaking change.
@@ -26,9 +26,9 @@ Everything else is internal, even if it can be imported: the `domain`, `applicat
 Both packages carry the same version number and follow
 [Semantic Versioning](https://semver.org/).
 
-Before 1.0, the minor version (`0.4` to `0.5`) goes up both with an addition and with a breaking
+Before 1.0, the minor version (`0.5` to `0.6`) goes up both with an addition and with a breaking
 change, and the patch only with fixes. The [CHANGELOG](../../CHANGELOG.md) marks which
-changes are breaking. It is a good idea to pin the dependency to the minor: `~0.4.0` in npm, `~=0.4.0`
+changes are breaking. It is a good idea to pin the dependency to the minor: `~0.5.0` in npm, `~=0.5.0`
 in Python.
 
 From 1.0 onwards, a breaking change only goes into a major version.
@@ -51,6 +51,7 @@ can keep using the same database.
 | Python | 3.11 | 3.11 to 3.14 |
 | Deno | 2 | The latest 2.x, with a smoke test |
 | Bun | 1 | The latest, with a smoke test |
+| Cloudflare Workers | — | Not yet tested in continuous integration |
 
 A version of Node or of Python is supported for as long as its own project maintains it. When it
 stops receiving security fixes, the next minor version of the package may stop

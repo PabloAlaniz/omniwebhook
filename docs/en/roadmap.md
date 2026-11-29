@@ -71,7 +71,7 @@ for the limits that are implicit today to be in the specification.
 
 ### Project health
 
-- Issue templates (bug, new scheme, question) and a pull request template with the checklist from
+- Issue templates (bug, new scheme, proposal) and a pull request template with the checklist from
   [CONTRIBUTING.md](../../CONTRIBUTING.en.md).
 - Code of conduct and a file of review owners.
 - Written compatibility policy: what is public API, which versions of Node and of Python are
@@ -117,6 +117,9 @@ module, with no mandatory dependency.
   sender's public documentation.
 - **Done. Several senders on the same route.** A composite verifier that chooses the scheme by the
   headers present and that rejects as `ambiguous` a request that matches more than one.
+- **Done. Shared token**, for senders that do not sign and send a fixed value in a header or in
+  the URL, with two already built on it: Google notification channels and Pub/Sub push
+  subscriptions.
 
 ### Idempotency stores
 
@@ -131,11 +134,11 @@ module, with no mandatory dependency.
 ### Testing helpers
 
 - **Done. One testing module per package** (`omniwebhook/testing`, `omniwebhook.testing`) that builds a
-  valid signed request for any scheme, and its invalid variants: expired, with a tampered
+  valid signed request for any signature scheme, and its invalid variants: expired, with a tampered
   signature, repeated. It comes from the same rules as the vector generator.
 - **Done. A minimal command line (CLI)**, the same in both packages: sign a body,
-  verify a saved request and send a signed request to a local URL. What one signs, the
-  other verifies.
+  verify a saved request, send a signed request to a local URL and generate a key pair. What one
+  signs, the other verifies.
 
 ### What happens after verifying
 

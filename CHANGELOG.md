@@ -78,8 +78,3 @@
 ### Bug Fixes
 
 * **spec:** precisar qué es un espacio, el JSON del cuerpo y las cabeceras extra ([3c0b704](https://github.com/PabloAlaniz/omniwebhook/commit/3c0b704d99d332469610e7c2e8cbec4f7eb85a04))
-
-## Changelog
-
-Los cambios de cada versión se registran acá. El archivo lo mantiene la herramienta de versiones a
-partir de los mensajes de commit.
