@@ -98,7 +98,10 @@ export interface ReceptionObservation {
 
 /** Observa las recepciones (sección 6.4). No cambia el resultado: si lanza, el error se descarta. */
 export interface ReceptionObserver {
-  /** Se llama una vez por recepción, cuando ya terminó. */
+  /**
+   * Se llama una vez por cada recepción que termina en un resultado, cuando ya terminó. Si
+   * `execute` lanza (por ejemplo, por un error del almacén de reservas), no se llama.
+   */
   onReception(observation: ReceptionObservation): void;
 }
 
@@ -239,7 +242,8 @@ export interface OutboxEntry {
 
 /**
  * Cómo se cierra una entrada tomada (sección 8.5). Con `pending` queda para otro intento, que
- * corresponde en `nextAt` (en segundos); con cualquier otro estado no vuelve a salir.
+ * corresponde en `nextAt` (en segundos); con cualquier otro estado queda cerrada y no vuelve a
+ * salir, salvo que se la reencole con `requeue`.
  */
 export type SettleRequest = {
   /** El identificador del mensaje. */
@@ -267,8 +271,8 @@ export interface Outbox {
 
 /**
  * Qué entradas volver a poner como pendientes (sección 8.5): las de un destino que se cerraron
- * sin entregar y estaban disponibles dentro de un rango de tiempo. Vuelven a salir desde el
- * intento 1.
+ * sin entregar y cuyo momento de disponibilidad (el del último intento que les tocaba) cae
+ * dentro de un rango. Vuelven a salir desde el intento 1.
  */
 export interface RequeueRequest {
   /** El identificador del destino. */

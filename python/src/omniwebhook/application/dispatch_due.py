@@ -53,14 +53,18 @@ class Dispatched:
     endpoint_id: str
     attempt: int
     state: OutboxState
-    """El estado en que quedó la entrada."""
+    """El estado que dio este intento. Es el de la entrada sólo si `settled` es `True`."""
     settled: bool
     """`False` si otro proceso tomó la entrada mientras tanto: su resultado es el que vale."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class DispatchFailure:
-    """Una entrega que no llegó a intentarse. Sigue tomada hasta que venza el plazo."""
+    """Una entrega con la que algo lanzó.
+
+    Puede que el intento no se haya hecho, o que se haya hecho y fallara el cierre o la consulta de
+    `health`. Si la entrada no llegó a cerrarse, sigue tomada hasta que venza el plazo.
+    """
 
     message_id: str
     endpoint_id: str
@@ -80,9 +84,11 @@ class DisabledEndpoint:
 class DispatchResult:
     """Cómo terminó el despacho de una tanda (sección 8.5).
 
-    - `dispatched`: las entregas que se intentaron o se cancelaron, una por entrada.
-    - `failures`: las que no llegaron a intentarse por un error. No se cierran: vuelven a salir al
-      vencer la toma.
+    - `dispatched`: las entregas que se cancelaron o cuyo intento se hizo y se llegó a cerrar, una
+      por entrada.
+    - `failures`: las entregas con las que algo lanzó, cada una con su error. No cortan la tanda. Si
+      la entrada no llegó a cerrarse, vuelve a salir al vencer la toma; si el error fue después de
+      cerrarla (al consultar `health`), ya quedó en su estado.
     - `disabled`: los destinos que quedaron para deshabilitar, una vez cada uno. Vacío sin `health`.
 
     Los tres están vacíos por defecto.

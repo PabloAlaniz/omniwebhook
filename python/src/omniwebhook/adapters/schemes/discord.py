@@ -68,6 +68,8 @@ def discord_scheme(
 
     Lanza `ConfigurationError` si `tolerance_seconds` no es un entero mayor que cero.
 
+    También lanza `ConfigurationError` si `public_keys` es un texto suelto en vez de una lista.
+
     - `public_keys`: las claves aceptadas, en hexadecimal: la de la aplicación. Con la lista vacía o
       con una clave que no se puede usar, todo pedido da `unconfigured`.
     - `tolerance_seconds`: cuánto puede alejarse de ahora la marca de tiempo firmada, en segundos,

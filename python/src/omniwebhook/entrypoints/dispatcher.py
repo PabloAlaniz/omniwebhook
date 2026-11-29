@@ -58,8 +58,9 @@ def create_dispatcher(
       entregas. Con él, después de un intento que no se entregó se calcula la salud del destino, y
       los que conviene deshabilitar vienen en `disabled` del resultado. Por defecto, `None`: no se
       calcula.
-    - `health_policy`: cuándo se da por caído un destino. Por defecto, `HealthPolicy()`: al menos 5
-      fallos y 432000 segundos (cinco días) fallando.
+    - `health_policy`: cuándo se da por caído un destino que falla. Por defecto, `HealthPolicy()`:
+      al menos 5 fallos y 432000 segundos (cinco días) fallando. Uno que respondió 410 queda para
+      deshabilitar siempre, sin mirar la política.
     """
     return DispatchDue(
         outbox=outbox,

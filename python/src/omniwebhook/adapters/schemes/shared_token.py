@@ -76,6 +76,8 @@ def shared_token_scheme(
     Lanza `ConfigurationError` si no se da exactamente uno entre `header` y `query`, o si alguno de
     los nombres está vacío.
 
+    También lanza `ConfigurationError` si `secrets` es un texto suelto en vez de una lista.
+
     - `secrets`: los tokens aceptados. Vale cualquiera, así se rotan. Con la lista vacía o con uno
       vacío, todo pedido da `unconfigured`.
     - `header`: la cabecera que trae el token. Hay que dar exactamente uno entre `header` y `query`.

@@ -44,7 +44,7 @@ export interface PublicKeySchemeDefinition<R extends Reading> extends KeyedDefin
   ): boolean | Promise<boolean>;
 }
 
-/** Lo que configura cualquier esquema: los secretos con los que se comprueba la firma. */
+/** Lo que configura un esquema de secreto compartido: los secretos, o los tokens, que se aceptan. */
 export interface SchemeConfig {
   /** Los secretos aceptados. La firma vale si coincide con cualquiera (rotación). */
   readonly secrets: readonly string[];

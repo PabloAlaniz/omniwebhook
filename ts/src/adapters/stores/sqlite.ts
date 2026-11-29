@@ -106,7 +106,11 @@ export class SqliteIdempotencyStore implements IdempotencyStore {
     this.table = checkedSqliteTable(options.table ?? DEFAULT_TABLE);
   }
 
-  /** {@inheritDoc IdempotencyStore.claim} */
+  /**
+   * Reserva la clave para `token`. Devuelve `claimed` si quedó reservada, `in_progress` si otro
+   * la tiene reservada y su plazo no venció, o `duplicate` si el evento ya se completó y todavía
+   * se recuerda. Si quien la tenía la libera justo en ese momento, también devuelve `in_progress`.
+   */
   async claim({ key, token, now, leaseSeconds }: ClaimRequest): Promise<ClaimOutcome> {
     const taken = await this.client.all(
       `INSERT INTO ${this.table} AS e (key, state, token, expires_at)

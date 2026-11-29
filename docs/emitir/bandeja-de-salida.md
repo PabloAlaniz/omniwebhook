@@ -52,7 +52,7 @@ const despacho = createDispatcher({
 });
 
 const tanda = await despacho.execute();
-// tanda.dispatched: lo que se intentó y cómo quedó. tanda.failures: lo que no llegó a intentarse.
+// tanda.dispatched: lo que se intentó o se canceló, y cómo quedó. tanda.failures: las entregas con las que algo lanzó.
 ```
 
 ```python

@@ -54,7 +54,7 @@ const despacho = createDispatcher({
 });
 
 const tanda = await despacho.execute();
-// tanda.dispatched: what was attempted and how it ended up. tanda.failures: what never got attempted.
+// tanda.dispatched: what was attempted or cancelled, and how it ended up. tanda.failures: the deliveries where something threw.
 ```
 
 ```python

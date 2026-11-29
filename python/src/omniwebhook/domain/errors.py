@@ -4,6 +4,9 @@
 class ConfigurationError(Exception):
     """Lo lanza un constructor cuando recibe una opción inválida.
 
+    También lo lanza `SendWebhook.execute` cuando el mensaje no se puede enviar por un error de
+    quien integra.
+
     Nunca lo provoca un pedido entrante; eso siempre termina en un resultado tipado.
     """
 

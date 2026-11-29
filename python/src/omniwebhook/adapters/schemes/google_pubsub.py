@@ -36,6 +36,8 @@ def google_pubsub_scheme(*, secrets: Sequence[str], query: str = "token") -> Ver
 
     Lanza `ConfigurationError` si `query` está vacío.
 
+    También lanza `ConfigurationError` si `secrets` es un texto suelto en vez de una lista.
+
     - `secrets`: los tokens aceptados. Vale cualquiera, así se rotan. Con la lista vacía o con uno
       vacío, todo pedido da `unconfigured`.
     - `query`: el parámetro de la URL de entrega que trae el token. Por defecto, `token`.

@@ -29,15 +29,19 @@ export interface KeyValueClient {
   /** Tiene que ser una lectura consistente: ver lo último que se escribió. */
   get(key: string): Promise<KeyValueRecord | null>;
   /**
-   * Guarda `value` con un vencimiento de `ttlSeconds` segundos. Devuelve si se escribió: `false`
-   * si la versión guardada no es `onlyIf`.
+   * Guarda `value` con un vencimiento de `ttlSeconds` segundos. Un cliente `conditional` devuelve
+   * `false`, sin escribir, si la versión guardada no es `onlyIf` (con `null`, si la clave ya
+   * existe).
    */
   put(
     key: string,
     value: string,
     options: { readonly ttlSeconds: number; readonly onlyIf: string | null },
   ): Promise<boolean>;
-  /** Borra la clave. Devuelve si se borró: `false` si la versión guardada no es `onlyIf`. */
+  /**
+   * Borra la clave. Un cliente `conditional` devuelve `false`, sin borrar, si la versión guardada
+   * no es `onlyIf`.
+   */
   delete(key: string, options: { readonly onlyIf: string }): Promise<boolean>;
 }
 
@@ -190,7 +194,10 @@ export class MemoryKeyValueClient implements KeyValueClient {
     return this.records.get(key) ?? null;
   }
 
-  /** {@inheritDoc KeyValueClient.put} */
+  /**
+   * Guarda `value` si la versión guardada es `onlyIf`, y devuelve si se escribió. No aplica el
+   * vencimiento: ignora `ttlSeconds`.
+   */
   async put(
     key: string,
     value: string,

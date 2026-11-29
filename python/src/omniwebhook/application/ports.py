@@ -44,7 +44,7 @@ class TokenGenerator(Protocol):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ClaimRequest:
-    """Lo que recibe `claim` del almacén de reservas (sección 6.1).
+    """El argumento de `claim` del almacén de reservas (sección 6.1).
 
     - `key`: la clave del evento que se quiere reservar.
     - `token`: identifica a quien reserva. `complete` y `release` sólo se aplican con el mismo.
@@ -60,7 +60,7 @@ class ClaimRequest:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CompleteRequest:
-    """Lo que recibe `complete` del almacén de reservas (sección 6.1).
+    """El argumento de `complete` del almacén de reservas (sección 6.1).
 
     - `key`: la clave del evento que se terminó de procesar.
     - `token`: el mismo con el que se hizo la reserva.
@@ -77,7 +77,7 @@ class CompleteRequest:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReleaseRequest:
-    """Lo que recibe `release` del almacén de reservas (sección 6.1): borra la reserva.
+    """El argumento de `release` del almacén de reservas (sección 6.1): borra la reserva.
 
     - `key`: la clave del evento cuya reserva se libera.
     - `token`: el mismo con el que se hizo la reserva.
@@ -250,7 +250,7 @@ OutboxState = DeliveryState | Literal["cancelled"]
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EnqueueRequest:
-    """Lo que recibe `enqueue` de la bandeja de salida (sección 8.5).
+    """El argumento de `enqueue` de la bandeja de salida (sección 8.5).
 
     - `message_id`: el identificador del mensaje.
     - `endpoint_id`: el identificador del destino, nunca su URL. El par `(message_id, endpoint_id)`
@@ -268,7 +268,7 @@ class EnqueueRequest:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class OutboxClaimRequest:
-    """Lo que recibe `claim` de la bandeja de salida (sección 8.5).
+    """El argumento de `claim` de la bandeja de salida (sección 8.5).
 
     - `token`: identifica a quien toma las entradas. `settle` sólo se aplica con el mismo.
     - `now`: la hora actual, en segundos.
@@ -297,7 +297,7 @@ class OutboxEntry:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class SettleRequest:
-    """Lo que recibe `settle` de la bandeja de salida (sección 8.5): cierra una entrada tomada.
+    """El argumento de `settle` de la bandeja de salida (sección 8.5): cierra una entrada tomada.
 
     - `message_id`: el identificador del mensaje.
     - `endpoint_id`: el identificador del destino.
@@ -318,7 +318,7 @@ class SettleRequest:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RequeueRequest:
-    """Lo que recibe `requeue` de la bandeja de salida (sección 8.5).
+    """El argumento de `requeue` de la bandeja de salida (sección 8.5).
 
     Reenvía las entradas de un destino que se cerraron sin entregar: vuelven a quedar pendientes,
     con el intento 1 y el mismo identificador de mensaje.

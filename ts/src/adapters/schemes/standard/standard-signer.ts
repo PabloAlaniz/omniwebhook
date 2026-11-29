@@ -16,8 +16,8 @@ export interface StandardSignerConfig {
  * Firma lo que se emite con el formato Standard Webhooks (sección 7).
  *
  * Devuelve el firmante que se le pasa a `createSender`. No lanza: sin secretos, o con uno que
- * no se puede usar, la firma termina en `unconfigured` y es `execute` el que lanza
- * `ConfigurationError`.
+ * no se puede usar, la firma termina en `unconfigured` y es el `execute` del emisor el que
+ * lanza `ConfigurationError`.
  */
 export function standardSigner(config: StandardSignerConfig): MessageSigner {
   const signer = config.signer ?? referenceSigner;

@@ -106,6 +106,8 @@ def standard_public_key_scheme(
     Lanza `ConfigurationError` si `endpoint_id` está vacío o contiene un punto, o si
     `tolerance_seconds` no es un entero mayor que cero.
 
+    También lanza `ConfigurationError` si `public_keys` es un texto suelto en vez de una lista.
+
     - `public_keys`: las claves aceptadas, con la forma `whpk_…`; vale cualquiera, así se rotan. Con
       la lista vacía o con una clave que no se puede usar, todo pedido da `unconfigured`.
     - `endpoint_id`: el identificador que el emisor le asignó a este destino: es parte de lo que se

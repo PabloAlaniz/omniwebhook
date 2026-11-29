@@ -25,6 +25,8 @@ def hmac_body_scheme(
     `ConfigurationError` si `header` o `name` están vacíos, o si `encoding` no es `"hex"` ni
     `"base64"`.
 
+    También lanza `ConfigurationError` si `secrets` es un texto suelto en vez de una lista.
+
     - `secrets`: los secretos aceptados. La firma vale si coincide con cualquiera, así se rotan. Con
       la lista vacía o con un secreto que no se puede usar, todo pedido da `unconfigured`.
     - `header`: la cabecera que trae la firma.

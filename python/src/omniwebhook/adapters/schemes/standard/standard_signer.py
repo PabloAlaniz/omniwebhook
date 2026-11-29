@@ -38,9 +38,12 @@ def standard_signer(*, secrets: Sequence[str], signer: StandardSigner | None = N
 
     Lanza `ConfigurationError` si falta la librería de referencia y no se indica `signer`.
 
-    - `secrets`: los secretos con los que se firma, con la forma `whsec_…`. Con más de uno se manda
-      una firma por cada uno, en el orden de la lista (rotación). Con la lista vacía o con un
-      secreto que no se puede usar, no se firma: el resultado es `unconfigured`.
+    También lanza `ConfigurationError` si `secrets` es un texto suelto en vez de una lista.
+
+    - `secrets`: los secretos con los que se firma, en base64, con el prefijo `whsec_` opcional. Con
+      más de uno se manda una firma por cada uno, en el orden de la lista (rotación). Con la lista
+      vacía o con un secreto que no se puede usar, no se firma: la firma da `unconfigured` y es
+      `execute` del emisor el que lanza `ConfigurationError`.
     - `signer`: quien calcula la firma. Por defecto, la librería de referencia del formato
       (`omniwebhook[standard]`); con `native_signer` no hace falta.
     """

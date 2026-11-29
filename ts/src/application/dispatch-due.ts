@@ -80,15 +80,19 @@ export interface Dispatched {
   readonly messageId: string;
   /** El identificador del destino. */
   readonly endpointId: string;
-  /** El número del intento que se hizo. El primero es el 1. */
+  /** El número de intento de la entrada: el que se hizo o, si se canceló, el que tocaba. El primero es el 1. */
   readonly attempt: number;
-  /** El estado en que quedó la entrada. */
+  /** El estado que dio este intento. Es el de la entrada sólo si `settled` es `true`. */
   readonly state: OutboxState;
   /** `false` si otro proceso tomó la entrada mientras tanto: su resultado es el que vale. */
   readonly settled: boolean;
 }
 
-/** Una entrega que no llegó a intentarse. Sigue tomada hasta que venza el plazo. */
+/**
+ * Una entrega con la que algo lanzó. Puede que el intento no se haya hecho, o que se haya hecho
+ * y fallara el cierre o la consulta de salud. Si la entrada no llegó a cerrarse, sigue tomada
+ * hasta que venza el plazo.
+ */
 export interface DispatchFailure {
   /** El identificador del mensaje. */
   readonly messageId: string;
@@ -100,7 +104,10 @@ export interface DispatchFailure {
 
 /** El resultado de despachar una tanda. */
 export interface DispatchResult {
-  /** Las entregas que se intentaron o se cancelaron, y en qué estado quedó cada una. */
+  /**
+   * Las entregas que se cancelaron o cuyo intento se hizo y se llegó a cerrar, con el estado que
+   * dio cada una. Si después de cerrar lanzó la consulta de salud, la entrega sale en `failures`.
+   */
   readonly dispatched: readonly Dispatched[];
   /** Las entregas con las que algo lanzó. No cortan la tanda. */
   readonly failures: readonly DispatchFailure[];

@@ -24,8 +24,9 @@ class AsyncHttpxTransport:
     el cuerpo de la respuesta ni reutiliza conexiones. El cliente queda abierto hasta llamar a
     `aclose`.
 
-    - `verify`: cómo se comprueban los certificados: `True` para las autoridades por defecto, un
-      `ssl.SSLContext` propio, o `False` para no comprobarlos. Por defecto, `True`.
+    - `verify`: cómo se comprueban los certificados: `True` para las autoridades que trae httpx (las del
+      paquete `certifi`, no las del sistema), un `ssl.SSLContext` propio, o `False` para no
+      comprobarlos. Por defecto, `True`.
     """
 
     def __init__(self, *, verify: ssl.SSLContext | bool = True) -> None:

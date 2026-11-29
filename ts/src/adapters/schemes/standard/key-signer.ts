@@ -34,8 +34,8 @@ function seedOf(text: string): Uint8Array | null {
  * que se firma.
  *
  * Devuelve el firmante que se le pasa a `createSender`. No lanza: sin claves, o con una que no
- * se puede usar, la firma termina en `unconfigured` y es `execute` el que lanza
- * `ConfigurationError`.
+ * se puede usar, la firma termina en `unconfigured` y es el `execute` del emisor el que
+ * lanza `ConfigurationError`.
  */
 export function standardKeySigner(config: StandardKeySignerConfig): MessageSigner {
   const seeds = config.secretKeys.map(seedOf);

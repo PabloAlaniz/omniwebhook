@@ -38,8 +38,9 @@ def create_receiver(
     """Arma el caso de uso de recepción (sección 6.2), sincrónico.
 
     Devuelve un `ReceiveWebhook`: su `execute(request, handler)` acota el tamaño, verifica, reserva
-    el evento, llama a `handler` y completa o libera la reserva. No lanza por culpa del pedido:
-    devuelve una `Reception` con el resultado.
+    el evento, llama a `handler` y completa o libera la reserva. Un pedido que no pasa la
+    verificación o cuyo procesamiento falla no lanza: devuelve una `Reception` con el resultado. Sí
+    se propaga lo que lancen `store` o `event_key`.
 
     Lanza `ConfigurationError` si `lease_seconds`, `retention_seconds` o `max_body_bytes` no son
     enteros mayores que cero.
@@ -61,8 +62,8 @@ def create_receiver(
     - `timer`: el cronómetro con el que se mide la duración para `observer`. Por defecto, uno
       monótono del sistema.
     - `payload`: valida el cuerpo, interpretado como JSON, después de verificar y antes de reservar.
-      Lo que devuelve llega a `handler` en `event.payload`; si lanza, el resultado es
-      `unprocessable`. Por defecto, `None`: el cuerpo no se interpreta.
+      Lo que devuelve llega a `handler` en `event.payload`; si el cuerpo no es JSON o el validador
+      lanza, el resultado es `unprocessable`. Por defecto, `None`: el cuerpo no se interpreta.
     """
     return ReceiveWebhook(
         verifier=verifier,

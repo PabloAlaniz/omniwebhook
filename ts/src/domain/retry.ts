@@ -17,7 +17,8 @@ export interface RetryPolicy {
    */
   readonly schedule?: readonly number[];
   /**
-   * El tope de cada espera, en segundos, también cuando el destino pide más con `retry-after`.
+   * El tope de cada espera antes de sumarle la variación, en segundos, también cuando el destino
+   * pide más con `retry-after`.
    * Por defecto, 86 400 (un día).
    */
   readonly maxDelaySeconds?: number;

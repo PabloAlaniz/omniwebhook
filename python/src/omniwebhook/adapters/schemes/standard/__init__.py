@@ -72,8 +72,10 @@ def standard_scheme(
     Lanza `ConfigurationError` si `tolerance_seconds` no es un entero mayor que cero. También si
     falta la librería de referencia y no se indica `signer`.
 
-    - `secrets`: los secretos aceptados, con la forma `whsec_…`. La firma vale si coincide con
-      cualquiera, así se rotan. Con la lista vacía o con un secreto que no se puede usar, todo
+    También lanza `ConfigurationError` si `secrets` es un texto suelto en vez de una lista.
+
+    - `secrets`: los secretos aceptados, en base64, con el prefijo `whsec_` opcional. La firma vale
+      si coincide con cualquiera, así se rotan. Con la lista vacía o con un secreto que no se puede usar, todo
       pedido da `unconfigured`.
     - `tolerance_seconds`: cuánto puede alejarse de ahora la marca de tiempo firmada, en segundos,
       hacia el pasado o hacia el futuro. Por defecto, 300.

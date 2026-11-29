@@ -127,7 +127,9 @@ export class ReceiveWebhook<T = never> {
 
   /**
    * Recibe un pedido y devuelve cómo terminó. `handler` corre sólo si el pedido se verificó y el
-   * evento quedó reservado; cuando termina, el evento se da por procesado.
+   * evento quedó reservado; cuando termina sin lanzar, se le pide al almacén que lo dé por
+   * procesado. Si la reserva ya había vencido y otro proceso la tomó, eso no se aplica, y el
+   * resultado es `ok` igual.
    *
    * Un pedido inválido no lanza, y un `handler` que lanza tampoco: termina en `failed`, con el
    * error adjunto. Un error del almacén de reservas sí se propaga.

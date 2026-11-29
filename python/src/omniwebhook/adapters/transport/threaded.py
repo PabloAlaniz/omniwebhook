@@ -8,8 +8,10 @@ from omniwebhook.application.ports import HttpTransport, TransportFailure, Trans
 class ThreadedTransport:
     """Usa un transporte sincrónico desde código asincrónico.
 
-    Cada POST corre en un hilo aparte (`asyncio.to_thread`), así no bloquea el bucle de eventos. Es
-    el transporte por defecto de `create_async_sender`, sobre `HttpClientTransport`.
+    Cada POST corre fuera del bucle de eventos, en un hilo del ejecutor por defecto
+    (`asyncio.to_thread`), así no lo bloquea. Ese ejecutor tiene un máximo de hilos: los POST que lo
+    superan esperan su turno. Es el transporte por defecto de `create_async_sender`, sobre
+    `HttpClientTransport`.
 
     - `transport`: el transporte sincrónico que hace el POST.
     """

@@ -5,8 +5,8 @@ import type { SchemeConfig } from './scheme-verifier';
 /**
  * Verifica el formato de firma de Creem (sección 5.5).
  *
- * Devuelve el verificador que se le pasa a `createReceiver`. No lanza `ConfigurationError`: sin
- * secretos, o con uno vacío, cada pedido termina en `unconfigured`.
+ * Devuelve el verificador que se le pasa a `createReceiver`. Sin secretos, o con uno vacío, no
+ * lanza: cada pedido termina en `unconfigured`.
  */
 export function creemScheme(config: SchemeConfig): Verifier {
   return bodySignatureVerifier(
