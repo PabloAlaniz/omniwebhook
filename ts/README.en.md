@@ -35,7 +35,7 @@ export async function POST(request: Request): Promise<Response> {
 ```
 
 Included schemes: `stripeScheme`, `tiktokScheme`, `mercadoPagoScheme`, `githubScheme`, `creemScheme`,
-`googleChannelScheme`, `googlePubSubScheme`, `slackScheme`, `shopifyScheme`, `discordScheme`, `hmacBodyScheme`, `sharedTokenScheme` and, in `omniwebhook/standard`, `standardScheme`.
+`googleChannelScheme`, `googlePubSubScheme`, `slackScheme`, `shopifyScheme`, `discordScheme`, `hmacBodyScheme`, `sharedTokenScheme` and, in `omniwebhook/standard`, `standardScheme` and `standardPublicKeyScheme`.
 
 ## Send
 
@@ -63,6 +63,8 @@ const attempt = await send.execute({
 | `omniwebhook` | Receiving, sending, schemes, stores and the transport over the Fetch API | Nothing |
 | `omniwebhook/standard` | The Standard Webhooks format: verifying and signing | `npm install standardwebhooks` |
 | `omniwebhook/node` | The transport that connects to the validated address, and name resolution | Node |
+| `omniwebhook/otel` | Metrics and traces with OpenTelemetry | `npm install @opentelemetry/api` |
+| `omniwebhook/testing` | Signed requests for testing your integration | Nothing |
 
 To send from Node, use `omniwebhook/node`: the transport over the Fetch API cannot choose which
 address to connect to, so its protection against internal destinations is partial.

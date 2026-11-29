@@ -33,7 +33,7 @@ export async function POST(request: Request): Promise<Response> {
 ```
 
 Esquemas incluidos: `stripeScheme`, `tiktokScheme`, `mercadoPagoScheme`, `githubScheme`, `creemScheme`,
-`googleChannelScheme`, `googlePubSubScheme`, `slackScheme`, `shopifyScheme`, `discordScheme`, `hmacBodyScheme`, `sharedTokenScheme` y, en `omniwebhook/standard`, `standardScheme`.
+`googleChannelScheme`, `googlePubSubScheme`, `slackScheme`, `shopifyScheme`, `discordScheme`, `hmacBodyScheme`, `sharedTokenScheme` y, en `omniwebhook/standard`, `standardScheme` y `standardPublicKeyScheme`.
 
 ## Emitir
 
@@ -61,6 +61,8 @@ const attempt = await send.execute({
 | `omniwebhook` | Recepción, emisión, esquemas, almacenes y el transporte sobre la API Fetch | Nada |
 | `omniwebhook/standard` | El formato Standard Webhooks: verificar y firmar | `npm install standardwebhooks` |
 | `omniwebhook/node` | El transporte que se conecta a la dirección validada y la resolución de nombres | Node |
+| `omniwebhook/otel` | Métricas y trazas con OpenTelemetry | `npm install @opentelemetry/api` |
+| `omniwebhook/testing` | Pedidos firmados para probar tu integración | Nada |
 
 Para emitir desde Node usá `omniwebhook/node`: el transporte sobre la API Fetch no puede elegir a
 qué dirección conectarse, así que su protección contra destinos internos es parcial.

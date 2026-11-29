@@ -21,6 +21,8 @@ tocar:
 - **Starlette y FastAPI**: `await to_incoming_request(request)`, de `omniwebhook.starlette`.
 - **Django**: `to_incoming_request(request)`, de `omniwebhook.django`.
 - **WSGI**, que incluye a Flask: `incoming_request_from_environ(environ)`.
+- **ASGI sin framework**: `incoming_request_from_scope(scope, body)`, con el cuerpo ya leído del
+  canal de recepción.
 - **Otro framework de Python**: `incoming_request(headers=..., query=..., body=...)`, con el cuerpo en
   bytes.
 
@@ -250,6 +252,9 @@ google_channel_scheme(secrets=[secreto])
 google_pubsub_scheme(secrets=[secreto])
 ```
 
+Si el token de la URL de entrega va en otro parámetro, `googlePubSubScheme` y
+`google_pubsub_scheme` lo reciben en `query`; por defecto es `token`.
+
 Tres cosas para tener en cuenta:
 
 - **El token no cubre el cuerpo ni las demás cabeceras.** Sólo demuestra que quien llama conoce el
@@ -473,7 +478,7 @@ configuralo igual o más bajo.
 le dice a quien llama cuál de las comprobaciones falló. Si armás la respuesta a mano,
 `httpStatusFor(outcome)` (`http_status_for(outcome)`) da el estado.
 
-Cuatro casos que conviene entender:
+Seis casos que conviene entender:
 
 - **`unprocessable` responde 422.** La firma era válida pero el payload no pasó tu validador.
   Reintentar no lo arregla; lo que conviene es registrar el motivo.
@@ -483,6 +488,11 @@ Cuatro casos que conviene entender:
   reintentando.
 - **`failed` responde 500 y libera la reserva.** El emisor reintenta y el reintento se procesa. El
   error de tu función viene adjunto en el resultado, para que lo registres.
+- **`in_progress` responde 409.** Otro proceso tiene reservado el mismo evento y todavía no
+  terminó. Conviene que el emisor reintente: si el primero terminó bien, el reintento da
+  `duplicate`; si falló, se procesa.
+- **`unconfigured` responde 500.** No hay secretos, o alguno de la lista no se puede usar con el
+  esquema. No depende del pedido: lo dan todos hasta que corrijas la configuración.
 
 ```ts
 const reception = await receive.execute(pedido, procesar);
@@ -590,8 +600,9 @@ Los esquemas de clave pública reciben la clave privada en `secret`: `whsk_…` 
 (`endpoint_id`) en `standard-v2a`, y la semilla en hexadecimal en `discord`.
 
 Para probar que un evento repetido no se procesa dos veces, mandá el mismo pedido firmado dos
-veces. Sirve para todos los esquemas incluidos; con `hmac-body` recibe la misma configuración que
-el esquema.
+veces. Sirve para los esquemas de firma incluidos; con `hmac-body` recibe la misma configuración
+que el esquema. Los de token (`shared-token`, `google-channel` y `google-pubsub`) no están: el
+pedido se arma a mano, con el token en la cabecera o en el parámetro que configuraste.
 
 ## Depurar desde la terminal
 
@@ -614,7 +625,8 @@ omniwebhook verify --scheme stripe --secret-env FIRMA --request pedido.json
 
 El secreto se lee de una variable de entorno y nunca va como argumento, para que no quede en el
 historial de la terminal. `--timestamp` firma con otra hora, para provocar un `stale`; `--body -` y
-`--request -` leen de la entrada estándar. Sirve para los esquemas de secreto compartido; los de
+`--request -` leen de la entrada estándar. Sirve para los esquemas de firma, los mismos que
+cubren las ayudas para probar; los de token no están. Los de
 clave pública se firman con la clave privada en la variable de entorno y se verifican con la
 pública; `standard-v2a` pide además `--endpoint-id`. `omniwebhook keygen` genera un par nuevo.
 

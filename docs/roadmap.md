@@ -68,7 +68,7 @@ publicado, y que los límites que hoy quedan implícitos pasen a estar en la esp
 
 ### Salud del proyecto
 
-- Plantillas de issue (error, esquema nuevo, pregunta) y de pull request con la lista de
+- Plantillas de issue (error, esquema nuevo, propuesta) y de pull request con la lista de
   [CONTRIBUTING.md](../CONTRIBUTING.md).
 - Código de conducta y archivo de responsables de revisión.
 - Política de compatibilidad escrita: qué es API pública, qué versiones de Node y de Python se
@@ -114,6 +114,9 @@ aparte, sin dependencia obligatoria.
   documentación pública del emisor.
 - **Hecho. Varios emisores en una misma ruta.** Un verificador compuesto que elige el esquema por las
   cabeceras presentes y que rechaza como `ambiguous` un pedido que coincide con más de uno.
+- **Hecho. Token compartido**, para los emisores que no firman y mandan un valor fijo en una
+  cabecera o en la URL, con dos ya armados encima: los canales de notificación de Google y las
+  suscripciones de entrega de Pub/Sub.
 
 ### Almacenes de reservas
 
@@ -128,11 +131,11 @@ aparte, sin dependencia obligatoria.
 ### Ayudas para probar
 
 - **Hecho. Un módulo de pruebas por paquete** (`omniwebhook/testing`, `omniwebhook.testing`) que arma un
-  pedido firmado válido para cualquier esquema, y sus variantes inválidas: vencido, con firma
+  pedido firmado válido para cualquier esquema de firma, y sus variantes inválidas: vencido, con firma
   alterada, repetido. Sale de las mismas reglas que el generador de vectores.
 - **Hecho. Una línea de comandos mínima**, la misma en los dos paquetes: firmar un cuerpo,
-  verificar un pedido guardado y mandar un pedido firmado a una URL local. Lo que firma una lo
-  verifica la otra.
+  verificar un pedido guardado, mandar un pedido firmado a una URL local y generar un par de
+  claves. Lo que firma una lo verifica la otra.
 
 ### Lo que pasa después de verificar
 

@@ -23,6 +23,8 @@ the untouched body:
 - **Starlette and FastAPI**: `await to_incoming_request(request)`, from `omniwebhook.starlette`.
 - **Django**: `to_incoming_request(request)`, from `omniwebhook.django`.
 - **WSGI**, which includes Flask: `incoming_request_from_environ(environ)`.
+- **ASGI without a framework**: `incoming_request_from_scope(scope, body)`, with the body already
+  read from the receive channel.
 - **Another Python framework**: `incoming_request(headers=..., query=..., body=...)`, with the body
   in bytes.
 
@@ -254,6 +256,9 @@ google_channel_scheme(secrets=[secreto])
 google_pubsub_scheme(secrets=[secreto])
 ```
 
+If the token in the push URL goes in a different parameter, `googlePubSubScheme` and
+`google_pubsub_scheme` take it in `query`; the default is `token`.
+
 Three things to keep in mind:
 
 - **The token does not cover the body or the other headers.** It only proves that the caller knows
@@ -481,7 +486,7 @@ framework: set it to the same value or lower.
 response does not tell the caller which of the checks failed. If you build the response by hand,
 `httpStatusFor(outcome)` (`http_status_for(outcome)`) gives the status.
 
-Four cases worth understanding:
+Six cases worth understanding:
 
 - **`unprocessable` responds 422.** The signature was valid but the payload did not pass your
   validator. Retrying does not fix it; the thing to do is log the reason.
@@ -491,6 +496,12 @@ Four cases worth understanding:
   keep retrying.
 - **`failed` responds 500 and releases the reservation.** The sender retries and the retry gets
   processed. The error from your function comes attached to the result, so that you can log it.
+- **`in_progress` responds 409.** Another process holds the reservation for the same event and has
+  not finished yet. The sender should retry: if the first one finished well, the retry gives
+  `duplicate`; if it failed, the retry gets processed.
+- **`unconfigured` responds 500.** There are no secrets, or one in the list cannot be used with
+  the scheme. It does not depend on the request: every request gets it until you fix the
+  configuration.
 
 ```ts
 const reception = await receive.execute(pedido, procesar);
@@ -599,7 +610,9 @@ The public key schemes take the private key in `secret`: `whsk_…` and `endpoin
 in `standard-v2a`, and the seed in hexadecimal in `discord`.
 
 To test that a repeated event is not processed twice, send the same signed request twice. It works
-for all the included schemes; with `hmac-body` it takes the same configuration as the scheme.
+for the included signature schemes; with `hmac-body` it takes the same configuration as the scheme.
+The token ones (`shared-token`, `google-channel` and `google-pubsub`) are not covered: build the
+request by hand, with the token in the header or the parameter you configured.
 
 ## Debugging from the terminal
 
@@ -623,7 +636,8 @@ omniwebhook verify --scheme stripe --secret-env FIRMA --request pedido.json
 
 The secret is read from an environment variable and never goes as an argument, so that it does not
 end up in the terminal history. `--timestamp` signs with a different time, to provoke a `stale`;
-`--body -` and `--request -` read from standard input. It works for the shared-secret schemes; the
+`--body -` and `--request -` read from standard input. It works for the signature schemes, the same
+ones the testing helpers cover; the token ones are not included. The
 public key ones are signed with the private key in the environment variable and verified with the
 public one; `standard-v2a` also requires `--endpoint-id`. `omniwebhook keygen` generates a new
 pair.

@@ -66,6 +66,9 @@ Rules worth following:
 - The event key is computed only once the signature has turned out to be valid.
 - In hexadecimal, lowercase the signature received. In base64, leave it as it arrived.
 
+A token scheme, which compares a value instead of computing a signature, does not go through
+that: it is built on `tokenVerifier` (`TokenDefinition` in Python), like Google's Pub/Sub one.
+
 Afterwards, register the scheme in the vector tests of each package and export it in the public
 entry point.
 
@@ -79,3 +82,7 @@ pnpm test:interop               # both give the same answer
 
 Add the scheme to the list in `tools/interop.py` so that the random variations cover it
 too, and to the table in the [guide to receiving](recibir.md).
+
+If the scheme signs, also add it to the testing helpers (`ts/src/testing.ts`,
+`python/src/omniwebhook/testing.py`) and to the command line list (`ts/src/cli.ts`,
+`python/src/omniwebhook/cli.py`). The guide says both cover the included signature schemes.

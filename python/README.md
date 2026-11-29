@@ -39,7 +39,8 @@ async def stripe_webhook(request: Request) -> Response:
 ```
 
 Esquemas incluidos: `stripe_scheme`, `tiktok_scheme`, `mercadopago_scheme`, `github_scheme`, `creem_scheme`,
-`google_channel_scheme`, `google_pubsub_scheme`, `slack_scheme`, `shopify_scheme`, `hmac_body_scheme`, `shared_token_scheme` y, en `omniwebhook.standard`, `standard_scheme`.
+`google_channel_scheme`, `google_pubsub_scheme`, `slack_scheme`, `shopify_scheme`, `hmac_body_scheme`, `shared_token_scheme`; en `omniwebhook.standard`, `standard_scheme` y `standard_public_key_scheme`; y en
+`omniwebhook.discord`, `discord_scheme`.
 
 ## Emitir
 
@@ -69,7 +70,7 @@ attempt = send.execute(
 |---|---|---|
 | `omniwebhook` | Recepción, emisión, esquemas, almacén en memoria y transporte de la biblioteca estándar | Ninguno |
 | `omniwebhook.standard` | El formato Standard Webhooks: verificar y firmar | `omniwebhook[standard]`; `omniwebhook[ed25519]` para la firma asimétrica |
-| `omniwebhook.postgres` | El almacén de reservas sobre PostgreSQL | `omniwebhook[postgres]`, para el pool de psycopg |
+| `omniwebhook.postgres` | El almacén de reservas, el registro de entregas y la bandeja de salida sobre PostgreSQL | `omniwebhook[postgres]`, para el pool de psycopg |
 | `omniwebhook.redis` | El almacén de reservas sobre Redis | Ninguno: recibe tu cliente de `redis` |
 | `omniwebhook.key_value` | El almacén de reservas sobre DynamoDB o cualquier clave-valor | Ninguno: recibe tu cliente |
 | `omniwebhook.sqlite` | El almacén de reservas y el registro de entregas sobre SQLite | Ninguno: usa `sqlite3` |
@@ -80,6 +81,9 @@ attempt = send.execute(
 | `omniwebhook.otel` | Métricas y trazas con OpenTelemetry | `omniwebhook[otel]` |
 | `omniwebhook.testing` | Pedidos firmados para probar tu integración | Ninguno |
 | `omniwebhook.httpx` | Un transporte asincrónico sobre httpx | `omniwebhook[httpx]` |
+
+El paquete instala además el comando `omniwebhook`, para firmar, verificar y mandar pedidos de
+prueba desde la terminal.
 
 `omniwebhook.standard` usa por defecto la librería de referencia del formato. Con
 `signer=native_signer` firma con la biblioteca estándar y no hace falta el extra:

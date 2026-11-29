@@ -9,7 +9,7 @@ Qué se puede dar por estable, qué entornos se soportan y cómo se avisa un cam
 - **Python:** lo que está en `__all__` de `omniwebhook` y lo que exportan los módulos de la raíz
   (`omniwebhook.standard`, `omniwebhook.postgres`, `omniwebhook.sqlite`, `omniwebhook.redis`, `omniwebhook.key_value`, `omniwebhook.httpx`,
   `omniwebhook.starlette`, `omniwebhook.django`, `omniwebhook.discord`, `omniwebhook.firestore`, `omniwebhook.otel`, `omniwebhook.testing`).
-- **La línea de comandos:** los comandos `sign`, `verify` y `send`, sus opciones y sus códigos de
+- **La línea de comandos:** los comandos `sign`, `verify`, `send` y `keygen`, sus opciones y sus códigos de
   salida.
 - **Los nombres de la telemetría:** las métricas y los atributos de la [guía](telemetria.md).
   Cambiarlos rompe paneles y alertas, así que se tratan como un cambio incompatible.
@@ -24,9 +24,9 @@ Todo lo demás es interno, aunque se pueda importar: las carpetas `domain`, `app
 Los dos paquetes llevan el mismo número de versión y siguen
 [Versionado Semántico](https://semver.org/lang/es/).
 
-Antes de la 1.0, la versión menor (`0.4` a `0.5`) sube tanto con un agregado como con un cambio
+Antes de la 1.0, la versión menor (`0.5` a `0.6`) sube tanto con un agregado como con un cambio
 incompatible, y el parche sólo con correcciones. El [CHANGELOG](../CHANGELOG.md) marca cuáles
-cambios son incompatibles. Conviene fijar la dependencia a la menor: `~0.4.0` en npm, `~=0.4.0`
+cambios son incompatibles. Conviene fijar la dependencia a la menor: `~0.5.0` en npm, `~=0.5.0`
 en Python.
 
 A partir de la 1.0, un cambio incompatible sólo entra en una versión mayor.
@@ -49,6 +49,7 @@ pueden seguir usando la misma base.
 | Python | 3.11 | 3.11 a 3.14 |
 | Deno | 2 | La última 2.x, con una prueba de humo |
 | Bun | 1 | La última, con una prueba de humo |
+| Cloudflare Workers | — | Todavía no se prueba en la integración continua |
 
 Una versión de Node o de Python se soporta mientras la mantenga su propio proyecto. Cuando deja
 de recibir correcciones de seguridad, la siguiente versión menor del paquete puede dejar de
