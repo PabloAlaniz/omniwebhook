@@ -73,7 +73,7 @@ dev = [
     "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.0",
     "redis>=8.2.0",
-    "ruff>=0.8",
+    "ruff>=0.17",
     "standardwebhooks>=1.3.0",
     "starlette>=1.10.0",
     "trustme>=1.2.1",
@@ -115,17 +115,33 @@ files = ["src", "tests", "interop"]
 [tool.ruff]
 line-length = 110
 target-version = "py311"
+required-version = ">=0.17"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PT", "C4", "TID"]
-# El texto es español: las tildes y la ñ en docstrings y mensajes son a propósito.
-ignore = ["RUF001", "RUF002", "RUF003"]
+# Todas las reglas. Lo que queda afuera está acá abajo, cada cosa con su motivo.
+select = ["ALL"]
+ignore = [
+    # El texto es español: las tildes y la ñ en docstrings y mensajes son a propósito.
+    "RUF001", "RUF002", "RUF003",
+    # Incompatibles con D211 y D212, que son las que se siguen.
+    "D203", "D213",
+    # Chocan con `ruff format`.
+    "COM812", "ISC001",
+    # Sin encabezado de copyright en cada archivo: la licencia está en LICENSE.
+    "CPY001",
+    # Se exige la forma del docstring, no su presencia en cada método. Que lo público esté
+    # documentado lo comprueba `tools/gen_api_python.py --check`.
+    "D102", "D105", "D107",
+    # Los mensajes de error largos y descriptivos en el `raise` son deliberados.
+    "TRY003",
+]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]
+"tests/**" = ["S101", "S105", "S106", "D"]
 # El generador se comprueba a sí mismo con assert y sólo usa secretos sintéticos.
-"../tools/**" = ["S101", "S104", "S105", "SIM905"]
-"interop/**" = ["S101"]
+"../tools/**" = ["S101", "S104", "S105", "SIM905", "D"]
+"interop/**" = ["S101", "D"]
+"../examples/**" = ["D"]
 
 # Reglas de arquitectura. Las dependencias apuntan hacia adentro:
 #   entrypoints → adapters → application → domain
