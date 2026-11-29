@@ -17,6 +17,7 @@ Your function only runs if step 1 returned `ok` and step 2 got the reservation.
 |---|---|
 | [The raw body and your framework](recibir/frameworks.md) | How to hand the package the untouched request, in Fetch, `node:http`, Express, Starlette, Django and WSGI |
 | [Signature schemes](recibir/esquemas.md) | The included senders, public keys, several senders on one URL and the ones that do not sign |
+| [Details per sender](recibir/proveedores.md) | Each sender's headers, secret and signature |
 | [Idempotency stores](recibir/almacenes.md) | PostgreSQL, Redis, key-value, SQLite and Firestore; durations and body size |
 | [What to respond](recibir/resultados.md) | Each result, its HTTP status and what the sender does with it |
 | [Validating the payload and measuring](recibir/validar-y-medir.md) | A validator after the signature and an observer per reception |

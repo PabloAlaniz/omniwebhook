@@ -93,12 +93,22 @@ type Group = { es: string; en: string; collapsed?: boolean; entries: Entry[] };
 
 const MENU: Group[] = [
   {
+    es: 'Empezar',
+    en: 'Start here',
+    entries: [
+      ['Primeros pasos', 'Getting started', 'primeros-pasos'],
+      ['Diagnóstico', 'Troubleshooting', 'diagnostico'],
+      ['Glosario', 'Glossary', 'glosario'],
+    ],
+  },
+  {
     es: 'Recibir',
     en: 'Receiving',
     entries: [
       ['Cómo funciona', 'How it works', 'recibir'],
       ['El cuerpo crudo y tu framework', 'The raw body and your framework', 'recibir/frameworks'],
       ['Esquemas de firma', 'Signature schemes', 'recibir/esquemas'],
+      ['Datos por emisor', 'Details per sender', 'recibir/proveedores'],
       ['Almacenes de reservas', 'Idempotency stores', 'recibir/almacenes'],
       ['Qué responder', 'What to respond', 'recibir/resultados'],
       ['Validar el payload y medir', 'Validating and measuring', 'recibir/validar-y-medir'],
@@ -260,6 +270,7 @@ export default defineConfig({
       description: 'Webhooks firmados que se emiten y se reciben igual en cualquier stack.',
       themeConfig: {
         nav: [
+          { text: 'Primeros pasos', link: '/primeros-pasos' },
           { text: 'Recibir', link: '/recibir' },
           { text: 'Emitir', link: '/emitir' },
           { text: 'Especificación', link: '/especificacion' },
@@ -294,6 +305,7 @@ export default defineConfig({
       description: 'Signed webhooks, sent and received the same way on any stack.',
       themeConfig: {
         nav: [
+          { text: 'Getting started', link: '/en/primeros-pasos' },
           { text: 'Receiving', link: '/en/recibir' },
           { text: 'Sending', link: '/en/emitir' },
           { text: 'Specification', link: '/en/especificacion' },

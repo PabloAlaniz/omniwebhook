@@ -175,8 +175,10 @@ attempt = send.execute(
 
 | | |
 |---|---|
+| [快速开始](docs/en/primeros-pasos.md) | 从安装到接收第一个 webhook，再到发送第一个 webhook |
 | [接收指南](docs/en/recibir.md) | 签名方案、存储、事件键和响应 |
 | [发送指南](docs/en/emitir.md) | 签名、URL 策略、重试、发件箱和端点健康状况 |
+| [故障排查](docs/en/diagnostico.md) | 当 webhook 未被处理或未送达时应检查什么 |
 | [测试与调试](docs/en/probar.md) | 用于测试的已签名请求，以及 `omniwebhook` 命令 |
 | [遥测](docs/en/telemetria.md) | 基于 OpenTelemetry 的指标和链路追踪 |
 | [示例](examples/README.en.md) | 最小化的接收端和一个发件箱示例，均在 CI 中测试 |

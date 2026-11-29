@@ -183,8 +183,10 @@ Os documentos abaixo estão em inglês; os originais em espanhol ficam nas mesma
 
 | | |
 |---|---|
+| [Primeiros passos](docs/en/primeros-pasos.md) | Da instalação ao primeiro webhook recebido e ao primeiro enviado |
 | [Guia para receber](docs/en/recibir.md) | Esquemas, armazenamentos, chaves de evento e respostas |
 | [Guia para enviar](docs/en/emitir.md) | Assinatura, política de URLs, retentativas, caixa de saída e saúde dos destinos |
+| [Diagnóstico](docs/en/diagnostico.md) | O que verificar quando um webhook não é processado ou não chega |
 | [Testar e depurar](docs/en/probar.md) | Requisições assinadas para os seus testes e o comando `omniwebhook` |
 | [Telemetria](docs/en/telemetria.md) | Métricas e traces com OpenTelemetry |
 | [Exemplos](examples/README.en.md) | Receptores mínimos e uma caixa de saída, testados na integração contínua |

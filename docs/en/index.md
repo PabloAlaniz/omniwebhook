@@ -7,9 +7,12 @@ hero:
   tagline: Verify the signature, process each event exactly once and send with Standard Webhooks. The same behaviour in TypeScript and in Python.
   actions:
     - theme: brand
+      text: Getting started
+      link: /en/primeros-pasos
+    - theme: alt
       text: Receive webhooks
       link: /en/recibir
-    - theme: brand
+    - theme: alt
       text: Send webhooks
       link: /en/emitir
     - theme: alt
@@ -44,9 +47,12 @@ stable.
 
 | | |
 |---|---|
+| [Getting started](primeros-pasos.md) | From installing to the first webhook received and the first one sent |
 | [Guide to receiving](recibir.md) | Schemes, stores, event keys and responses |
 | [Guide to sending](emitir.md) | Signing, URL policy, retries, outbox and endpoint health |
 | [Telemetry](telemetria.md) | Metrics and traces with OpenTelemetry |
 | [Examples](../../examples/README.en.md) | Minimal receivers and an outbox, tested in continuous integration |
 | [Specification](../../spec/SPEC.en.md) | The behaviour all the packages share |
+| [Troubleshooting](diagnostico.md) | What to look at when a webhook is not processed or does not arrive |
+| [Glossary](glosario.md) | The terms of this documentation and what they are called in the code |
 | [Architecture decisions](adr/README.md) | Why it is built this way |

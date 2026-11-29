@@ -180,8 +180,10 @@ All of this reads better on the [documentation site](https://pabloalaniz.github.
 
 | | |
 |---|---|
+| [Getting started](docs/en/primeros-pasos.md) | From installing to the first webhook received and the first one sent |
 | [Receiving guide](docs/en/recibir.md) | Schemes, stores, event keys and responses |
 | [Sending guide](docs/en/emitir.md) | Signing, URL policy, retries, outbox and endpoint health |
+| [Troubleshooting](docs/en/diagnostico.md) | What to look at when a webhook is not processed or does not arrive |
 | [Testing and debugging](docs/en/probar.md) | Signed requests for your tests and the `omniwebhook` command |
 | [Telemetry](docs/en/telemetria.md) | Metrics and traces with OpenTelemetry |
 | [Examples](examples/README.en.md) | Minimal receivers and an outbox, tested in CI |

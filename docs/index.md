@@ -7,9 +7,12 @@ hero:
   tagline: Verificar la firma, procesar cada evento una sola vez y emitir con Standard Webhooks. El mismo comportamiento en TypeScript y en Python.
   actions:
     - theme: brand
+      text: Primeros pasos
+      link: /primeros-pasos
+    - theme: alt
       text: Recibir webhooks
       link: /recibir
-    - theme: brand
+    - theme: alt
       text: Emitir webhooks
       link: /emitir
     - theme: alt
@@ -44,9 +47,12 @@ se puede dar por estable.
 
 | | |
 |---|---|
+| [Primeros pasos](primeros-pasos.md) | De la instalación al primer webhook recibido y al primero emitido |
 | [Guía para recibir](recibir.md) | Esquemas, almacenes, claves de evento y respuestas |
 | [Guía para emitir](emitir.md) | Firma, política de URLs, reintentos, bandeja de salida y salud de destinos |
 | [Telemetría](telemetria.md) | Métricas y trazas con OpenTelemetry |
 | [Ejemplos](../examples/README.md) | Receptores mínimos y una bandeja de salida, probados en la integración continua |
 | [Especificación](../spec/SPEC.md) | El comportamiento que comparten todos los paquetes |
+| [Diagnóstico](diagnostico.md) | Qué mirar cuando un webhook no se procesa o no llega |
+| [Glosario](glosario.md) | Los términos de esta documentación y cómo se llaman en el código |
 | [Decisiones de arquitectura](adr/README.md) | Por qué está hecho así |

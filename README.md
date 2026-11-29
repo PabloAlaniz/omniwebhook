@@ -177,8 +177,10 @@ Todo esto se lee mejor en el [sitio de documentación](https://pabloalaniz.githu
 
 | | |
 |---|---|
+| [Primeros pasos](docs/primeros-pasos.md) | De la instalación al primer webhook recibido y al primero emitido |
 | [Guía para recibir](docs/recibir.md) | Esquemas, almacenes, claves de evento y respuestas |
 | [Guía para emitir](docs/emitir.md) | Firma, política de URLs, reintentos, bandeja de salida y salud de destinos |
+| [Diagnóstico](docs/diagnostico.md) | Qué mirar cuando un webhook no se procesa o no llega |
 | [Probar y depurar](docs/probar.md) | Pedidos firmados para tus tests y el comando `omniwebhook` |
 | [Telemetría](docs/telemetria.md) | Métricas y trazas con OpenTelemetry |
 | [Ejemplos](examples/README.md) | Receptores mínimos y una bandeja de salida, probados en la integración continua |
