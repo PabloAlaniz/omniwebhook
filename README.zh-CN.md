@@ -33,6 +33,19 @@
 2. **每个事件只生效一次。** 事件在处理之前先被预留。如果处理失败，预留会被释放，这样发送方的重试
    才能成功。
 
+## 安装
+
+```bash
+npm install omniwebhook                   # TypeScript
+npm install standardwebhooks              # 仅 omniwebhook/standard 需要
+
+pip install omniwebhook                   # Python
+pip install "omniwebhook[standard]"       # 附带 Standard Webhooks 参考库
+```
+
+Python 的其他可选依赖（`httpx`、`starlette`、`django`、`postgres`、`firestore`、`ed25519`、
+`otel`）见[包的 README](python/README.en.md)（英文）。
+
 ## 接收
 
 TypeScript，适用于任何支持 Fetch API 的运行环境：
@@ -152,36 +165,35 @@ attempt = send.execute(
 两个包的 PostgreSQL 存储使用同一张表：一种语言的服务处理过的事件，另一种语言的服务会把它识别为
 重复。Redis 存储同样共享预留：两边运行的是相同的脚本。投递记录和发件箱也是如此，SQLite 亦然。
 
-## 安装
-
-```bash
-npm install omniwebhook                   # TypeScript
-npm install standardwebhooks              # 仅 omniwebhook/standard 需要
-
-pip install omniwebhook                   # Python
-pip install "omniwebhook[standard]"       # 附带 Standard Webhooks 参考库
-```
-
-Python 的其他可选依赖（`httpx`、`starlette`、`django`、`postgres`、`firestore`、`ed25519`、
-`otel`）见[包的 README](python/README.en.md)（英文）。
-
 ## 文档
+
+这些内容在[文档站点](https://pabloalaniz.github.io/omniwebhook/en/)上阅读更方便，并支持搜索。
 
 以下文档为英文；西班牙语原文位于相同的目录中。
 
+### 使用
+
 | | |
 |---|---|
+| [快速开始](docs/en/primeros-pasos.md) | 从安装到接收第一个 webhook，再到发送第一个 webhook |
 | [接收指南](docs/en/recibir.md) | 签名方案、存储、事件键和响应 |
 | [发送指南](docs/en/emitir.md) | 签名、URL 策略、重试、发件箱和端点健康状况 |
+| [故障排查](docs/en/diagnostico.md) | 当 webhook 未被处理或未送达时应检查什么 |
+| [测试与调试](docs/en/probar.md) | 用于测试的已签名请求，以及 `omniwebhook` 命令 |
 | [遥测](docs/en/telemetria.md) | 基于 OpenTelemetry 的指标和链路追踪 |
 | [示例](examples/README.en.md) | 最小化的接收端和一个发件箱示例，均在 CI 中测试 |
-| [如何添加签名方案](docs/en/agregar-un-esquema.md) | 从规范到适配器 |
 | [规范](spec/SPEC.en.md) | 所有包共同遵循的行为 |
-| [架构决策](docs/en/adr/README.md) | 为什么这样设计 |
-| [如何发布版本](docs/en/publicar.md) | 发布流程与可信发布 |
 | [兼容性](docs/en/compatibilidad.md) | 哪些是稳定的、支持哪些运行环境、变更如何通知 |
-| [路线图](docs/en/roadmap.md) | 已完成和尚未完成的内容 |
-| [1.0 标准](docs/en/criterios-1.0.md) | 冻结 API 之前必须满足的条件 |
+
+### 了解设计与参与贡献
+
+| | |
+|---|---|
+| [架构决策](docs/en/adr/README.md) | 为什么这样设计 |
+| [如何添加签名方案](docs/en/mantenimiento/agregar-un-esquema.md) | 从规范到适配器 |
+| [如何发布版本](docs/en/mantenimiento/publicar.md) | 发布流程与可信发布 |
+| [路线图](docs/en/mantenimiento/roadmap.md) | 已完成和尚未完成的内容 |
+| [1.0 标准](docs/en/mantenimiento/criterios-1.0.md) | 冻结 API 之前必须满足的条件 |
 
 ## 仓库结构
 

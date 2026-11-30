@@ -12,6 +12,11 @@ export type DeliveryState = 'pending' | 'delivered' | 'rejected' | 'blocked' | '
 
 const RETRYABLE_STATUSES: ReadonlySet<number> = new Set([408, 409, 425, 429]);
 
+/**
+ * Clasifica un intento (sección 8.2). Un 2xx es `delivered` y un 410, `gone`. Son `retryable`
+ * 408, 409, 425, 429, cualquier 5xx, un error de red y un tiempo de espera agotado. Un destino
+ * que la política de URLs rechazó es `blocked`. Cualquier otra respuesta es `rejected`.
+ */
 export function classifyDelivery(outcome: AttemptOutcome): DeliveryClass {
   if ('failure' in outcome) return outcome.failure === 'blocked' ? 'blocked' : 'retryable';
 

@@ -69,9 +69,9 @@ qué dirección conectarse, así que su protección contra destinos internos es 
 
 ## Documentación
 
-- [Guía para recibir](https://github.com/PabloAlaniz/omniwebhook/blob/main/docs/recibir.md)
-- [Guía para emitir](https://github.com/PabloAlaniz/omniwebhook/blob/main/docs/emitir.md)
-- [Especificación](https://github.com/PabloAlaniz/omniwebhook/blob/main/spec/SPEC.md)
+- [Guía para recibir](https://pabloalaniz.github.io/omniwebhook/recibir)
+- [Guía para emitir](https://pabloalaniz.github.io/omniwebhook/emitir)
+- [Especificación](https://pabloalaniz.github.io/omniwebhook/especificacion)
 - [Repositorio](https://github.com/PabloAlaniz/omniwebhook#readme)
 
 ## Licencia

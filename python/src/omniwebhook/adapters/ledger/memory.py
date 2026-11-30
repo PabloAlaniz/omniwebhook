@@ -5,6 +5,12 @@ from omniwebhook.domain.endpoint_health import FailureSummary, summarize_failure
 
 
 class MemoryDeliveryLedger:
+    """Registro de entregas en memoria (sección 8.4). Sirve para tests y para un único proceso.
+
+    Guarda los intentos en una lista: no sobrevive a un reinicio ni se comparte entre procesos.
+    Cumple también `EndpointFailureSource`, así que sirve como `health` del despacho.
+    """
+
     def __init__(self) -> None:
         self._records: list[AttemptRecord] = []
 

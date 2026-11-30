@@ -3,6 +3,7 @@ import type { DnsResolver } from '../../application/ports';
 
 type Lookup = (host: string) => Promise<ReadonlyArray<{ address: string }>>;
 
+/** Las opciones de `nodeDnsResolver`. */
 export interface NodeDnsResolverOptions {
   /** Devuelve todas las direcciones de un nombre. Por defecto, pregunta al sistema. */
   readonly lookup?: Lookup;

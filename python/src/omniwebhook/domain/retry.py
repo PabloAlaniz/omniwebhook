@@ -36,6 +36,12 @@ class RetryPolicy:
 
 @dataclass(frozen=True, slots=True)
 class NextAttempt:
+    """Cuándo corresponde el próximo intento (sección 8.3).
+
+    - `delay_seconds`: la espera, en segundos, con el tope y la variación ya aplicados.
+    - `next_at`: el momento del próximo intento, en segundos: ahora más la espera.
+    """
+
     delay_seconds: int
     next_at: int
 
@@ -95,8 +101,14 @@ def next_attempt(
 ) -> NextAttempt | None:
     """Cuándo corresponde el próximo intento después de uno que falló y se puede reintentar.
 
-    `attempt` es el número del intento que acaba de fallar (el primero es el 1) y `random`
-    un número en [0, 1) para la variación. Devuelve `None` si no quedan intentos.
+    Devuelve `None` si no quedan intentos.
+
+    - `attempt`: el número del intento que acaba de fallar. El primero es el 1.
+    - `now`: la hora actual, en segundos.
+    - `random`: un número en [0, 1) para la variación.
+    - `retry_after`: la cabecera `retry-after` de la respuesta, si vino. Si pide más que la espera
+      de la lista, se respeta hasta el tope. Por defecto, `None`.
+    - `policy`: la política de reintentos. Por defecto, `RetryPolicy()`.
     """
     policy = policy or RetryPolicy()
     if attempt > len(policy.schedule):

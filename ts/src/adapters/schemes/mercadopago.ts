@@ -17,6 +17,10 @@ interface MercadoPagoReading extends Reading {
  *
  * La firma no cubre el cuerpo: conviene tratar el aviso como una señal de cambio y
  * consultar el recurso al emisor antes de actuar.
+ *
+ * Devuelve el verificador que se le pasa a `createReceiver`. Lanza `ConfigurationError` si
+ * `toleranceSeconds` no es un entero mayor que cero. Sin secretos, o con uno vacío, no lanza:
+ * cada pedido termina en `unconfigured`.
  */
 export function mercadoPagoScheme(config: TimedSchemeConfig): Verifier {
   return schemeVerifier<MercadoPagoReading>(

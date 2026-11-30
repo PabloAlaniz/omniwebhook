@@ -9,6 +9,7 @@ import type { ClaimOutcome } from '../../domain/reservation';
 
 /** Lo mínimo que hace falta de un cliente de Redis: correr un script con claves y argumentos. */
 export interface RedisClient {
+  /** Corre un script de Lua con sus claves y argumentos, y devuelve lo que devuelve el script. */
   eval(script: string, keys: readonly string[], args: readonly string[]): Promise<unknown>;
 }
 
@@ -28,6 +29,7 @@ export function ioredisClient(client: {
   return { eval: (script, keys, args) => client.eval(script, keys.length, ...keys, ...args) };
 }
 
+/** Las opciones de `RedisIdempotencyStore`. */
 export interface RedisStoreOptions {
   /** Lo que va antes de cada clave. Por defecto, `omniwebhook:events:`. */
   readonly prefix?: string;
@@ -38,7 +40,9 @@ export interface RedisStoreOptions {
   readonly graceSeconds?: number;
 }
 
+/** Lo que va antes de cada clave en Redis si no se indica otro prefijo. */
 export const DEFAULT_REDIS_PREFIX = 'omniwebhook:events:';
+/** Cuánto conserva Redis una reserva después de vencer su plazo, en segundos: un día. */
 export const DEFAULT_REDIS_GRACE_SECONDS = 86_400;
 
 // Cada entrada es un hash con `state`, `token` y `expires_at`. Los dos paquetes usan estos
@@ -97,6 +101,7 @@ export class RedisIdempotencyStore implements IdempotencyStore {
     }
   }
 
+  /** {@inheritDoc IdempotencyStore.claim} */
   async claim({ key, token, now, leaseSeconds }: ClaimRequest): Promise<ClaimOutcome> {
     const outcome = await this.client.eval(
       CLAIM,

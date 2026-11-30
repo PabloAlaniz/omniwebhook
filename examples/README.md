@@ -16,7 +16,7 @@ misma transacción, y después despacha una tanda. Necesita un PostgreSQL en `OM
 
 Cada receptor lee dos variables de entorno: `WEBHOOK_SECRET`, el secreto del emisor, y `PORT`.
 
-Para probar uno a mano, con la [línea de comandos](../docs/recibir.md#depurar-desde-la-terminal):
+Para probar uno a mano, con la [línea de comandos](../docs/cli.md):
 
 ```bash
 export WEBHOOK_SECRET='un-secreto-de-prueba'

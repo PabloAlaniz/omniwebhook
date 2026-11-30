@@ -40,6 +40,10 @@ jobs:
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: moderate
+          # minimatch 10 llega por typedoc, que sólo genera la referencia de la API a partir de
+          # rutas del repositorio: nadie de afuera le pasa un patrón. El arreglo está en
+          # minimatch 11, que typedoc 0.28 no admite. Sacar esta línea cuando typedoc lo use.
+          allow-ghsas: GHSA-g3hv-75wg-m249
           allow-licenses: >-
             MIT, MIT-0, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, Unlicense, CC0-1.0,
             CC-BY-4.0, BlueOak-1.0.0, PSF-2.0, Python-2.0, MPL-2.0, Zlib, BSD-2-Clause-Views
@@ -221,5 +225,7 @@ jobs:
         working-directory: python
       - run: pnpm test:interop
       - run: pnpm check:docs
+      # Todo lo que es API pública tiene que estar documentado en el código: de ahí sale la referencia.
+      - run: pnpm check:api
       # Levanta cada ejemplo de examples/ y le manda pedidos firmados. Usa lo ya compilado.
       - run: python3 tools/check_examples.py

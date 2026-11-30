@@ -69,7 +69,19 @@ def standard_scheme(
 ) -> Verifier:
     """Verifica el formato Standard Webhooks.
 
-    `signer` es quien calcula la firma; por defecto, la librería de referencia del formato.
+    Lanza `ConfigurationError` si `tolerance_seconds` no es un entero mayor que cero. También si
+    falta la librería de referencia y no se indica `signer`.
+
+    También lanza `ConfigurationError` si `secrets` es un texto suelto en vez de una lista.
+
+    - `secrets`: los secretos aceptados, en base64, con el prefijo `whsec_` opcional. La firma vale
+      si coincide con cualquiera, así se rotan. Con la lista vacía o con un secreto que no se puede usar, todo
+      pedido da `unconfigured`.
+    - `tolerance_seconds`: cuánto puede alejarse de ahora la marca de tiempo firmada, en segundos,
+      hacia el pasado o hacia el futuro. Por defecto, 300.
+    - `clock`: la hora actual, en segundos. Por defecto, el reloj del sistema.
+    - `signer`: quien calcula la firma. Por defecto, la librería de referencia del formato
+      (`omniwebhook[standard]`); con `native_signer` no hace falta.
     """
     return scheme_verifier(
         _Standard(signer or default_signer()),

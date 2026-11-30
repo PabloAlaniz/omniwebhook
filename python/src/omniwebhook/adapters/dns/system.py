@@ -26,6 +26,16 @@ async def _async_system_lookup(host: str) -> AddressInfo:
 
 
 class SystemDnsResolver:
+    """Resuelve nombres con el sistema operativo (`socket.getaddrinfo`).
+
+    Devuelve las direcciones sin repetir, en el orden en que las da el sistema; una lista vacía si
+    el nombre no existe. Cualquier otra falla de la resolución se lanza, y el intento cuenta como un
+    error de red.
+
+    - `lookup`: la función que consulta al sistema. Por defecto, `socket.getaddrinfo`; sirve para
+      reemplazarla en tests.
+    """
+
     def __init__(self, *, lookup: Callable[[str], AddressInfo] = _system_lookup) -> None:
         self._lookup = lookup
 
@@ -39,6 +49,14 @@ class SystemDnsResolver:
 
 
 class AsyncSystemDnsResolver:
+    """La variante asincrónica de `SystemDnsResolver`.
+
+    Resuelve con `getaddrinfo` del bucle de eventos, sin bloquearlo.
+
+    - `lookup`: la función asincrónica que consulta al sistema. Por defecto, `getaddrinfo` del bucle
+      de eventos; sirve para reemplazarla en tests.
+    """
+
     def __init__(self, *, lookup: Callable[[str], Awaitable[AddressInfo]] = _async_system_lookup) -> None:
         self._lookup = lookup
 

@@ -18,7 +18,7 @@ in the same transaction, and then dispatches a batch. It needs a PostgreSQL at `
 
 Each receiver reads two environment variables: `WEBHOOK_SECRET`, the sender's secret, and `PORT`.
 
-To try one by hand, with the [command line](../docs/en/recibir.md#debugging-from-the-terminal):
+To try one by hand, with the [command line](../docs/en/cli.md):
 
 ```bash
 export WEBHOOK_SECRET='un-secreto-de-prueba'

@@ -40,24 +40,18 @@ PAIRS = [
     Pair("README.md", "README.zh-CN.md", code_from="README.en.md"),
     Pair("README.md", "README.pt-BR.md", code_from="README.en.md"),
     Pair("spec/SPEC.md", "spec/SPEC.en.md", exact_code=True),
-    Pair("docs/recibir.md", "docs/en/recibir.md"),
-    Pair("docs/emitir.md", "docs/en/emitir.md"),
-    Pair("docs/telemetria.md", "docs/en/telemetria.md"),
-    Pair("docs/compatibilidad.md", "docs/en/compatibilidad.md"),
-    Pair("docs/agregar-un-esquema.md", "docs/en/agregar-un-esquema.md"),
-    Pair("docs/roadmap.md", "docs/en/roadmap.md"),
-    Pair("docs/criterios-1.0.md", "docs/en/criterios-1.0.md"),
-    Pair("docs/publicar.md", "docs/en/publicar.md"),
     Pair("CONTRIBUTING.md", "CONTRIBUTING.en.md"),
     Pair("SECURITY.md", "SECURITY.en.md"),
     Pair("CODE_OF_CONDUCT.md", "CODE_OF_CONDUCT.en.md"),
     Pair("examples/README.md", "examples/README.en.md"),
     Pair("ts/README.md", "ts/README.en.md"),
     Pair("python/README.md", "python/README.en.md"),
-    # Las decisiones de arquitectura: una por archivo, así una nueva no queda sin traducir.
+    # Todo lo que hay en `docs/`: una página nueva no puede quedar sin traducir.
     *(
-        Pair(f"docs/adr/{file.name}", f"docs/en/adr/{file.name}")
-        for file in sorted((ROOT / "docs" / "adr").glob("*.md"))
+        Pair(str(file.relative_to(ROOT)), str(Path("docs/en") / file.relative_to(ROOT / "docs")))
+        for file in sorted((ROOT / "docs").rglob("*.md"))
+        # `en` son las traducciones mismas; `api` se genera del código y no se traduce.
+        if file.relative_to(ROOT / "docs").parts[0] not in ("en", "api") and "node_modules" not in file.parts
     ),
 ]
 

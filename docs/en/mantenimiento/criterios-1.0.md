@@ -1,9 +1,9 @@
 # Criteria for 1.0
 
-> **Translation.** This is a translation of the [Spanish original](../criterios-1.0.md). If the two disagree, the Spanish text wins.
+> **Translation.** This is a translation of the [Spanish original](../../mantenimiento/criterios-1.0.md). If the two disagree, the Spanish text wins.
 
 1.0 is a promise: from then on, a breaking change only comes in a major version
-(see [Compatibility](compatibilidad.md)). This page says what has to be true before
+(see [Compatibility](../compatibilidad.md)). This page says what has to be true before
 making it, and what is expressly left out so that it does not delay it.
 
 There is no date. It is published when everything under "Has to be there" is ticked.

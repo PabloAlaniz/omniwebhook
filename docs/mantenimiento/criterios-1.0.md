@@ -1,7 +1,7 @@
 # Criterios de la 1.0
 
 La 1.0 es una promesa: a partir de ahí, un cambio incompatible sólo entra en una versión mayor
-(ver [Compatibilidad](compatibilidad.md)). Esta página dice qué tiene que ser cierto antes de
+(ver [Compatibilidad](../compatibilidad.md)). Esta página dice qué tiene que ser cierto antes de
 hacerla, y qué queda expresamente afuera para que no la demore.
 
 No hay fecha. Se publica cuando todo lo de «Tiene que estar» esté tildado.

@@ -16,16 +16,22 @@ import type {
   Timer,
 } from './ports';
 
+/** El tiempo de espera de un intento, en segundos, si no se indica otro. */
 export const DEFAULT_TIMEOUT_SECONDS = 20;
+/** El tipo de contenido del envío si no se indica otro. */
 export const DEFAULT_CONTENT_TYPE = 'application/json';
 
+/** Un destino: a dónde se entrega. */
 export interface Endpoint {
   /** Cómo llama al destino quien integra. Es lo que queda en el registro, en lugar de la URL. */
   readonly id: string;
+  /** La URL a la que se envía. Tiene que pasar la política de URLs de destino (sección 8.1). */
   readonly url: string;
 }
 
+/** Un intento a hacer: un mensaje, su destino y el número de intento. */
 export interface Delivery {
+  /** El destino. */
   readonly endpoint: Endpoint;
   /** El mismo `id` en todos los intentos de un mensaje. */
   readonly message: { readonly id: string; readonly payload: Uint8Array };
@@ -33,14 +39,23 @@ export interface Delivery {
   readonly attempt: number;
 }
 
+/** Lo que necesita `SendWebhook`: los puertos y las opciones del envío. */
 export interface SendWebhookDependencies {
+  /** Firma cada intento. */
   readonly signer: MessageSigner;
+  /** Hace el POST. */
   readonly transport: HttpTransport;
+  /** Resuelve el nombre del destino, para validar las direcciones a las que apunta. */
   readonly resolver: DnsResolver;
+  /** Dónde se registra cada intento. */
   readonly ledger: DeliveryLedger;
+  /** La hora, en segundos: es la marca de tiempo de la firma y el `at` del registro. */
   readonly clock: Clock;
+  /** Mide cuánto tardó el intento. */
   readonly timer: Timer;
+  /** De dónde sale la variación de los reintentos. */
   readonly random: RandomSource;
+  /** La política de reintentos. Por defecto, diez intentos con las esperas de la sección 8.3. */
   readonly retryPolicy?: RetryPolicy;
   /** Permite destinos `http`. Por defecto sólo se entrega a `https`. */
   readonly allowHttp?: boolean;
@@ -49,9 +64,14 @@ export interface SendWebhookDependencies {
    * bloqueado. Por defecto ninguna. Los servicios de metadatos de las nubes no se permiten nunca.
    */
   readonly allowedNetworks?: readonly string[];
+  /** El tiempo de espera del intento completo, en segundos. Por defecto, 20. */
   readonly timeoutSeconds?: number;
+  /** El valor de la cabecera `content-type`. Por defecto, `application/json`. */
   readonly contentType?: string;
-  /** El tamaño máximo del payload, en bytes. Uno más grande no se envía: `execute` lanza. */
+  /**
+   * El tamaño máximo del payload, en bytes. Uno más grande no se envía: `execute` lanza. Por
+   * defecto, 262 144 (256 KiB).
+   */
   readonly maxPayloadBytes?: number;
   /** Cabeceras extra. No pueden pisar las de la firma, el tipo de contenido ni `user-agent`. */
   readonly headers?: Readonly<Record<string, string>>;
@@ -98,6 +118,13 @@ export class SendWebhook {
     this.allowed = allowedNetworks(deps.allowedNetworks ?? []);
   }
 
+  /**
+   * Hace un intento y devuelve lo que quedó en el registro. Un destino que falla, o que la
+   * política de URLs rechaza, no lanza: queda dicho en `state`.
+   *
+   * Lanza `ConfigurationError` si `attempt` no es un entero mayor que cero, si el payload supera
+   * el máximo o si el mensaje no se puede firmar. En esos casos no se envía ni se registra nada.
+   */
   async execute(delivery: Delivery): Promise<DeliveryResult> {
     const { clock, timer, random, ledger } = this.deps;
     const attempt = positiveInteger('attempt', delivery.attempt);

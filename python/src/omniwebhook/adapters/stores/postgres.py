@@ -103,6 +103,18 @@ def _not_claimed(rows: Sequence[Row]) -> ClaimOutcome:
 
 
 class PostgresIdempotencyStore:
+    """Almacén de reservas sobre PostgreSQL (sección 6.1).
+
+    Cada operación es una sola sentencia, así que es atómica y sirve con varios procesos a la vez.
+    La tabla se crea con `postgres_store_schema`. Lo vencido no se borra solo: para eso está
+    `purge_expired`. Lanza `ConfigurationError` si `table` no es un identificador en minúsculas, con
+    esquema opcional.
+
+    - `client`: quien ejecuta las sentencias, como `PsycopgClient`.
+    - `table`: el nombre de la tabla, sola o como `esquema.tabla`. Por defecto,
+      `omniwebhook_events`.
+    """
+
     def __init__(self, client: SqlClient, *, table: str = DEFAULT_TABLE) -> None:
         self._client = client
         self._sql = _Statements(_checked_table(table))
@@ -124,6 +136,11 @@ class PostgresIdempotencyStore:
 
 
 class AsyncPostgresIdempotencyStore:
+    """La variante asincrónica de `PostgresIdempotencyStore`: mismos argumentos.
+
+    `client` es un `AsyncSqlClient`, como `AsyncPsycopgClient`.
+    """
+
     def __init__(self, client: AsyncSqlClient, *, table: str = DEFAULT_TABLE) -> None:
         self._client = client
         self._sql = _Statements(_checked_table(table))

@@ -11,6 +11,16 @@ Field = tuple[str, str]
 
 @dataclass(frozen=True, slots=True)
 class IncomingRequest:
+    """El pedido entrante tal como llegó, sin interpretar (sección 3).
+
+    Lo arman `incoming_request` y los adaptadores de cada framework.
+
+    - `headers`: las cabeceras, como pares nombre-valor. Los nombres no distinguen mayúsculas, y uno
+      repetido va en más de un par.
+    - `query`: los parámetros de la URL, como pares nombre-valor.
+    - `body`: el cuerpo crudo, antes de interpretarlo.
+    """
+
     headers: Sequence[Field]
     """Cabeceras. Los nombres no distinguen mayúsculas."""
     query: Sequence[Field]

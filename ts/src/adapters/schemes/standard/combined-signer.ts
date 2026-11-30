@@ -10,6 +10,9 @@ const SIGNATURE = 'webhook-signature';
  * sólo las de su variante (sección 7.1).
  *
  * Si alguno no puede firmar, el mensaje no se firma: el resultado es el problema del primero.
+ *
+ * Devuelve el firmante que se le pasa a `createSender`. Lanza `ConfigurationError` si la lista
+ * de firmantes está vacía.
  */
 export function combinedSigner(signers: readonly MessageSigner[]): MessageSigner {
   if (signers.length === 0) throw new ConfigurationError('signers no puede estar vacío');

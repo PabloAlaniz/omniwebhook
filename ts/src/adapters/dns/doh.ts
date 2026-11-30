@@ -1,5 +1,6 @@
 import type { DnsResolver } from '../../application/ports';
 
+/** Las opciones de `dohResolver`. */
 export interface DohResolverOptions {
   /**
    * El servicio de DNS sobre HTTPS, con el formato JSON (`application/dns-json`). Por defecto,

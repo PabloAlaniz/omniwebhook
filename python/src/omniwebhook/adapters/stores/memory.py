@@ -20,6 +20,13 @@ class _Entry:
 
 
 class MemoryIdempotencyStore:
+    """Almacén de reservas en memoria (sección 6.1). Sirve para tests y para un único proceso.
+
+    No comparte nada entre procesos ni sobrevive a un reinicio. Las operaciones son atómicas entre
+    hilos. Lo vencido no se borra solo: una entrada vencida queda en memoria hasta que se vuelve a
+    reservar su clave o hasta que quien la reservó la completa o la libera.
+    """
+
     def __init__(self) -> None:
         self._entries: dict[str, _Entry] = {}
         self._lock = threading.Lock()

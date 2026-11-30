@@ -9,11 +9,13 @@ import { type Reading, schemeVerifier } from './scheme-verifier';
 const KEY_BYTES = 32;
 const SIGNATURE_BYTES = 64;
 
+/** La configuración de `discordScheme`. */
 export interface DiscordSchemeConfig {
   /** Las claves públicas aceptadas, en hexadecimal: la de la aplicación. Vale cualquiera. */
   readonly publicKeys: readonly string[];
   /** Cuánto puede alejarse de ahora la marca de tiempo, en segundos. Por defecto, 300. */
   readonly toleranceSeconds?: number;
+  /** El reloj con el que se mide la tolerancia. Por defecto, el del sistema. */
   readonly clock?: Clock;
 }
 
@@ -27,7 +29,13 @@ function bytesOf(text: string, length: number): Uint8Array | null {
   return bytes !== null && bytes.byteLength === length ? bytes : null;
 }
 
-/** Verifica el formato de firma de Discord (sección 5.11). */
+/**
+ * Verifica el formato de firma de Discord (sección 5.11).
+ *
+ * Devuelve el verificador que se le pasa a `createReceiver`. Lanza `ConfigurationError` si
+ * `toleranceSeconds` no es un entero mayor que cero. Sin claves públicas, o con una que no se
+ * puede usar, no lanza: cada pedido termina en `unconfigured`.
+ */
 export function discordScheme(config: DiscordSchemeConfig): Verifier {
   return schemeVerifier<DiscordReading>(
     {

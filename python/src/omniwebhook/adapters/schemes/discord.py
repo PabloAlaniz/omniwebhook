@@ -66,7 +66,15 @@ def discord_scheme(
 ) -> Verifier:
     """Verifica el formato de firma de Discord.
 
-    `public_keys` son las claves aceptadas, en hexadecimal: la de la aplicación.
+    Lanza `ConfigurationError` si `tolerance_seconds` no es un entero mayor que cero.
+
+    También lanza `ConfigurationError` si `public_keys` es un texto suelto en vez de una lista.
+
+    - `public_keys`: las claves aceptadas, en hexadecimal: la de la aplicación. Con la lista vacía o
+      con una clave que no se puede usar, todo pedido da `unconfigured`.
+    - `tolerance_seconds`: cuánto puede alejarse de ahora la marca de tiempo firmada, en segundos,
+      hacia el pasado o hacia el futuro. Por defecto, 300.
+    - `clock`: la hora actual, en segundos. Por defecto, el reloj del sistema.
     """
     return public_key_scheme_verifier(
         _Discord(), keys=public_keys, clock=clock, tolerance_seconds=tolerance_seconds

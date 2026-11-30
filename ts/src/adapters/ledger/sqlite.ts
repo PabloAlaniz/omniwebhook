@@ -10,6 +10,7 @@ import {
   toFailureSummary,
 } from './rows';
 
+/** Las opciones de `SqliteDeliveryLedger`. */
 export interface SqliteLedgerOptions {
   /** La tabla de intentos. Por defecto, `omniwebhook_attempts`. */
   readonly table?: string;
@@ -54,6 +55,7 @@ export class SqliteDeliveryLedger implements DeliveryLedger, EndpointFailureSour
     this.table = checkedSqliteTable(options.table ?? DEFAULT_TABLE);
   }
 
+  /** {@inheritDoc DeliveryLedger.record} */
   async record(attempt: AttemptRecord): Promise<void> {
     await this.client.all(
       `INSERT INTO ${this.table} (${LEDGER_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,

@@ -7,7 +7,9 @@ export type Rejection =
   | 'invalid'
   | 'stale';
 
+/** Un pedido cuyo origen se comprobó. */
 export interface Verified {
+  /** Siempre `ok`. */
   readonly outcome: 'ok';
   /** La clave que identifica al evento para no procesarlo dos veces. */
   readonly eventKey: string;
@@ -15,10 +17,13 @@ export interface Verified {
   readonly timestamp: number | null;
 }
 
+/** Un pedido rechazado. */
 export interface Rejected {
+  /** Por qué se rechazó. */
   readonly outcome: Rejection;
 }
 
+/** El resultado de verificar un pedido (sección 4): se comprobó su origen, o por qué se rechaza. */
 export type Verification = Verified | Rejected;
 
 export function rejected(outcome: Rejection): Rejected {

@@ -8,6 +8,7 @@ export type DestinationProblem =
   | 'unresolved'
   | 'blocked_address';
 
+/** El veredicto de la política de URLs de destino: `allowed`, o por qué se rechaza. */
 export type DestinationVerdict = 'allowed' | DestinationProblem;
 
 /** Un destino cuya URL pasó la revisión. Falta revisar las direcciones a las que se conecta. */

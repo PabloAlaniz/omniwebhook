@@ -57,5 +57,16 @@ def stripe_scheme(
     tolerance_seconds: int = DEFAULT_TOLERANCE_SECONDS,
     clock: Clock | None = None,
 ) -> Verifier:
-    """Verifica el formato de firma de Stripe."""
+    """Verifica el formato de firma de Stripe.
+
+    Lanza `ConfigurationError` si `tolerance_seconds` no es un entero mayor que cero.
+
+    También lanza `ConfigurationError` si `secrets` es un texto suelto en vez de una lista.
+
+    - `secrets`: los secretos aceptados. La firma vale si coincide con cualquiera, así se rotan. Con
+      la lista vacía o con un secreto que no se puede usar, todo pedido da `unconfigured`.
+    - `tolerance_seconds`: cuánto puede alejarse de ahora la marca de tiempo firmada, en segundos,
+      hacia el pasado o hacia el futuro. Por defecto, 300.
+    - `clock`: la hora actual, en segundos. Por defecto, el reloj del sistema.
+    """
     return scheme_verifier(_Stripe(), secrets=secrets, clock=clock, tolerance_seconds=tolerance_seconds)

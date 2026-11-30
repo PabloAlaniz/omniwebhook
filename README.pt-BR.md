@@ -38,6 +38,19 @@ resto:
 2. **Cada evento produz efeito uma única vez.** O evento é reservado antes de ser processado. Se o
    processamento falhar, a reserva é liberada para que a retentativa do emissor funcione.
 
+## Instalação
+
+```bash
+npm install omniwebhook                   # TypeScript
+npm install standardwebhooks              # só para omniwebhook/standard
+
+pip install omniwebhook                   # Python
+pip install "omniwebhook[standard]"       # com a biblioteca de referência do Standard Webhooks
+```
+
+Os demais extras de Python (`httpx`, `starlette`, `django`, `postgres`, `firestore`, `ed25519`,
+`otel`) estão descritos no [README do pacote](python/README.en.md) (em inglês).
+
 ## Receber
 
 TypeScript, em qualquer ambiente com a Fetch API:
@@ -160,36 +173,35 @@ serviço em uma linguagem é reconhecido como duplicado pelo outro. Os de Redis 
 as reservas: executam os mesmos scripts. O mesmo vale para o registro de entregas e a caixa de
 saída, e para o SQLite.
 
-## Instalação
-
-```bash
-npm install omniwebhook                   # TypeScript
-npm install standardwebhooks              # só para omniwebhook/standard
-
-pip install omniwebhook                   # Python
-pip install "omniwebhook[standard]"       # com a biblioteca de referência do Standard Webhooks
-```
-
-Os demais extras de Python (`httpx`, `starlette`, `django`, `postgres`, `firestore`, `ed25519`,
-`otel`) estão descritos no [README do pacote](python/README.en.md) (em inglês).
-
 ## Documentação
+
+Tudo isto se lê melhor no [site de documentação](https://pabloalaniz.github.io/omniwebhook/en/), que tem busca.
 
 Os documentos abaixo estão em inglês; os originais em espanhol ficam nas mesmas pastas.
 
+### Para usar o pacote
+
 | | |
 |---|---|
+| [Primeiros passos](docs/en/primeros-pasos.md) | Da instalação ao primeiro webhook recebido e ao primeiro enviado |
 | [Guia para receber](docs/en/recibir.md) | Esquemas, armazenamentos, chaves de evento e respostas |
 | [Guia para enviar](docs/en/emitir.md) | Assinatura, política de URLs, retentativas, caixa de saída e saúde dos destinos |
+| [Diagnóstico](docs/en/diagnostico.md) | O que verificar quando um webhook não é processado ou não chega |
+| [Testar e depurar](docs/en/probar.md) | Requisições assinadas para os seus testes e o comando `omniwebhook` |
 | [Telemetria](docs/en/telemetria.md) | Métricas e traces com OpenTelemetry |
 | [Exemplos](examples/README.en.md) | Receptores mínimos e uma caixa de saída, testados na integração contínua |
-| [Como adicionar um esquema de assinatura](docs/en/agregar-un-esquema.md) | Da especificação ao adaptador |
 | [Especificação](spec/SPEC.en.md) | O comportamento que todos os pacotes compartilham |
-| [Decisões de arquitetura](docs/en/adr/README.md) | Por que foi feito assim |
-| [Como uma versão é publicada](docs/en/publicar.md) | O fluxo de versões e a publicação confiável |
 | [Compatibilidade](docs/en/compatibilidad.md) | O que é estável, quais ambientes são suportados e como uma mudança é avisada |
-| [Roadmap](docs/en/roadmap.md) | O que está feito e o que falta |
-| [Critérios da 1.0](docs/en/criterios-1.0.md) | O que precisa acontecer para congelar a API |
+
+### Para entender e contribuir
+
+| | |
+|---|---|
+| [Decisões de arquitetura](docs/en/adr/README.md) | Por que foi feito assim |
+| [Como adicionar um esquema de assinatura](docs/en/mantenimiento/agregar-un-esquema.md) | Da especificação ao adaptador |
+| [Como uma versão é publicada](docs/en/mantenimiento/publicar.md) | O fluxo de versões e a publicação confiável |
+| [Roadmap](docs/en/mantenimiento/roadmap.md) | O que está feito e o que falta |
+| [Critérios da 1.0](docs/en/mantenimiento/criterios-1.0.md) | O que precisa acontecer para congelar a API |
 
 ## Estrutura do repositório
 

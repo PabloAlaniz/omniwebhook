@@ -10,6 +10,7 @@ import {
   toFailureSummary,
 } from './rows';
 
+/** Las opciones de `PostgresDeliveryLedger`. */
 export interface PostgresLedgerOptions {
   /** La tabla de intentos, con esquema opcional. Por defecto, `omniwebhook_attempts`. */
   readonly table?: string;
@@ -60,6 +61,7 @@ export class PostgresDeliveryLedger implements DeliveryLedger, EndpointFailureSo
     this.table = checkedTable(options.table ?? DEFAULT_TABLE);
   }
 
+  /** {@inheritDoc DeliveryLedger.record} */
   async record(attempt: AttemptRecord): Promise<void> {
     await this.client.query(
       `INSERT INTO ${this.table} (${COLUMNS}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,

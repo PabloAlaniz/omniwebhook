@@ -7,9 +7,9 @@ El orden no es arbitrario. Primero se endurece lo que ya existe, porque todo lo 
 hereda esa base. Después se amplía dónde se puede recibir, que es por donde entra casi todo el que
 adopta el paquete. Al final se completa la emisión, que es lo que más diseño nuevo pide.
 
-Las reglas de [CONTRIBUTING.md](../CONTRIBUTING.md) valen para cada ítem: un cambio de
+Las reglas de [CONTRIBUTING.md](../../CONTRIBUTING.md) valen para cada ítem: un cambio de
 comportamiento empieza en la especificación y en los vectores, llega a los dos paquetes en el mismo
-pull request y una decisión de diseño nueva es un archivo nuevo en [`adr/`](adr/).
+pull request y una decisión de diseño nueva es un archivo nuevo en [`adr/`](../adr/).
 
 | Sprint | Tema | Qué cambia para quien usa el paquete |
 |---|---|---|
@@ -69,7 +69,7 @@ publicado, y que los límites que hoy quedan implícitos pasen a estar en la esp
 ### Salud del proyecto
 
 - Plantillas de issue (error, esquema nuevo, propuesta) y de pull request con la lista de
-  [CONTRIBUTING.md](../CONTRIBUTING.md).
+  [CONTRIBUTING.md](../../CONTRIBUTING.md).
 - Código de conducta y archivo de responsables de revisión.
 - Política de compatibilidad escrita: qué es API pública, qué versiones de Node y de Python se
   soportan y por cuánto tiempo, y cómo se anuncia una deprecación antes de la 1.0.
@@ -88,13 +88,13 @@ que ya se tiene, y que probar esa integración no exija escribir la firma a mano
 ### Adaptadores de entrada
 
 El problema que resuelven es siempre el mismo y ya está nombrado en la
-[guía para recibir](recibir.md): llegar al cuerpo crudo. Cada adaptador es un módulo de entrada
+[guía para recibir](../recibir.md): llegar al cuerpo crudo. Cada adaptador es un módulo de entrada
 aparte, sin dependencia obligatoria.
 
 - **Hecho. TypeScript:** `IncomingMessage` y `ServerResponse` de Node (cubre los frameworks
   montados sobre ellos) y una ayuda para los frameworks que ya entregan el cuerpo como `Buffer`.
 - **Hecho. Python:** WSGI (cubre Flask y cualquier otro) y Django.
-- **Hecho. Ejemplos ejecutables** en [`examples/`](../examples/): `node:http`, WSGI, Starlette y
+- **Hecho. Ejemplos ejecutables** en [`examples/`](../../examples/): `node:http`, WSGI, Starlette y
   Django. La integración continua levanta cada uno y le manda un evento firmado, el mismo
   repetido y uno con otro secreto. **Pendiente:** uno para la API Fetch dentro de un Worker, que
   va junto con la prueba de humo en Workers del sprint 1.
@@ -105,7 +105,7 @@ aparte, sin dependencia obligatoria.
   formato, `v2a` (Ed25519 sobre el SHA-256 del contenido, con el identificador del destino
   adelante); la anterior, `v1a`, está obsoleta y no se implementa. Es un esquema aparte,
   `standard-v2a`, y en Python usa `cryptography` como dependencia opcional. Ver la
-  [decisión 0007](adr/0007-firma-asimetrica.md).
+  [decisión 0007](../adr/0007-firma-asimetrica.md).
 - **Tres de cuatro hechos. Cuatro emisores más**, elegidos por demanda y por cubrir variantes que
   hoy no están. Hechos: marca de tiempo en cabecera separada con prefijo de versión (Slack), HMAC
   en base64 sobre el cuerpo (Shopify) y clave pública por emisor (Discord). Postergado, fuera
@@ -125,7 +125,7 @@ aparte, sin dependencia obligatoria.
 - **Hecho. Almacén sobre cualquier clave-valor con vencimiento.** Un solo almacén contra un
   puerto de tres métodos, con clientes para DynamoDB y Workers KV, y uno en memoria como
   referencia. Dice qué garantía da: completa si el cliente escribe con condición, reducida si
-  no. Ver la [decisión 0008](adr/0008-almacen-clave-valor.md). **Pendiente:** probar los
+  no. Ver la [decisión 0008](../adr/0008-almacen-clave-valor.md). **Pendiente:** probar los
   clientes de DynamoDB y de Workers KV contra el servicio; hoy corren contra dobles en memoria.
 
 ### Ayudas para probar
@@ -168,7 +168,7 @@ firma asimétrica al emitir, telemetría y, al final, documentación en inglés 
   transacción de quien integra. Adaptadores: memoria y PostgreSQL.
 - **Hecho. Despacho de una tanda.** `DispatchDue` toma lo pendiente que ya venció, hace un
   intento por entrega y la cierra con el resultado. No trae bucle ni planificador. Ver la
-  [decisión 0009](adr/0009-bandeja-de-salida.md). **Pendiente:** bandeja sobre SQLite.
+  [decisión 0009](../adr/0009-bandeja-de-salida.md). **Pendiente:** bandeja sobre SQLite.
 - **Pendiente. Orden y concurrencia por destino.** Un tope de entregas simultáneas por destino,
   para no tumbar a un receptor lento.
 
@@ -196,7 +196,7 @@ firma asimétrica al emitir, telemetría y, al final, documentación en inglés 
 - **Hecho. Firma asimétrica al emitir.** `standardKeySigner` firma con una clave privada; quien
   recibe guarda la pública. Un firmante combinado manda las dos firmas juntas para migrar. El
   paquete genera pares y deriva la clave pública. Ver la
-  [decisión 0010](adr/0010-firma-asimetrica-al-emitir.md).
+  [decisión 0010](../adr/0010-firma-asimetrica-al-emitir.md).
 - **Postergado. Rotación con fecha.** Un secreto anterior deja de firmar solo después de un plazo, en vez de
   depender de que alguien lo quite de la lista.
 
@@ -205,7 +205,7 @@ firma asimétrica al emitir, telemetría y, al final, documentación en inglés 
 - **Hecho. Telemetría con [OpenTelemetry](https://opentelemetry.io/)**, como adaptadores
   opcionales: métricas de recepciones por resultado y de intentos por clase y estado, con su
   duración, y un tramo de cliente HTTP por intento con los atributos de las convenciones
-  semánticas. Los nombres son los mismos en los dos paquetes. Ver la [guía](telemetria.md).
+  semánticas. Los nombres son los mismos en los dos paquetes. Ver la [guía](../telemetria.md).
 - **Hecho. Propagación del contexto de traza** en la cabecera `traceparent`.
 
 ### Documentación para llegar a la 1.0
@@ -218,8 +218,9 @@ firma asimétrica al emitir, telemetría y, al final, documentación en inglés 
   original en español como referencia, y sus ejemplos pasan por el comprobador. Las guías y la
   especificación no se traducen a estos idiomas. **Pendiente:** que las revise alguien que hable
   cada idioma.
-- **Postergado. Sitio de documentación** generado desde el repositorio, con referencia de la API extraída de
-  los tipos.
+- **Hecho. Sitio de documentación** generado desde el repositorio, en español y en inglés, con
+  buscador y con la referencia de la API extraída de los comentarios del código. La referencia
+  está sólo en español, como los comentarios.
 - **Pendiente. Guía para implementar la especificación en otro lenguaje**, con los vectores publicados como
   artefacto versionado para consumirlos sin clonar el repositorio.
 - **Hecho. Criterios de la 1.0** escritos en [su propia página](criterios-1.0.md): qué tiene que
