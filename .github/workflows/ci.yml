@@ -13,6 +13,8 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Las imágenes de los servicios van fijadas por digest, con la etiqueta al lado para leerlas.
+# Dependabot no las actualiza: se renuevan a mano con `docker buildx imagetools inspect <imagen>`.
 jobs:
   spec:
     name: spec y traducciones en sincronía
@@ -96,7 +98,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
         env:
           POSTGRES_PASSWORD: prueba
         ports:
@@ -107,7 +109,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
       redis:
-        image: redis:8-alpine
+        image: redis:8-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
         ports:
           - 6379:6379
         options: >-
@@ -157,7 +159,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
         env:
           POSTGRES_PASSWORD: prueba
         ports:
@@ -168,7 +170,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
       redis:
-        image: redis:8-alpine
+        image: redis:8-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
         ports:
           - 6379:6379
         options: >-
@@ -188,7 +190,7 @@ jobs:
       - name: Levantar el emulador de Firestore
         run: |
           docker run -d --name firestore -p 127.0.0.1:8080:8080 \
-            gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators \
+            gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators@sha256:17b4e7f940db19984c051a321c32f57bf679cb7148835fd16ddc7ce2908a70d8 \
             gcloud emulators firestore start --host-port=0.0.0.0:8080
           timeout 120 bash -c 'until curl -fsS http://127.0.0.1:8080/ >/dev/null; do sleep 2; done'
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
@@ -202,7 +204,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
         env:
           POSTGRES_PASSWORD: prueba
         ports:
