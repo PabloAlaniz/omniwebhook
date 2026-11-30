@@ -30,6 +30,7 @@ pnpm check
 uv run ruff format --check . ../tools ../examples
 uv run ruff check . ../tools ../examples
 uv run mypy
+for ejemplo in ../examples/python-*/app.py; do uv run mypy "$ejemplo"; done
 uv run lint-imports
 uv run pytest
 ```

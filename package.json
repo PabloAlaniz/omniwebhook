@@ -4,7 +4,8 @@
   "packageManager": "pnpm@10.28.0",
   "scripts": {
     "build": "pnpm --filter omniwebhook build",
-    "lint": "pnpm --filter omniwebhook lint",
+    "lint": "biome check .",
+    "format": "biome check --write .",
     "typecheck": "pnpm --filter omniwebhook typecheck",
     "test": "pnpm --filter omniwebhook test",
     "test:architecture": "pnpm --filter omniwebhook test:architecture",
@@ -24,6 +25,7 @@
     "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.8",
     "typedoc": "0.28.20",
     "typedoc-plugin-markdown": "4.14.1",
     "typescript": "^5.9.3",

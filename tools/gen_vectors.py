@@ -1913,7 +1913,7 @@ class Shelf:
                 return "in_progress" if row[0] == "reserved" else "duplicate"
             self.rows[key] = ("reserved", token, step["now"] + step["lease_seconds"])
             return "claimed"
-        mine = bool(row) and row[0] == "reserved" and row[1] == token
+        mine = row is not None and row[0] == "reserved" and row[1] == token
         if mine and step["op"] == "complete":
             self.rows[key] = ("completed", token, step["now"] + step["retention_seconds"])
         elif mine:
@@ -2051,16 +2051,16 @@ class Tray:
             for row in again:
                 row.update(state="pending", attempt=1, available_at=step["now"], token=None, lease=None)
             return len(again)
-        row = self.find(step)
-        if row is None or row["state"] != "pending" or row["token"] != step["token"]:
+        found = self.find(step)
+        if found is None or found["state"] != "pending" or found["token"] != step["token"]:
             return False
         if step["state"] == "pending":
-            row["attempt"] += 1
-            row["available_at"] = step["next_at"]
+            found["attempt"] += 1
+            found["available_at"] = step["next_at"]
         else:
             assert step["state"] in OUTBOX_FINAL
-            row["state"] = step["state"]
-        row["token"], row["lease"] = None, None
+            found["state"] = step["state"]
+        found["token"], found["lease"] = None, None
         return True
 
 
@@ -2356,18 +2356,17 @@ def entregar_salud() -> Vector:
         counted = [attempt for attempt in attempts if attempt["at"] >= since]
         ok = [index for index, attempt in enumerate(counted) if attempt["delivery_class"] == "delivered"]
         failed = counted[ok[-1] + 1 :] if ok else counted
-        summary = {
-            "failures": len(failed),
-            "failing_since": min((attempt["at"] for attempt in failed), default=None),
-            "gone": any(attempt["delivery_class"] == "gone" for attempt in failed),
-        }
+        failing_since: int | None = min((attempt["at"] for attempt in failed), default=None)
+        gone = any(attempt["delivery_class"] == "gone" for attempt in failed)
+        summary = {"failures": len(failed), "failing_since": failing_since, "gone": gone}
         window = (policy or {}).get("window_seconds", HEALTH_WINDOW)
         minimum = (policy or {}).get("min_failures", HEALTH_MIN_FAILURES)
-        if summary["gone"]:
+        health: dict[str, str | None]
+        if gone:
             health = {"status": "disabled", "reason": "gone"}
-        elif summary["failures"] >= minimum and now - summary["failing_since"] >= window:
+        elif failing_since is not None and len(failed) >= minimum and now - failing_since >= window:
             health = {"status": "disabled", "reason": "failing"}
-        elif summary["failures"]:
+        elif failed:
             health = {"status": "failing", "reason": None}
         else:
             health = {"status": "healthy", "reason": None}
@@ -2774,7 +2773,7 @@ def is_blocked(text: str, allowed: list[str] | None = None) -> bool:
         address = ipaddress.ip_address(text)
     except ValueError:
         return True
-    if address.version == 6 and address.ipv4_mapped is not None:
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
         address = address.ipv4_mapped
 
     def inside(nets: list[Net]) -> bool:

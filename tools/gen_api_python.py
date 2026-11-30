@@ -58,6 +58,8 @@ def docstring(thing: object) -> str:
 
 
 def signature(name: str, thing: object) -> str:
+    if not callable(thing):
+        return name
     try:
         parameters = list(inspect.signature(thing).parameters.values())
         returns = inspect.signature(thing).return_annotation

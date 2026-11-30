@@ -528,7 +528,7 @@ def differential_domain(agents: list[Agent], report: Report, rng: random.Random,
         both(agents, report, f"red {network!r}", "network", {"network": network})
 
     for case in cases("entregar/url"):
-        data = {key: case[key] for key in ("url", "allow_http", "allowed_networks", "resolved")}
+        data: Json = {key: case[key] for key in ("url", "allow_http", "allowed_networks", "resolved")}
         check_url(agents, report, data, case["expected"]["result"])
     for _ in range(rounds * 80):
         data = {
@@ -559,7 +559,10 @@ def differential_domain(agents: list[Agent], report: Report, rng: random.Random,
         report.expect(f"tipo de evento: {case['name']}", got, case["expected"])
     pieces = ["pedido", "item", "creado", "*", ".", "..", "", "a-b", "x_1", "ñ", " ", "A"]
     for number in range(rounds * 20):
-        build = lambda: "".join(rng.choice(pieces) for _ in range(rng.randrange(0, 6)))  # noqa: E731
+
+        def build() -> str:
+            return "".join(rng.choice(pieces) for _ in range(rng.randrange(0, 6)))
+
         patterns = None if rng.random() < 0.1 else [build() for _ in range(rng.randrange(0, 4))]
         both(
             agents,
@@ -621,7 +624,7 @@ def differential_domain(agents: list[Agent], report: Report, rng: random.Random,
         "Tue, 4 Nov 2023 23:13:20 GMT",
     ]
     for _ in range(rounds * 40):
-        data: Json = {
+        data = {
             "attempt": rng.randrange(1, 14),
             "now": now + rng.randrange(0, 10**6),
             "random": rng.random() if rng.random() < 0.8 else rng.choice([0.0, 0.5, 0.999999999999]),

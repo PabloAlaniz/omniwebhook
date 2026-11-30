@@ -95,8 +95,6 @@
   },
   "scripts": {
     "build": "tsup",
-    "lint": "biome check .",
-    "format": "biome check --write .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "test:architecture": "depcruise src --config .dependency-cruiser.cjs",
@@ -108,7 +106,6 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@biomejs/biome": "^2.6.8",
     "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/core": "^3.1.1",
     "@opentelemetry/sdk-metrics": "^3.1.1",
