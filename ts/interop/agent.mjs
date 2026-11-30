@@ -7,24 +7,23 @@ import { DatabaseSync } from 'node:sqlite';
 import pg from 'pg';
 import { Webhook } from 'standardwebhooks';
 import {
+  allowedNetworks,
   classifyDelivery,
   creemScheme,
-  evaluateDestination,
   discordScheme,
   endpointHealth,
+  evaluateDestination,
   githubScheme,
   googleChannelScheme,
   googlePubSubScheme,
   hmacBodyScheme,
   httpStatusFor,
   inspectDestination,
-  allowedNetworks,
   isBlockedAddress,
   isEventPattern,
   isEventType,
   mercadoPagoScheme,
   nextAttempt,
-  sharedTokenScheme,
   PostgresDeliveryLedger,
   PostgresIdempotencyStore,
   PostgresOutbox,
@@ -33,11 +32,12 @@ import {
   postgresStoreSchema,
   SqliteDeliveryLedger,
   SqliteIdempotencyStore,
+  sharedTokenScheme,
+  shopifyScheme,
+  slackScheme,
   sqliteClient,
   sqliteLedgerSchema,
   sqliteStoreSchema,
-  shopifyScheme,
-  slackScheme,
   stripeScheme,
   subscribes,
   summarizeFailures,
@@ -113,7 +113,12 @@ function verifier({ scheme, secrets, now, options = {} }) {
   }
   if (scheme === 'google-channel') return googleChannelScheme({ secrets });
   if (scheme === 'google-pubsub') {
-    return googlePubSubScheme(defined([['secrets', secrets], ['query', options.query]]));
+    return googlePubSubScheme(
+      defined([
+        ['secrets', secrets],
+        ['query', options.query],
+      ]),
+    );
   }
   throw new Error(`esquema desconocido: ${scheme}`);
 }
@@ -218,7 +223,11 @@ const commands = {
       policy ? { windowSeconds: policy.window_seconds, minFailures: policy.min_failures } : {},
     );
     return {
-      summary: { failures: summary.failures, failing_since: summary.failingSince, gone: summary.gone },
+      summary: {
+        failures: summary.failures,
+        failing_since: summary.failingSince,
+        gone: summary.gone,
+      },
       health,
     };
   },

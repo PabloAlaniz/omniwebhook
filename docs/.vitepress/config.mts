@@ -158,7 +158,11 @@ const MENU: Group[] = [
     collapsed: true,
     entries: [
       ['Contribuir', 'Contributing', 'contribuir'],
-      ['Agregar un esquema de firma', 'Adding a signature scheme', 'mantenimiento/agregar-un-esquema'],
+      [
+        'Agregar un esquema de firma',
+        'Adding a signature scheme',
+        'mantenimiento/agregar-un-esquema',
+      ],
       ['Publicar una versión', 'Publishing a version', 'mantenimiento/publicar'],
       ['Hoja de ruta', 'Roadmap', 'mantenimiento/roadmap'],
       ['Criterios de la 1.0', '1.0 criteria', 'mantenimiento/criterios-1.0'],
