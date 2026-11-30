@@ -110,7 +110,7 @@ exclude_also = ["if TYPE_CHECKING:", "@overload", "raise NotImplementedError"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests", "interop"]
+files = ["src", "tests", "interop", "../tools"]
 
 [tool.ruff]
 line-length = 110

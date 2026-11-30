@@ -146,6 +146,8 @@ jobs:
       - run: uv run ruff format --check . ../tools ../examples
       - run: uv run ruff check . ../tools ../examples
       - run: uv run mypy
+      # Uno por vez: todos se llaman `app.py` y juntos chocan como módulo.
+      - run: for ejemplo in ../examples/python-*/app.py; do uv run mypy "$ejemplo"; done
       - run: uv run lint-imports
       - run: uv run pytest
 
