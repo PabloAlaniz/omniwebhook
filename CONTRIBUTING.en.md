@@ -36,6 +36,10 @@ uv run pytest
 
 Continuous integration runs exactly this.
 
+Ruff runs with every rule enabled. The ones that do not apply are listed in
+`python/pyproject.toml`, each with its reason. If a rule does not fit a specific line, turn it off
+there with `# noqa:`, the rule code and the reason next to it; never with a bare `# noqa`.
+
 The stores that talk to a service are tested separately, against the real service:
 
 ```bash

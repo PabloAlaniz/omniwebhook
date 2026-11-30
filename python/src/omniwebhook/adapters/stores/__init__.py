@@ -1,0 +1,1 @@
+"""Almacenes de eventos recibidos."""

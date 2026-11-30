@@ -60,6 +60,7 @@ def failures_query(table: str, mark: str) -> str:
 
 
 def failure_summary(rows: Sequence[Sequence[object]]) -> FailureSummary:
+    """El resumen de fallos de un destino a partir de la única fila que devuelve la consulta."""
     failures, failing_since, gone = rows[0]
     return FailureSummary(
         failures=int(str(failures)),

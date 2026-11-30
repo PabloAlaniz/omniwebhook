@@ -34,6 +34,10 @@ uv run pytest
 
 La integración continua corre exactamente esto.
 
+Ruff corre con todas sus reglas. Las que no se aplican están en `python/pyproject.toml`, cada una
+con su motivo. Si una regla no sirve en una línea puntual, se la apaga ahí con `# noqa:`, el código
+de la regla y el motivo al lado; nunca con un `# noqa` a secas.
+
 Los almacenes que hablan con un servicio se prueban aparte, contra el servicio de verdad:
 
 ```bash

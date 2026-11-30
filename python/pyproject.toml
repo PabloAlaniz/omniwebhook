@@ -73,7 +73,7 @@ dev = [
     "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.0",
     "redis>=8.2.0",
-    "ruff>=0.8",
+    "ruff>=0.17",
     "standardwebhooks>=1.3.0",
     "starlette>=1.10.0",
     "trustme>=1.2.1",
@@ -115,17 +115,61 @@ files = ["src", "tests", "interop"]
 [tool.ruff]
 line-length = 110
 target-version = "py311"
+required-version = ">=0.17"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PT", "C4", "TID"]
-# El texto es español: las tildes y la ñ en docstrings y mensajes son a propósito.
-ignore = ["RUF001", "RUF002", "RUF003"]
+# Todas las reglas. Lo que queda afuera está acá abajo, cada cosa con su motivo.
+select = ["ALL"]
+ignore = [
+    # El texto es español: las tildes y la ñ en docstrings y mensajes son a propósito.
+    "RUF001", "RUF002", "RUF003",
+    # Incompatibles con D211 y D212, que son las que se siguen.
+    "D203", "D213",
+    # Chocan con `ruff format`.
+    "COM812", "ISC001",
+    # Sin encabezado de copyright en cada archivo: la licencia está en LICENSE.
+    "CPY001",
+    # Se exige la forma del docstring, no su presencia en cada método. Que lo público esté
+    # documentado lo comprueba `tools/gen_api_python.py --check`.
+    "D102", "D105", "D107",
+    # Las opciones se pasan por nombre, y por nombre no hay número que confunda. Las
+    # posicionales las sigue limitando PLR0917.
+    "PLR0913",
+    # En español "todo" es una palabra corriente: un comentario que empieza con "Todo lo que..."
+    # no es una tarea pendiente.
+    "TD", "FIX",
+    # Los mensajes de error largos y descriptivos en el `raise` son deliberados.
+    "TRY003",
+]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]
-# El generador se comprueba a sí mismo con assert y sólo usa secretos sintéticos.
-"../tools/**" = ["S101", "S104", "S105", "SIM905"]
-"interop/**" = ["S101"]
+# Los tests afirman con assert, usan secretos sintéticos y se explican por su nombre. Sus dobles
+# copian la firma del puerto aunque no usen todos los argumentos (ARG), imitan clientes sin
+# tipos (ANN401) y a veces miran por dentro lo que prueban (SLF001). Los valores esperados van
+# escritos tal cual (PLR2004) y los casos parametrizados reciben booleanos por posición (FBT001).
+"tests/**" = [
+    "S101", "S105", "S106", "D",
+    "ARG001", "ARG002", "ANN401", "SLF001", "PLR2004", "FBT001",
+]
+# Las herramientas son programas que informan por pantalla (T201), se comprueban a sí mismas con
+# assert y sólo usan secretos sintéticos. Manejan el JSON de los vectores y de los agentes, que
+# no tiene un tipo fijo (ANN401), y sus números sueltos son los de la especificación o las
+# probabilidades del fuzz, que se leen mejor escritos en el lugar (PLR2004).
+"../tools/**" = ["S101", "S104", "S105", "SIM905", "D", "T201", "ANN401", "PLR2004"]
+# El generador de vectores es una segunda implementación de la especificación, escrita de corrido
+# para leerla al lado del texto: funciones largas con un caso por esquema (C901, PLR0912,
+# PLR0915), que cortan con una excepción (TRY301), y constructores de casos con muchos
+# argumentos por posición (PLR0917, FBT001, FBT002).
+"../tools/gen_vectors.py" = [
+    "S101", "S104", "S105", "SIM905", "D", "T201", "ANN401", "PLR2004",
+    "C901", "PLR0912", "PLR0915", "TRY301", "PLR0917", "FBT001", "FBT002",
+]
+# El agente es un script suelto (INP001). Sus métodos reciben como argumentos los campos del
+# pedido JSON que le manda `tools/interop.py`: los nombres (A002), los booleanos (FBT001) y los
+# valores sin tipo fijo (ANN401) son los del protocolo que comparte con el agente de TypeScript.
+"interop/**" = ["S101", "D", "INP001", "A002", "FBT001", "ANN401"]
+# Cada ejemplo es un script suelto que muestra por pantalla lo que recibe.
+"../examples/**" = ["D", "INP001", "T201"]
 
 # Reglas de arquitectura. Las dependencias apuntan hacia adentro:
 #   entrypoints → adapters → application → domain

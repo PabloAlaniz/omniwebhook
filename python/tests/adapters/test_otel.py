@@ -160,7 +160,8 @@ def test_si_el_registro_de_adentro_falla_no_cuenta_el_intento() -> None:
 
     class Roto:
         def record(self, attempt: AttemptRecord) -> None:
-            raise RuntimeError("sin base de datos")
+            msg = "sin base de datos"
+            raise RuntimeError(msg)
 
     with pytest.raises(RuntimeError, match="sin base de datos"):
         OtelDeliveryLedger(Roto(), meter=metricas.meter).record(_intento())

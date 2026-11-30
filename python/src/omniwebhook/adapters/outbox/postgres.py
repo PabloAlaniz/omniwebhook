@@ -185,7 +185,7 @@ class _Cursor(Protocol):
 
 
 class _Connection(Protocol):
-    def execute(self, query: Any, params: Any) -> _Cursor: ...
+    def execute(self, query: Any, params: Any) -> _Cursor: ...  # noqa: ANN401 el tipo lo pone una librería que no se importa
 
 
 class _AsyncCursor(Protocol):
@@ -193,7 +193,7 @@ class _AsyncCursor(Protocol):
 
 
 class _AsyncConnection(Protocol):
-    async def execute(self, query: Any, params: Any) -> _AsyncCursor: ...
+    async def execute(self, query: Any, params: Any) -> _AsyncCursor: ...  # noqa: ANN401 el tipo lo pone una librería que no se importa
 
 
 class PsycopgConnectionClient:

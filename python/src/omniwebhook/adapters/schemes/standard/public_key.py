@@ -117,7 +117,8 @@ def standard_public_key_scheme(
     - `clock`: la hora actual, en segundos. Por defecto, el reloj del sistema.
     """
     if not isinstance(endpoint_id, str) or endpoint_id == "" or "." in endpoint_id:
-        raise ConfigurationError("endpoint_id no puede estar vacío ni contener un punto")
+        msg = "endpoint_id no puede estar vacío ni contener un punto"
+        raise ConfigurationError(msg)
     return public_key_scheme_verifier(
         _StandardPublicKey(endpoint_id), keys=public_keys, clock=clock, tolerance_seconds=tolerance_seconds
     )

@@ -65,15 +65,17 @@ librería de modelos, como `Modelo.model_validate`.
 
 
 def _not_json(constant: str) -> NoReturn:
-    raise ValueError(f"{constant} no es JSON")
+    msg = f"{constant} no es JSON"
+    raise ValueError(msg)
 
 
-def _parse_json(body: bytes) -> Any:
+def _parse_json(body: bytes) -> Any:  # noqa: ANN401 un JSON puede ser cualquier valor
     """Interpreta el cuerpo como JSON estricto en UTF-8. Si no lo es, lanza `ValueError`."""
     try:
         return json.loads(body.decode("utf-8"), parse_constant=_not_json)
     except (ValueError, RecursionError) as error:
-        raise ValueError("el cuerpo no es JSON") from error
+        msg = "el cuerpo no es JSON"
+        raise ValueError(msg) from error
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,7 +129,8 @@ class _Receiving:
         self._max_body_bytes = positive_integer("max_body_bytes", max_body_bytes)
         self._event_key = event_key
         if observer is not None and timer is None:
-            raise ConfigurationError("observer necesita timer para medir la duración")
+            msg = "observer necesita timer para medir la duración"
+            raise ConfigurationError(msg)
         self._observer = observer
         self._timer = timer
         self._payload = payload
@@ -168,7 +171,7 @@ class _Receiving:
         if self._payload is not None:
             try:
                 event = replace(event, payload=self._payload(_parse_json(request.body)))
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 cualquier fallo se convierte en un resultado
                 return Reception(outcome="unprocessable", event_key=event.event_key, error=error)
         return _Reservation(event, self._tokens.next(), self._lease_seconds, self._retention_seconds)
 
@@ -220,7 +223,7 @@ class ReceiveWebhook(_Receiving):
 
         try:
             handler(reservation.event)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 cualquier fallo se convierte en un resultado
             self._store.release(reservation.release())
             return reservation.ended("failed", error)
         except BaseException:
@@ -279,7 +282,7 @@ class AsyncReceiveWebhook(_Receiving):
 
         try:
             await handler(reservation.event)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 cualquier fallo se convierte en un resultado
             await self._store.release(reservation.release())
             return reservation.ended("failed", error)
         except BaseException:

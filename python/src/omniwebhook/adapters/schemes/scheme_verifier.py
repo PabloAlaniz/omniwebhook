@@ -97,7 +97,8 @@ def text_key(secret: str) -> bytes | None:
 def checked_secrets(secrets: Sequence[str]) -> tuple[str, ...]:
     """Los secretos como lista. Un texto suelto es un error de quien configura, no un secreto por letra."""
     if isinstance(secrets, str | bytes):
-        raise ConfigurationError("secrets tiene que ser una lista de secretos, no un texto")
+        msg = "secrets tiene que ser una lista de secretos, no un texto"
+        raise ConfigurationError(msg)
     return tuple(secrets)
 
 

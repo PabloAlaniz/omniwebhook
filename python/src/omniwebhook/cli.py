@@ -14,7 +14,8 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, NoReturn
+from pathlib import Path
+from typing import Any, Final, NoReturn, TypeVar
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from omniwebhook.adapters.schemes.creem import creem_scheme
@@ -32,6 +33,13 @@ from omniwebhook.domain.errors import ConfigurationError
 from omniwebhook.domain.incoming_request import Field, IncomingRequest
 from omniwebhook.domain.verification import Verified
 from omniwebhook.testing import signed_request
+
+_T = TypeVar("_T")
+
+_MAX_INTEGER_DIGITS: Final = 11
+_PAIR: Final = 2
+"""Un par nombre-valor de una cabecera o de la consulta."""
+_SUCCESS_STATUSES: Final = range(200, 300)
 
 SCHEMES = (
     "standard",
@@ -66,15 +74,14 @@ def _post(url: str, headers: Sequence[Field], body: bytes) -> int:
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *_args: Any, **_kwargs: Any) -> None:
+    def redirect_request(self, *_args: object, **_kwargs: object) -> None:
         return None
 
 
 def _read(path: str) -> bytes:
     if path == "-":
         return sys.stdin.buffer.read()
-    with open(path, "rb") as file:
-        return file.read()
+    return Path(path).read_bytes()
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,12 +92,12 @@ class CliIo:
     read: Callable[[str], bytes] = _read
     """Lee un archivo; `-` es la entrada estándar."""
     out: Callable[[str], None] = print
-    err: Callable[[str], None] = lambda line: print(line, file=sys.stderr)
+    err: Callable[[str], None] = lambda line: print(line, file=sys.stderr)  # noqa: T201 la línea de comandos escribe en la salida
     post: Callable[[str, Sequence[Field], bytes], int] = _post
 
 
 class UsageError(Exception):
-    pass
+    """La línea de comandos se usó mal: falta una opción o un valor no sirve."""
 
 
 class _Parser(argparse.ArgumentParser):
@@ -149,15 +156,17 @@ def _parser() -> _Parser:
 def _secret(options: argparse.Namespace, io: CliIo) -> str:
     secret = io.env.get(options.secret_env, "")
     if secret == "":
-        raise UsageError(f"la variable de entorno {options.secret_env} está vacía o no existe")
+        msg = f"la variable de entorno {options.secret_env} está vacía o no existe"
+        raise UsageError(msg)
     return secret
 
 
 def _integer(value: str | None, name: str) -> int | None:
     if value is None:
         return None
-    if not (value.isascii() and value.isdigit() and len(value) <= 11):
-        raise UsageError(f"--{name} tiene que ser un entero")
+    if not (value.isascii() and value.isdigit() and len(value) <= _MAX_INTEGER_DIGITS):
+        msg = f"--{name} tiene que ser un entero"
+        raise UsageError(msg)
     return int(value)
 
 
@@ -165,7 +174,8 @@ def _encoding(options: argparse.Namespace) -> dict[str, Any]:
     if options.encoding is None:
         return {}
     if options.encoding not in ("hex", "base64"):
-        raise UsageError("--encoding tiene que ser hex o base64")
+        msg = "--encoding tiene que ser hex o base64"
+        raise UsageError(msg)
     return {"encoding": options.encoding}
 
 
@@ -176,7 +186,8 @@ def _hmac_body(options: argparse.Namespace) -> dict[str, Any]:
 
 def _signed(options: argparse.Namespace, io: CliIo) -> IncomingRequest:
     if options.scheme not in SCHEMES:
-        raise UsageError(f"esquema desconocido: {options.scheme}")
+        msg = f"esquema desconocido: {options.scheme}"
+        raise UsageError(msg)
     return signed_request(
         options.scheme,
         secret=_secret(options, io),
@@ -189,7 +200,7 @@ def _signed(options: argparse.Namespace, io: CliIo) -> IncomingRequest:
     )
 
 
-def _verifier(options: argparse.Namespace, io: CliIo) -> Verifier:
+def _verifier(options: argparse.Namespace, io: CliIo) -> Verifier:  # noqa: C901, PLR0911, PLR0912 un caso por esquema o comando, partirlo no lo aclara
     secrets = [_secret(options, io)]
     tolerance = _integer(options.tolerance, "tolerance")
     timed: dict[str, Any] = {"secrets": secrets}
@@ -216,18 +227,21 @@ def _verifier(options: argparse.Namespace, io: CliIo) -> Verifier:
             return shopify_scheme(secrets=secrets)
         case "hmac-body":
             if options.header is None:
-                raise UsageError("falta --header")
+                msg = "falta --header"
+                raise UsageError(msg)
             return hmac_body_scheme(secrets=secrets, **_hmac_body(options))
         case _:
-            raise UsageError(f"esquema desconocido: {options.scheme}")
+            msg = f"esquema desconocido: {options.scheme}"
+            raise UsageError(msg)
 
 
-def _ed25519(build: Callable[[], Any]) -> Any:
+def _ed25519(build: Callable[[], _T]) -> _T:
     """Corre algo que necesita `omniwebhook[ed25519]` y explica qué falta si no está."""
     try:
         return build()
     except ImportError as error:
-        raise UsageError("falta la librería de Ed25519: instalá omniwebhook[ed25519]") from error
+        msg = "falta la librería de Ed25519: instalá omniwebhook[ed25519]"
+        raise UsageError(msg) from error
 
 
 def _public_key_verifier(options: argparse.Namespace, keys: list[str], tolerance: int | None) -> Verifier:
@@ -237,22 +251,22 @@ def _public_key_verifier(options: argparse.Namespace, keys: list[str], tolerance
 
     def build() -> Verifier:
         if options.scheme == "discord":
-            from omniwebhook.adapters.schemes.discord import discord_scheme
+            from omniwebhook.adapters.schemes.discord import discord_scheme  # noqa: PLC0415 dependencia opcional, se importa recién al usarla
 
             return discord_scheme(**timed)
-        from omniwebhook.adapters.schemes.standard.public_key import standard_public_key_scheme
+        from omniwebhook.adapters.schemes.standard.public_key import standard_public_key_scheme  # noqa: PLC0415 dependencia opcional, se importa recién al usarla
 
         if options.endpoint_id is None:
-            raise UsageError("falta --endpoint-id")
+            msg = "falta --endpoint-id"
+            raise UsageError(msg)
         return standard_public_key_scheme(endpoint_id=options.endpoint_id, **timed)
 
-    verifier: Verifier = _ed25519(build)
-    return verifier
+    return _ed25519(build)
 
 
 def _keygen() -> str:
     def build() -> str:
-        from omniwebhook.adapters.schemes.standard.key_signer import generate_standard_key_pair
+        from omniwebhook.adapters.schemes.standard.key_signer import generate_standard_key_pair  # noqa: PLC0415 dependencia opcional, se importa recién al usarla
 
         pair = generate_standard_key_pair()
         return json.dumps({"secretKey": pair.secret_key, "publicKey": pair.public_key}, indent=2)
@@ -266,21 +280,24 @@ def _pairs(value: object, name: str) -> list[Field]:
         found = [
             (pair[0], pair[1])
             for pair in value
-            if isinstance(pair, list) and len(pair) == 2 and all(isinstance(part, str) for part in pair)
+            if isinstance(pair, list) and len(pair) == _PAIR and all(isinstance(part, str) for part in pair)
         ]
         if len(found) == len(value):
             return found
-    raise UsageError(f"{name} tiene que ser una lista de pares de texto")
+    msg = f"{name} tiene que ser una lista de pares de texto"
+    raise UsageError(msg)
 
 
 def _saved_request(text: bytes) -> IncomingRequest:
     try:
         data = json.loads(text.decode("utf-8"))
     except ValueError as error:
-        raise UsageError("el pedido no es JSON") from error
+        msg = "el pedido no es JSON"
+        raise UsageError(msg) from error
     saved = data if isinstance(data, dict) else {}
     if not isinstance(saved.get("body"), str):
-        raise UsageError("body tiene que ser un texto")
+        msg = "body tiene que ser un texto"
+        raise UsageError(msg)
     return IncomingRequest(
         headers=_pairs(saved.get("headers"), "headers"),
         query=_pairs(saved.get("query", []), "query"),
@@ -303,12 +320,13 @@ def _shown(request: IncomingRequest) -> str:
 def _with_query(url: str, query: Sequence[Field]) -> str:
     parts = urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.hostname:
-        raise UsageError("--url tiene que ser una URL http o https")
+        msg = "--url tiene que ser una URL http o https"
+        raise UsageError(msg)
     merged = [*parse_qsl(parts.query, keep_blank_values=True), *query]
     return urlunsplit(parts._replace(query=urlencode(merged)))
 
 
-def run_cli(argv: Sequence[str], io: CliIo | None = None) -> int:
+def run_cli(argv: Sequence[str], io: CliIo | None = None) -> int:  # noqa: PLR0911 un caso por esquema o comando, partirlo no lo aclara
     """Corre un comando y devuelve el código de salida."""
     io = io or CliIo()
     parser = _parser()
@@ -340,7 +358,7 @@ def run_cli(argv: Sequence[str], io: CliIo | None = None) -> int:
         request = _signed(options, io)
         status = io.post(_with_query(options.url, request.query), request.headers, request.body)
         io.out(str(status))
-        return 0 if 200 <= status <= 299 else 1
+        return 0 if status in _SUCCESS_STATUSES else 1  # noqa: TRY300 cada return del try es el resultado de un comando
     except (UsageError, ConfigurationError) as error:
         # El mensaje nunca incluye el secreto: sólo el nombre de la variable que lo tiene.
         io.err(f"omniwebhook: {error}")

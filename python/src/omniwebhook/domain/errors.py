@@ -14,5 +14,6 @@ class ConfigurationError(Exception):
 def positive_integer(name: str, value: object) -> int:
     """Devuelve `value` si es un entero mayor que cero; si no, lanza `ConfigurationError`."""
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ConfigurationError(f"{name} tiene que ser un entero mayor que cero")
+        msg = f"{name} tiene que ser un entero mayor que cero"
+        raise ConfigurationError(msg)
     return value

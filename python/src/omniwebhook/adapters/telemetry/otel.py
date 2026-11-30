@@ -5,6 +5,7 @@ paneles y las alertas sirven para un servicio en cualquiera de los dos lenguajes
 """
 
 from dataclasses import replace
+from http import HTTPStatus
 from typing import Any, Final
 from urllib.parse import urlsplit
 
@@ -61,7 +62,7 @@ class OtelReceptionObserver:
 class _LedgerMetrics:
     """Las métricas de los intentos, iguales para las dos variantes del registro."""
 
-    def __init__(self, ledger: Any, meter: Meter) -> None:
+    def __init__(self, ledger: Any, meter: Meter) -> None:  # noqa: ANN401 el tipo lo pone una librería que no se importa
         self._ledger = ledger
         self._attempts = meter.create_counter(
             ATTEMPTS,
@@ -82,9 +83,10 @@ class _LedgerMetrics:
         self._attempts.add(1, attributes)
         self._duration.record(attempt.duration_ms / 1000, attributes)
 
-    def _source(self) -> Any:
+    def _source(self) -> Any:  # noqa: ANN401 el tipo lo pone una librería que no se importa
         if not hasattr(self._ledger, "failures_of"):
-            raise RuntimeError("el registro envuelto no da el resumen de fallos de un destino")
+            msg = "el registro envuelto no da el resumen de fallos de un destino"
+            raise RuntimeError(msg)
         return self._ledger
 
 
@@ -165,7 +167,7 @@ class _Spans:
             self._fail(span, response.failure)
             return
         span.set_attribute("http.response.status_code", response.status)
-        if response.status >= 400:
+        if response.status >= HTTPStatus.BAD_REQUEST:
             self._fail(span, str(response.status))
 
 
@@ -185,11 +187,12 @@ class OtelTransport(_Spans):
         span, traced = self._start(request)
         try:
             response = self._transport.post(traced)
-            self._finish(span, response)
-            return response
         except Exception as error:
             self._fail(span, type(error).__name__)
             raise
+        else:
+            self._finish(span, response)
+            return response
         finally:
             span.end()
 
@@ -205,10 +208,11 @@ class AsyncOtelTransport(_Spans):
         span, traced = self._start(request)
         try:
             response = await self._transport.post(traced)
-            self._finish(span, response)
-            return response
         except Exception as error:
             self._fail(span, type(error).__name__)
             raise
+        else:
+            self._finish(span, response)
+            return response
         finally:
             span.end()

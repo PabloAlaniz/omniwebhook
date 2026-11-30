@@ -53,7 +53,8 @@ class Agent:
         self._process.stdin.flush()
         line = self._process.stdout.readline()
         if not line:
-            raise RuntimeError(f"el agente de {self.name} terminó sin responder")
+            msg = f"el agente de {self.name} terminó sin responder"
+            raise RuntimeError(msg)
         reply: Json = json.loads(line)
         return reply
 
@@ -215,7 +216,7 @@ BODIES = [
 ]
 
 
-def mutate_text(rng: random.Random, text: str) -> str:
+def mutate_text(rng: random.Random, text: str) -> str:  # noqa: PLR0911 un caso por dominio, partirlo no lo aclara
     choice = rng.randrange(7)
     position = rng.randrange(len(text) + 1)
     if choice == 0:
@@ -512,7 +513,7 @@ def check_url(agents: list[Agent], report: Report, data: Json, expected: str | N
         report.expect(f"{what}: el host que ve el analizador de {name}", seen, normal_host(reply["host"]))
 
 
-def differential_domain(agents: list[Agent], report: Report, rng: random.Random, rounds: int) -> None:
+def differential_domain(agents: list[Agent], report: Report, rng: random.Random, rounds: int) -> None:  # noqa: C901, PLR0912 un caso por dominio, partirlo no lo aclara
     for case in cases("entregar/direcciones"):
         both(agents, report, f"dirección {case['address']!r}", "address", {"address": case["address"]})
     for _ in range(rounds * 40):

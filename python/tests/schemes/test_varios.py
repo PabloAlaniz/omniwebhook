@@ -45,7 +45,8 @@ def test_vectores(caso: Caso) -> None:
 
 class _Nunca:
     def verify(self, request: IncomingRequest) -> Verification:
-        raise AssertionError("no se tenía que verificar")
+        msg = "no se tenía que verificar"
+        raise AssertionError(msg)
 
 
 class _Invalido:

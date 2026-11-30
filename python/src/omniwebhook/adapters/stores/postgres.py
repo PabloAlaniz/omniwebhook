@@ -38,7 +38,8 @@ DEFAULT_TABLE: Final = "omniwebhook_events"
 
 def _checked_table(table: str) -> str:
     if not isinstance(table, str) or _IDENTIFIER.fullmatch(table) is None:
-        raise ConfigurationError("table tiene que ser un identificador en minúsculas, con esquema opcional")
+        msg = "table tiene que ser un identificador en minúsculas, con esquema opcional"
+        raise ConfigurationError(msg)
     return table
 
 
@@ -166,7 +167,7 @@ class _Cursor(Protocol):
 
 
 class _Connection(Protocol):
-    def execute(self, query: Any, params: Any) -> _Cursor: ...
+    def execute(self, query: Any, params: Any) -> _Cursor: ...  # noqa: ANN401 el tipo lo pone una librería que no se importa
 
 
 class _AsyncCursor(Protocol):
@@ -174,7 +175,7 @@ class _AsyncCursor(Protocol):
 
 
 class _AsyncConnection(Protocol):
-    async def execute(self, query: Any, params: Any) -> _AsyncCursor: ...
+    async def execute(self, query: Any, params: Any) -> _AsyncCursor: ...  # noqa: ANN401 el tipo lo pone una librería que no se importa
 
 
 class PsycopgClient:

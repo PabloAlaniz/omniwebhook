@@ -139,9 +139,8 @@ class _Sending:
         """Lo que impide hacer el intento y es un error de quien integra, no un resultado."""
         positive_integer("attempt", delivery.attempt)
         if len(delivery.payload) > self._max_payload_bytes:
-            raise ConfigurationError(
-                f"el payload supera el máximo de {self._max_payload_bytes} bytes: no se envía"
-            )
+            msg = f"el payload supera el máximo de {self._max_payload_bytes} bytes: no se envía"
+            raise ConfigurationError(msg)
 
     def _plan(self, delivery: Delivery, at: int) -> _Planned | _Attempted:
         signing = self._signer.sign(
@@ -153,7 +152,8 @@ class _Sending:
             )
         )
         if signing.outcome != "signed":
-            raise ConfigurationError(f"no se puede firmar el mensaje: {signing.outcome}")
+            msg = f"no se puede firmar el mensaje: {signing.outcome}"
+            raise ConfigurationError(msg)
 
         inspected = inspect_destination(delivery.endpoint.url, allow_http=self._allow_http)
         if isinstance(inspected, str):
@@ -199,7 +199,7 @@ class _Sending:
             attempt=delivery.attempt,
             at=at,
             delivery_class=delivery_class,
-            state=state_after(delivery_class, following is not None),
+            state=state_after(delivery_class, has_next_attempt=following is not None),
             status=attempted.outcome.status,
             problem=attempted.problem,
             duration_ms=duration_ms,
@@ -266,7 +266,7 @@ class SendWebhook(_Sending):
         else:
             try:
                 addresses = self._resolver.resolve(plan.host)
-            except Exception:
+            except Exception:  # noqa: BLE001 cualquier fallo se convierte en un resultado
                 return _NETWORK_FAILURE
 
         request = self._request(delivery, plan, addresses)
@@ -274,7 +274,7 @@ class SendWebhook(_Sending):
             return request
         try:
             return _attempted(self._transport.post(request))
-        except Exception:
+        except Exception:  # noqa: BLE001 cualquier fallo se convierte en un resultado
             return _NETWORK_FAILURE
 
 
@@ -337,7 +337,7 @@ class AsyncSendWebhook(_Sending):
         else:
             try:
                 addresses = await self._resolver.resolve(plan.host)
-            except Exception:
+            except Exception:  # noqa: BLE001 cualquier fallo se convierte en un resultado
                 return _NETWORK_FAILURE
 
         request = self._request(delivery, plan, addresses)
@@ -345,5 +345,5 @@ class AsyncSendWebhook(_Sending):
             return request
         try:
             return _attempted(await self._transport.post(request))
-        except Exception:
+        except Exception:  # noqa: BLE001 cualquier fallo se convierte en un resultado
             return _NETWORK_FAILURE

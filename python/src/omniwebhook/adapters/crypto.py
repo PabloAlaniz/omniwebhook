@@ -13,10 +13,12 @@ def utf8(text: str) -> bytes | None:
 
 
 def hmac_sha256(key: bytes, message: bytes) -> bytes:
+    """El HMAC-SHA256 del mensaje con esa clave, en bytes."""
     return hmac.new(key, message, hashlib.sha256).digest()
 
 
 def sha256_hex(message: bytes) -> str:
+    """El SHA-256 del mensaje, en hexadecimal."""
     return hashlib.sha256(message).hexdigest()
 
 

@@ -30,7 +30,8 @@ class _Row:
 def checked_settle(request: SettleRequest) -> None:
     """Un cierre como pendiente tiene que decir desde cuándo vuelve a estar disponible."""
     if request.state == "pending" and request.next_at is None:
-        raise ConfigurationError("next_at es obligatorio para cerrar una entrega como pendiente")
+        msg = "next_at es obligatorio para cerrar una entrega como pendiente"
+        raise ConfigurationError(msg)
 
 
 class MemoryOutbox:

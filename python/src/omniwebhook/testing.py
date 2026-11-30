@@ -51,19 +51,20 @@ def _seed(scheme: str, secret: str) -> bytes | None:
 def _sign_ed25519(seed: bytes, message: bytes) -> bytes:
     # Se importa recién acá: es lo único de este módulo que necesita `omniwebhook[ed25519]`.
     try:
-        from omniwebhook.adapters.ed25519 import sign_ed25519
+        from omniwebhook.adapters.ed25519 import sign_ed25519  # noqa: PLC0415 dependencia opcional, se importa recién al usarla
     except ImportError as error:
-        raise ConfigurationError("falta la librería de Ed25519: instalá `omniwebhook[ed25519]`") from error
+        msg = "falta la librería de Ed25519: instalá `omniwebhook[ed25519]`"
+        raise ConfigurationError(msg) from error
     return sign_ed25519(seed, message)
 
 
-def signed_request(
+def signed_request(  # noqa: C901, PLR0912, PLR0915 un caso por esquema o comando, partirlo no lo aclara
     scheme: SignedScheme,
     *,
     secret: str,
     body: str | bytes,
     timestamp: int | None = None,
-    id: str | None = None,
+    id: str | None = None,  # noqa: A002 es el nombre en la API pública
     data_id: str | None = None,
     endpoint_id: str | None = None,
     header: str | None = None,
@@ -101,7 +102,8 @@ def signed_request(
     else:
         key = secret.encode("utf-8")
     if not secret or key is None:
-        raise ConfigurationError("secret no se puede usar con este esquema")
+        msg = "secret no se puede usar con este esquema"
+        raise ConfigurationError(msg)
 
     def in_hex(message: bytes) -> str:
         return hmac_sha256(key, message).hex()
@@ -124,7 +126,8 @@ def signed_request(
         ]
     elif scheme == "standard-v2a":
         if not endpoint_id or "." in endpoint_id:
-            raise ConfigurationError("endpoint_id no puede estar vacío ni contener un punto")
+            msg = "endpoint_id no puede estar vacío ni contener un punto"
+            raise ConfigurationError(msg)
         identifier = id or f"msg_{uuid.uuid4().hex}"
         content = hashlib.sha256(f"{endpoint_id}.{identifier}.{stamp}.".encode() + raw).digest()
         signature = base64.b64encode(_sign_ed25519(key, content)).decode("ascii")
@@ -168,13 +171,15 @@ def signed_request(
         headers = [("x-shopify-hmac-sha256", in_base64(raw)), *optional("x-shopify-webhook-id", id)]
     elif scheme == "hmac-body":
         if header is None or header.strip() == "":
-            raise ConfigurationError("header no puede estar vacío")
+            msg = "header no puede estar vacío"
+            raise ConfigurationError(msg)
         signature = in_base64(raw) if encoding == "base64" else in_hex(raw)
         headers = [(header, prefix + signature)]
         if id_header is not None:
             headers += optional(id_header, id)
     else:
-        raise ConfigurationError(f"esquema desconocido: {scheme}")
+        msg = f"esquema desconocido: {scheme}"
+        raise ConfigurationError(msg)
     return IncomingRequest(headers=headers, query=query, body=raw)
 
 

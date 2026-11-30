@@ -22,10 +22,11 @@ def standard_key(secret: str) -> bytes | None:
 def default_signer() -> StandardSigner:
     """Quien firma si no se indica otro: la librería de referencia del formato."""
     try:
-        from omniwebhook.adapters.schemes.standard.reference_signer import reference_signer
+        from omniwebhook.adapters.schemes.standard.reference_signer import reference_signer  # noqa: PLC0415 dependencia opcional, se importa recién al usarla
     except ImportError as error:
-        raise ConfigurationError(
+        msg = (
             "falta la librería de referencia del formato estándar: instalá `omniwebhook[standard]` "
             "o pasá `signer=native_signer`"
-        ) from error
+        )
+        raise ConfigurationError(msg) from error
     return reference_signer

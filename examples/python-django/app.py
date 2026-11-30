@@ -46,7 +46,7 @@ urlpatterns = [path("webhooks", webhook)]
 
 
 class _Silent(WSGIRequestHandler):
-    def log_message(self, format: str, *args: object) -> None:
+    def log_message(self, format: str, *args: object) -> None:  # noqa: A002 la firma es la de la clase base
         pass
 
 

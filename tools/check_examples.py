@@ -43,15 +43,15 @@ def wait_for(port: int, process: subprocess.Popen[str]) -> None:
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
         if process.poll() is not None:
-            raise RuntimeError(
-                f"terminó antes de escuchar:\n{process.stdout.read() if process.stdout else ''}"
-            )
+            msg = f"terminó antes de escuchar:\n{process.stdout.read() if process.stdout else ''}"
+            raise RuntimeError(msg)
         with socket.socket() as probe:
             probe.settimeout(0.2)
             if probe.connect_ex(("127.0.0.1", port)) == 0:
                 return
         time.sleep(0.1)
-    raise RuntimeError("no empezó a escuchar a tiempo")
+    msg = "no empezó a escuchar a tiempo"
+    raise RuntimeError(msg)
 
 
 def send(port: int, body: Path, variable: str, env: dict[str, str]) -> str:
@@ -97,7 +97,7 @@ def check(name: str, command: list[str], body: Path) -> list[str]:
     return problems
 
 
-def check_outbox(body: Path) -> list[str]:
+def check_outbox() -> list[str]:
     """Encola en una transacción y despacha contra el receptor de Starlette, con el formato estándar."""
     url = os.environ["OMNIWEBHOOK_PG_URL"]
     port = free_port()
@@ -195,7 +195,7 @@ def main() -> int:
 
         if "OMNIWEBHOOK_PG_URL" in os.environ:
             try:
-                problems = check_outbox(body)
+                problems = check_outbox()
             except RuntimeError as error:
                 problems = [str(error)]
             failed = report("python-outbox", problems) or failed

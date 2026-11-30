@@ -31,7 +31,8 @@ def _checked_collection(collection: str) -> str:
         and not (collection.startswith("__") and collection.endswith("__"))
     )
     if not valid:
-        raise ConfigurationError("collection tiene que ser el nombre de una colección, sin barras")
+        msg = "collection tiene que ser el nombre de una colección, sin barras"
+        raise ConfigurationError(msg)
     return collection
 
 

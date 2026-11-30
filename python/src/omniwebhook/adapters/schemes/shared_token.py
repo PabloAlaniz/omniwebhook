@@ -22,14 +22,15 @@ class TokenDefinition:
     def key_of(self, secret: str) -> bytes | None:
         return text_key(secret)
 
-    def expected(self, key: bytes, reading: Reading, request: IncomingRequest) -> str:
+    def expected(self, key: bytes, reading: Reading, request: IncomingRequest) -> str:  # noqa: ARG002 la firma la fija el puerto
         return key.decode("utf-8")
 
 
 def checked_name(option: str, value: object) -> str:
     """Un nombre de cabecera, de parámetro o de esquema: un texto que no está en blanco."""
     if not isinstance(value, str) or value.strip() == "":
-        raise ConfigurationError(f"{option} no puede estar vacío")
+        msg = f"{option} no puede estar vacío"
+        raise ConfigurationError(msg)
     return value
 
 
@@ -87,7 +88,8 @@ def shared_token_scheme(
       `None`. Sin ella, o si no llega, la clave del evento es la huella del cuerpo.
     """
     if (header is None) == (query is None):
-        raise ConfigurationError("hay que configurar header o query, y sólo uno de los dos")
+        msg = "hay que configurar header o query, y sólo uno de los dos"
+        raise ConfigurationError(msg)
     place, field = ("header", header) if query is None else ("query", query)
     definition = _SharedToken(
         name=checked_name("name", name),
