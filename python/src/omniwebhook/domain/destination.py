@@ -92,6 +92,8 @@ def inspect_destination(url: str, *, allow_http: bool = False) -> InspectedDesti
 
 @dataclass(frozen=True, slots=True)
 class SelectedAddress:
+    """La dirección a la que se conecta un intento, ya aprobada por la política de URLs."""
+
     address: str
 
 

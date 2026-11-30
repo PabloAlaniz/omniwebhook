@@ -1,0 +1,1 @@
+"""Trazas y métricas."""

@@ -68,7 +68,7 @@ class _MercadoPago:
             event_key=key,
         )
 
-    def expected(self, key: bytes, reading: _MercadoPagoReading, request: IncomingRequest) -> str:
+    def expected(self, key: bytes, reading: _MercadoPagoReading, request: IncomingRequest) -> str:  # noqa: ARG002 la firma la fija el puerto
         return hmac_sha256(key, reading.manifest.encode("utf-8", "surrogatepass")).hex()
 
 

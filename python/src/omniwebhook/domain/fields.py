@@ -7,6 +7,8 @@ from typing import Literal
 
 @dataclass(frozen=True, slots=True)
 class Singles:
+    """Los datos que llegaron una sola vez, separados en obligatorios y opcionales."""
+
     required: Mapping[str, str]
     optional: Mapping[str, str | None]
 

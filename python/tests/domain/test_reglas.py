@@ -75,7 +75,7 @@ def test_un_nombre_no_es_una_direccion_literal() -> None:
     ],
 )
 def test_estado_despues_de_un_intento(clase: str, hay_proximo: bool, estado: str) -> None:
-    assert state_after(clase, hay_proximo) == estado  # type: ignore[arg-type]
+    assert state_after(clase, has_next_attempt=hay_proximo) == estado  # type: ignore[arg-type]
 
 
 def test_un_intento_tiene_estado_o_falla_pero_no_los_dos() -> None:

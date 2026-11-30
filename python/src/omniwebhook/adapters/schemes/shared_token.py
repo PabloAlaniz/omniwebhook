@@ -22,7 +22,7 @@ class TokenDefinition:
     def key_of(self, secret: str) -> bytes | None:
         return text_key(secret)
 
-    def expected(self, key: bytes, reading: Reading, request: IncomingRequest) -> str:
+    def expected(self, key: bytes, reading: Reading, request: IncomingRequest) -> str:  # noqa: ARG002 la firma la fija el puerto
         return key.decode("utf-8")
 
 

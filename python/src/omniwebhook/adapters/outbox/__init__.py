@@ -1,0 +1,1 @@
+"""Bandejas de salida."""

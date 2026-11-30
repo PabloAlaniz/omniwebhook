@@ -17,13 +17,19 @@ _HEX_GROUP: Final = re.compile(r"[0-9a-fA-F]{1,4}")
 _Address = tuple[int, ...]
 """Una dirección IP como bytes: 4 para IPv4, 16 para IPv6."""
 
+_IPV4_OCTETS: Final = 4
+_OCTET_MAX: Final = 255
+_IPV6_GROUPS: Final = 8
+_IPV4_MAPPED_PREFIX: Final = 96
+"""Los bits del prefijo `::ffff:0:0/96`, el de las IPv6 que envuelven una IPv4."""
+
 
 def _parse_ipv4(text: str) -> _Address | None:
     parts = text.split(".")
-    if len(parts) != 4 or any(_DECIMAL_OCTET.fullmatch(part) is None for part in parts):
+    if len(parts) != _IPV4_OCTETS or any(_DECIMAL_OCTET.fullmatch(part) is None for part in parts):
         return None
     octets = tuple(int(part) for part in parts)
-    return octets if all(octet <= 255 for octet in octets) else None
+    return octets if all(octet <= _OCTET_MAX for octet in octets) else None
 
 
 def _parse_groups(text: str) -> list[int] | None:
@@ -47,24 +53,25 @@ def _parse_groups(text: str) -> list[int] | None:
 
 
 def _parse_ipv6(text: str) -> _Address | None:
-    halves = text.split("::")
-    if len(halves) > 2:
+    # `::` comprime un tramo de ceros y puede aparecer una sola vez.
+    head_text, separator, tail_text = text.partition("::")
+    if "::" in tail_text:
         return None
-    compressed = len(halves) == 2
+    compressed = separator != ""
 
-    head = _parse_groups(halves[0])
-    tail = _parse_groups(halves[1]) if compressed else []
+    head = _parse_groups(head_text)
+    tail = _parse_groups(tail_text) if compressed else []
     if head is None or tail is None:
         return None
     # Una IPv4 embebida tiene que quedar en los últimos 32 bits.
-    if compressed and "." in halves[0]:
+    if compressed and "." in head_text:
         return None
 
     present = len(head) + len(tail)
-    if present > 7 if compressed else present != 8:
+    if present >= _IPV6_GROUPS if compressed else present != _IPV6_GROUPS:
         return None
 
-    groups = [*head, *([0] * (8 - present)), *tail]
+    groups = [*head, *([0] * (_IPV6_GROUPS - present)), *tail]
     return tuple(byte for group in groups for byte in (group >> 8, group & 0xFF))
 
 
@@ -160,7 +167,7 @@ def _parse_network(text: str) -> _Network | None:
     if _as_int(address) & ((1 << (bits - prefix)) - 1):
         return None
     # Las IPv6 que envuelven una IPv4 se evalúan por la IPv4: una red así nunca coincidiría.
-    if prefix >= 96 and _IPV4_MAPPED.contains(address):
+    if prefix >= _IPV4_MAPPED_PREFIX and _IPV4_MAPPED.contains(address):
         return None
     return _Network(address, prefix)
 

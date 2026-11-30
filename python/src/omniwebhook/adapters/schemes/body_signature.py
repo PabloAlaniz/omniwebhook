@@ -19,6 +19,8 @@ SignatureEncoding = Literal["hex", "base64"]
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BodySignatureFormat:
+    """Cómo firma el cuerpo un emisor: en qué cabecera viaja la firma y con qué forma."""
+
     name: str
     """El nombre del esquema en la clave del evento."""
     header: str
@@ -75,7 +77,7 @@ class _BodySignature:
             event_key=key,
         )
 
-    def expected(self, key: bytes, reading: Reading, request: IncomingRequest) -> str:
+    def expected(self, key: bytes, reading: Reading, request: IncomingRequest) -> str:  # noqa: ARG002 la firma la fija el puerto
         mac = hmac_sha256(key, request.body)
         return mac.hex() if self.format.encoding == "hex" else base64.b64encode(mac).decode("ascii")
 

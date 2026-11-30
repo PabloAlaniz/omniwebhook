@@ -132,6 +132,9 @@ ignore = [
     # Se exige la forma del docstring, no su presencia en cada método. Que lo público esté
     # documentado lo comprueba `tools/gen_api_python.py --check`.
     "D102", "D105", "D107",
+    # Las opciones se pasan por nombre, y por nombre no hay número que confunda. Las
+    # posicionales las sigue limitando PLR0917.
+    "PLR0913",
     # Los mensajes de error largos y descriptivos en el `raise` son deliberados.
     "TRY003",
 ]

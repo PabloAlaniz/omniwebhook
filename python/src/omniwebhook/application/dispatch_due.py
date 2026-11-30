@@ -163,7 +163,7 @@ class _Dispatching:
         )
 
     @staticmethod
-    def _done(entry: OutboxEntry, state: OutboxState, settled: bool) -> Dispatched:
+    def _done(entry: OutboxEntry, state: OutboxState, *, settled: bool) -> Dispatched:
         return Dispatched(
             message_id=entry.message_id,
             endpoint_id=entry.endpoint_id,
@@ -209,7 +209,7 @@ class DispatchDue(_Dispatching):
         for entry in self._outbox.claim(self._claim(token)):
             try:
                 dispatched.append(self._dispatch(entry, token, disabled))
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 cualquier fallo se convierte en un resultado
                 # No se cierra: la entrada vuelve a salir cuando venza la toma.
                 failures.append(self._failed(entry, error))
         return DispatchResult(tuple(dispatched), tuple(failures), tuple(disabled.values()))
@@ -217,14 +217,14 @@ class DispatchDue(_Dispatching):
     def _dispatch(self, entry: OutboxEntry, token: str, disabled: dict[str, DisabledEndpoint]) -> Dispatched:
         endpoint = self._endpoints.resolve(entry.endpoint_id)
         if endpoint is None:
-            return self._done(entry, "cancelled", self._outbox.settle(self._cancel(entry, token)))
+            return self._done(entry, "cancelled", settled=self._outbox.settle(self._cancel(entry, token)))
         record = self._sender.execute(self._delivery(entry, endpoint))
         settled = self._outbox.settle(self._close(entry, token, record))
         # Después de cerrar: si esto falla, la entrega ya quedó como corresponde.
         if self._health is not None and self._assessable(entry, record, disabled):
             summary = self._health.failures_of(entry.endpoint_id, endpoint.enabled_at)
             self._note(entry.endpoint_id, summary, disabled)
-        return self._done(entry, record.state, settled)
+        return self._done(entry, record.state, settled=settled)
 
 
 class AsyncDispatchDue(_Dispatching):
@@ -259,7 +259,7 @@ class AsyncDispatchDue(_Dispatching):
         for entry in await self._outbox.claim(self._claim(token)):
             try:
                 dispatched.append(await self._dispatch(entry, token, disabled))
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 cualquier fallo se convierte en un resultado
                 failures.append(self._failed(entry, error))
         return DispatchResult(tuple(dispatched), tuple(failures), tuple(disabled.values()))
 
@@ -268,10 +268,12 @@ class AsyncDispatchDue(_Dispatching):
     ) -> Dispatched:
         endpoint = await self._endpoints.resolve(entry.endpoint_id)
         if endpoint is None:
-            return self._done(entry, "cancelled", await self._outbox.settle(self._cancel(entry, token)))
+            return self._done(
+                entry, "cancelled", settled=await self._outbox.settle(self._cancel(entry, token))
+            )
         record = await self._sender.execute(self._delivery(entry, endpoint))
         settled = await self._outbox.settle(self._close(entry, token, record))
         if self._health is not None and self._assessable(entry, record, disabled):
             summary = await self._health.failures_of(entry.endpoint_id, endpoint.enabled_at)
             self._note(entry.endpoint_id, summary, disabled)
-        return self._done(entry, record.state, settled)
+        return self._done(entry, record.state, settled=settled)

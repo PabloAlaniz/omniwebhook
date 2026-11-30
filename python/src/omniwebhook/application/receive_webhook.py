@@ -69,7 +69,7 @@ def _not_json(constant: str) -> NoReturn:
     raise ValueError(msg)
 
 
-def _parse_json(body: bytes) -> Any:
+def _parse_json(body: bytes) -> Any:  # noqa: ANN401 un JSON puede ser cualquier valor
     """Interpreta el cuerpo como JSON estricto en UTF-8. Si no lo es, lanza `ValueError`."""
     try:
         return json.loads(body.decode("utf-8"), parse_constant=_not_json)
@@ -171,7 +171,7 @@ class _Receiving:
         if self._payload is not None:
             try:
                 event = replace(event, payload=self._payload(_parse_json(request.body)))
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 cualquier fallo se convierte en un resultado
                 return Reception(outcome="unprocessable", event_key=event.event_key, error=error)
         return _Reservation(event, self._tokens.next(), self._lease_seconds, self._retention_seconds)
 
@@ -223,7 +223,7 @@ class ReceiveWebhook(_Receiving):
 
         try:
             handler(reservation.event)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 cualquier fallo se convierte en un resultado
             self._store.release(reservation.release())
             return reservation.ended("failed", error)
         except BaseException:
@@ -282,7 +282,7 @@ class AsyncReceiveWebhook(_Receiving):
 
         try:
             await handler(reservation.event)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 cualquier fallo se convierte en un resultado
             await self._store.release(reservation.release())
             return reservation.ended("failed", error)
         except BaseException:

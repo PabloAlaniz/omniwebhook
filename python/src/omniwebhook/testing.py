@@ -51,20 +51,20 @@ def _seed(scheme: str, secret: str) -> bytes | None:
 def _sign_ed25519(seed: bytes, message: bytes) -> bytes:
     # Se importa recién acá: es lo único de este módulo que necesita `omniwebhook[ed25519]`.
     try:
-        from omniwebhook.adapters.ed25519 import sign_ed25519
+        from omniwebhook.adapters.ed25519 import sign_ed25519  # noqa: PLC0415 dependencia opcional, se importa recién al usarla
     except ImportError as error:
         msg = "falta la librería de Ed25519: instalá `omniwebhook[ed25519]`"
         raise ConfigurationError(msg) from error
     return sign_ed25519(seed, message)
 
 
-def signed_request(
+def signed_request(  # noqa: C901, PLR0912, PLR0915 un caso por esquema o comando, partirlo no lo aclara
     scheme: SignedScheme,
     *,
     secret: str,
     body: str | bytes,
     timestamp: int | None = None,
-    id: str | None = None,
+    id: str | None = None,  # noqa: A002 es el nombre en la API pública
     data_id: str | None = None,
     endpoint_id: str | None = None,
     header: str | None = None,

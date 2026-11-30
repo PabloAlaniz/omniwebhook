@@ -8,7 +8,10 @@ DeliveryFailure = Literal["network", "timeout", "blocked"]
 DeliveryClass = Literal["delivered", "gone", "retryable", "rejected", "blocked"]
 DeliveryState = Literal["pending", "delivered", "rejected", "blocked", "gone", "exhausted"]
 
+_DELIVERED_STATUSES: Final = range(200, 300)
+_GONE_STATUS: Final = 410
 _RETRYABLE_STATUSES: Final = frozenset({408, 409, 425, 429})
+_SERVER_ERROR_STATUSES: Final = range(500, 600)
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,16 +37,16 @@ def classify_delivery(outcome: AttemptOutcome) -> DeliveryClass:
     status = outcome.status
     if status is None:
         return "blocked" if outcome.failure == "blocked" else "retryable"
-    if 200 <= status <= 299:
+    if status in _DELIVERED_STATUSES:
         return "delivered"
-    if status == 410:
+    if status == _GONE_STATUS:
         return "gone"
-    if status in _RETRYABLE_STATUSES or 500 <= status <= 599:
+    if status in _RETRYABLE_STATUSES or status in _SERVER_ERROR_STATUSES:
         return "retryable"
     return "rejected"
 
 
-def state_after(delivery_class: DeliveryClass, has_next_attempt: bool) -> DeliveryState:
+def state_after(delivery_class: DeliveryClass, *, has_next_attempt: bool) -> DeliveryState:
     """El estado en que queda la entrega: `retryable` sigue pendiente sólo si hay un próximo intento."""
     if delivery_class != "retryable":
         return delivery_class

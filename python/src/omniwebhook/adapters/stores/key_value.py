@@ -253,7 +253,7 @@ class MemoryKeyValueClient:
     def get(self, key: str) -> KeyValueRecord | None:
         return self._records.get(key)
 
-    def put(self, key: str, value: str, *, ttl_seconds: int, only_if: str | None) -> bool:
+    def put(self, key: str, value: str, *, ttl_seconds: int, only_if: str | None) -> bool:  # noqa: ARG002 la firma la fija el puerto
         current = self._records.get(key)
         if (None if current is None else current.version) != only_if:
             return False
@@ -300,7 +300,11 @@ class _DynamoDbRequests:
     conditional: Final = True
 
     def __init__(
-        self, table: Any, *, key_attribute: str = "pk", now: Callable[[], int] | None = None
+        self,
+        table: Any,  # noqa: ANN401 el tipo lo pone una librería que no se importa
+        *,
+        key_attribute: str = "pk",
+        now: Callable[[], int] | None = None,
     ) -> None:
         if not isinstance(key_attribute, str) or key_attribute == "":
             msg = "key_attribute no puede estar vacío"
@@ -312,7 +316,7 @@ class _DynamoDbRequests:
     def _get(self, key: str) -> dict[str, Any]:
         return {"Key": {self._key_attribute: key}, "ConsistentRead": True}
 
-    def _record(self, response: Any) -> KeyValueRecord | None:
+    def _record(self, response: Any) -> KeyValueRecord | None:  # noqa: ANN401 el tipo lo pone una librería que no se importa
         item = response.get("Item")
         return None if item is None else KeyValueRecord(str(item["value"]), str(item["version"]))
 

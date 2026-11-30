@@ -52,13 +52,13 @@ return 1"""
 class RedisClient(Protocol):
     """Lo mínimo que hace falta de un cliente sincrónico de Redis."""
 
-    def eval(self, script: str, numkeys: int, *keys_and_args: Any) -> Any: ...
+    def eval(self, script: str, numkeys: int, *keys_and_args: Any) -> Any: ...  # noqa: ANN401 el tipo lo pone una librería que no se importa
 
 
 class AsyncRedisClient(Protocol):
     """Lo mínimo que hace falta de un cliente asincrónico de Redis."""
 
-    def eval(self, script: str, numkeys: int, *keys_and_args: Any) -> Awaitable[Any]: ...
+    def eval(self, script: str, numkeys: int, *keys_and_args: Any) -> Awaitable[Any]: ...  # noqa: ANN401 el tipo lo pone una librería que no se importa
 
 
 def _claim_outcome(reply: object) -> ClaimOutcome:
