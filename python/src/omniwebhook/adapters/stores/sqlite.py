@@ -105,6 +105,16 @@ class _Statements:
 
 
 class SqliteIdempotencyStore:
+    """Almacén de reservas sobre SQLite (sección 6.1). Sólo hay variante sincrónica.
+
+    Cada operación es una sola sentencia, así que es atómica. La tabla se crea con
+    `sqlite_store_schema`. Lo vencido no se borra solo: para eso está `purge_expired`. Lanza
+    `ConfigurationError` si `table` no es un identificador en minúsculas.
+
+    - `client`: quien ejecuta las sentencias, como `Sqlite3Client`.
+    - `table`: el nombre de la tabla. Por defecto, `omniwebhook_events`.
+    """
+
     def __init__(self, client: SqliteClient, *, table: str = DEFAULT_TABLE) -> None:
         self._client = client
         self._sql = _Statements(_checked_sqlite_table(table))

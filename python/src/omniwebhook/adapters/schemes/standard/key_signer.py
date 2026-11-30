@@ -80,6 +80,15 @@ def standard_public_key_of(secret_key: str) -> str | None:
 
 @dataclass(frozen=True, slots=True)
 class StandardKeyPair:
+    """Un par de claves Ed25519 para la firma asimétrica `v2a` (sección 7.1).
+
+    Lo arma `generate_standard_key_pair`.
+
+    - `secret_key`: la clave privada, con la forma `whsk_…`. Se guarda del lado de quien emite y no
+      se le muestra a quien recibe. No aparece al imprimir el par.
+    - `public_key`: la clave pública, con la forma `whpk_…`. Es la que se comparte con quien recibe.
+    """
+
     secret_key: str
     """Se guarda del lado de quien emite. No se le muestra a quien recibe."""
     public_key: str

@@ -24,6 +24,12 @@ class AttemptOutcome:
 
 
 def classify_delivery(outcome: AttemptOutcome) -> DeliveryClass:
+    """La clase de un intento según lo que pasó (sección 8.2).
+
+    Un estado 2xx es `delivered` y un 410, `gone`. Los estados 408, 409, 425, 429 y 5xx, un error de
+    red y un tiempo de espera agotado son `retryable`. Un intento que la política de URLs rechazó es
+    `blocked`. Cualquier otro estado, incluidos los 3xx, es `rejected`.
+    """
     status = outcome.status
     if status is None:
         return "blocked" if outcome.failure == "blocked" else "retryable"

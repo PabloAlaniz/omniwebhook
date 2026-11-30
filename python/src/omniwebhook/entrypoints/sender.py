@@ -49,6 +49,41 @@ def create_sender(
     max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
     headers: Mapping[str, str] | None = None,
 ) -> SendWebhook:
+    """Arma el caso de uso de envío (sección 8), sincrónico.
+
+    Devuelve un `SendWebhook`: su `execute(delivery)` hace un intento (firma, valida el destino,
+    envía y clasifica la respuesta), lo guarda en el registro y devuelve ese `AttemptRecord`. No
+    programa el reintento: cuando llegue `next_at`, quien integra llama de nuevo con `attempt + 1`,
+    o le deja eso a la bandeja de salida (`create_dispatcher`).
+
+    Lanza `ConfigurationError` si `timeout_seconds` o `max_payload_bytes` no son enteros mayores que
+    cero, o si alguna de `allowed_networks` no es una red válida. `execute` también lo lanza, sin
+    registrar nada, si el payload supera `max_payload_bytes`, si `attempt` no es un entero mayor que
+    cero o si el mensaje no se puede firmar.
+
+    - `signer`: quien firma cada mensaje, como `standard_signer(...)`.
+    - `ledger`: el registro de entregas, donde queda cada intento.
+    - `transport`: quien hace el POST. Por defecto, `HttpClientTransport`, sobre la biblioteca
+      estándar.
+    - `resolver`: quien resuelve el nombre del destino. Por defecto, `SystemDnsResolver`, el del
+      sistema operativo.
+    - `clock`: la hora actual, en segundos. Por defecto, el reloj del sistema.
+    - `timer`: el cronómetro con el que se mide cada intento. Por defecto, uno monótono del sistema.
+    - `random`: números en [0, 1) para la variación de los reintentos. Por defecto, aleatorios.
+    - `retry_policy`: las esperas entre intentos. Por defecto, `RetryPolicy()`: nueve esperas, de 5
+      segundos a 24 horas (diez intentos), con tope de 86400 segundos y variación de 0.1 (sección
+      8.3).
+    - `allow_http`: si se aceptan destinos `http`. Por defecto, `False`: sólo `https`.
+    - `allowed_networks`: redes `dirección/prefijo` a las que se puede entregar aunque caigan en un
+      rango bloqueado, como `10.0.0.0/8` (sección 8.1). Las direcciones de los servicios de
+      metadatos de las nubes nunca se permiten. Por defecto, ninguna.
+    - `timeout_seconds`: el plazo del intento completo, en segundos, desde que se empieza a conectar
+      hasta tener el estado de la respuesta. Por defecto, 20.
+    - `content_type`: la cabecera `content-type` de cada intento. Por defecto, `application/json`.
+    - `max_payload_bytes`: el tamaño máximo del payload, en bytes. Por defecto, 262144 (256 KiB).
+    - `headers`: cabeceras extra para cada intento. No reemplazan las de la firma, `content-type` ni
+      `user-agent`. Por defecto, ninguna.
+    """
     return SendWebhook(
         signer=signer,
         ledger=ledger,
@@ -84,7 +119,13 @@ def create_async_sender(
     max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
     headers: Mapping[str, str] | None = None,
 ) -> AsyncSendWebhook:
-    """Sin otro transporte, usa el de la biblioteca estándar en un hilo aparte."""
+    """La variante asincrónica de `create_sender`: mismos argumentos.
+
+    Devuelve un `AsyncSendWebhook`. `ledger`, `transport` y `resolver` son las variantes
+    asincrónicas de esos puertos. Sin otro transporte, usa el de la biblioteca estándar en un hilo
+    aparte (`ThreadedTransport(HttpClientTransport())`); sin otro `resolver`,
+    `AsyncSystemDnsResolver`.
+    """
     return AsyncSendWebhook(
         signer=signer,
         ledger=ledger,

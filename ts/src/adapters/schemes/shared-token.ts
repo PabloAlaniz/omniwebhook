@@ -37,6 +37,7 @@ export function checkedName(option: string, value: unknown): string {
   return value;
 }
 
+/** Las opciones de `sharedTokenScheme`. Los `secrets` son los tokens aceptados. */
 export interface SharedTokenOptions extends SchemeConfig {
   /** La cabecera que trae el token. Hay que dar `header` o `query`, y sólo uno de los dos. */
   readonly header?: string;
@@ -55,6 +56,10 @@ export interface SharedTokenOptions extends SchemeConfig {
  * El token no cubre el cuerpo ni las demás cabeceras: conviene tratar el aviso como una señal
  * de cambio y consultar el recurso al emisor antes de actuar. Un token en la URL suele quedar
  * en los logs de acceso.
+ *
+ * Devuelve el verificador que se le pasa a `createReceiver`. Lanza `ConfigurationError` si no
+ * se da exactamente uno de `header` y `query`, o si `header`, `query`, `name` o `idHeader` están
+ * en blanco. Sin tokens, o con uno vacío, no lanza: cada pedido termina en `unconfigured`.
  */
 export function sharedTokenScheme(options: SharedTokenOptions): Verifier {
   if ((options.header === undefined) === (options.query === undefined)) {

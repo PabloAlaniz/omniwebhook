@@ -10,6 +10,10 @@ export interface FailureSummary {
   readonly gone: boolean;
 }
 
+/**
+ * Cuándo dar por caído un destino (sección 8.5). Hacen falta las dos condiciones: cantidad de
+ * fallos y tiempo fallando. Lo que no se indica toma el valor por defecto.
+ */
 export interface HealthPolicy {
   /** Cuánto tiene que llevar fallando para darlo por caído, en segundos. Por defecto, cinco días. */
   readonly windowSeconds?: number;
@@ -17,9 +21,16 @@ export interface HealthPolicy {
   readonly minFailures?: number;
 }
 
+/** Cuánto tiene que llevar fallando un destino para darlo por caído, en segundos: cinco días. */
 export const DEFAULT_HEALTH_WINDOW_SECONDS = 432_000;
+/** Cuántos fallos hacen falta, como mínimo, para dar por caído un destino. */
 export const DEFAULT_HEALTH_MIN_FAILURES = 5;
 
+/**
+ * La salud de un destino. `healthy`: no falló desde su última entrega. `failing`: viene fallando
+ * pero todavía no alcanza para darlo por caído. `disabled`: conviene deshabilitarlo, porque
+ * respondió 410 (`gone`) o porque juntó la cantidad y el tiempo de la política (`failing`).
+ */
 export type EndpointHealth =
   | { readonly status: 'healthy' | 'failing'; readonly reason: null }
   | { readonly status: 'disabled'; readonly reason: 'gone' | 'failing' };

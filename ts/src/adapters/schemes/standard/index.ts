@@ -12,6 +12,7 @@ export type { StandardSigner } from './signer';
 
 const VERSION = 'v1,';
 
+/** La configuración de `standardScheme`. */
 export interface StandardSchemeConfig extends TimedSchemeConfig {
   /** Quién calcula la firma. Por defecto, la librería de referencia del formato. */
   readonly signer?: StandardSigner;
@@ -22,7 +23,13 @@ interface StandardReading extends Reading {
   readonly timestamp: number;
 }
 
-/** Verifica el formato Standard Webhooks con firma simétrica `v1` (sección 5.1). */
+/**
+ * Verifica el formato Standard Webhooks con firma simétrica `v1` (sección 5.1).
+ *
+ * Devuelve el verificador que se le pasa a `createReceiver`. Lanza `ConfigurationError` si
+ * `toleranceSeconds` no es un entero mayor que cero. Sin secretos, o con uno que no se puede
+ * usar, no lanza: cada pedido termina en `unconfigured`.
+ */
 export function standardScheme(config: StandardSchemeConfig): Verifier {
   const signer = config.signer ?? referenceSigner;
 

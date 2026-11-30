@@ -62,6 +62,22 @@ def _reserved_by(stored: _Entry | None, token: str) -> bool:
 
 
 class FirestoreIdempotencyStore:
+    """Almacén de reservas sobre Firestore (sección 6.1).
+
+    Cada operación corre en una transacción, así que es atómica y sirve con varios procesos a la
+    vez. Cada clave es un documento cuyo identificador es el SHA-256 de la clave. El almacén no
+    borra lo vencido: cada entrada guarda `expire_time` para hacerlo con una política de TTL sobre
+    ese campo.
+
+    Lanza `ConfigurationError` si `collection` no es el nombre de una colección o si `max_attempts`
+    no es un entero mayor que cero.
+
+    - `client`: el cliente de Firestore (`google.cloud.firestore.Client`).
+    - `collection`: el nombre de la colección, sin barras. Por defecto, `omniwebhook_events`.
+    - `max_attempts`: cuántas veces se intenta cada transacción cuando varios procesos disputan la
+      misma clave. Por defecto, 10.
+    """
+
     def __init__(
         self,
         client: firestore.Client,
@@ -117,6 +133,11 @@ class FirestoreIdempotencyStore:
 
 
 class AsyncFirestoreIdempotencyStore:
+    """La variante asincrónica de `FirestoreIdempotencyStore`: mismos argumentos.
+
+    `client` es un `google.cloud.firestore.AsyncClient`.
+    """
+
     def __init__(
         self,
         client: firestore.AsyncClient,

@@ -1,13 +1,13 @@
 # How a version is published
 
-> **Translation.** This is a translation of the [Spanish original](../publicar.md). If the two disagree, the Spanish text wins.
+> **Translation.** This is a translation of the [Spanish original](../../mantenimiento/publicar.md). If the two disagree, the Spanish text wins.
 
 The two packages always carry the same version and are published together.
 
 ## The circuit
 
 1. Every commit on `main` follows [Conventional Commits](https://www.conventionalcommits.org/en/).
-2. The [`release.yml`](../../.github/workflows/release.yml) workflow keeps a pull request open
+2. The [`release.yml`](../../../.github/workflows/release.yml) workflow keeps a pull request open
    with the next version and the CHANGELOG, computed from those commits.
 3. Merging that pull request creates the tag and the release on GitHub.
 4. The same workflow publishes to npm and to PyPI from that tag, after running the tests.

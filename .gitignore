@@ -18,3 +18,9 @@ ts/LICENSE
 
 # Archivos temporales del comprobador de ejemplos
 .docscheck/
+
+# El sitio de documentación
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+# La referencia de la API se genera a partir del código
+docs/api/

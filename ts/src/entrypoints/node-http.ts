@@ -4,6 +4,7 @@ import { positiveInteger } from '../domain/errors';
 import type { Field, IncomingRequest } from '../domain/incoming-request';
 import { DEFAULT_MAX_BODY_BYTES, httpStatusFor } from '../domain/reception';
 
+/** Las opciones de `nodeIncomingRequest`. */
 export interface NodeIncomingRequestOptions {
   /**
    * El cuerpo crudo, si un middleware ya lo leyó (por ejemplo, `express.raw()`). Tiene que
@@ -12,7 +13,8 @@ export interface NodeIncomingRequestOptions {
   readonly body?: Uint8Array;
   /**
    * Cuánto se lee del cuerpo, como mucho. Al pasarse se deja de leer y el pedido termina en
-   * `too_large`. Tiene que ser igual o mayor que el `maxBodyBytes` del receptor.
+   * `too_large`. Tiene que ser igual o mayor que el `maxBodyBytes` del receptor. Por defecto,
+   * 1 048 576 (1 MiB).
    */
   readonly maxBodyBytes?: number;
 }

@@ -8,7 +8,7 @@ Agregar uno no toca el núcleo. Va en este orden.
 
 ## 1. Escribirlo en la especificación
 
-Agregá una sección en [`spec/SPEC.md`](../spec/SPEC.md), junto a los demás esquemas, con la
+Agregá una sección en [`spec/SPEC.md`](../../spec/SPEC.md), junto a los demás esquemas, con la
 documentación pública del emisor a la vista. Tiene que responder:
 
 - qué cabeceras o parámetros exige y cuáles son opcionales;
@@ -23,7 +23,7 @@ esquema genérico `hmac-body` ya lo cubre con configuración.
 
 ## 2. Agregar los vectores
 
-Los vectores se generan con [`tools/gen_vectors.py`](../tools/gen_vectors.py), que es una
+Los vectores se generan con [`tools/gen_vectors.py`](../../tools/gen_vectors.py), que es una
 implementación aparte de la especificación. Agregá:
 
 - la verificación del esquema en la función `check`;
@@ -51,8 +51,8 @@ Con los vectores generados, los tests de los dos paquetes ya fallan. El adaptado
 | La firma esperada | Calcular, para una clave, la firma que debería haber llegado |
 
 En TypeScript es un objeto que se le pasa a `schemeVerifier`
-([`ts/src/adapters/schemes/`](../ts/src/adapters/schemes/)); en Python, una clase que se le pasa a
-`scheme_verifier` ([`python/src/omniwebhook/adapters/schemes/`](../python/src/omniwebhook/adapters/schemes/)).
+([`ts/src/adapters/schemes/`](../../ts/src/adapters/schemes/)); en Python, una clase que se le pasa a
+`scheme_verifier` ([`python/src/omniwebhook/adapters/schemes/`](../../python/src/omniwebhook/adapters/schemes/)).
 El esquema de Stripe es el ejemplo más corto con marca de tiempo; el de GitHub, sin ella.
 
 Reglas que conviene respetar:
@@ -79,7 +79,7 @@ pnpm test:interop               # los dos responden lo mismo
 ```
 
 Sumá el esquema a la lista de `tools/interop.py` para que las variaciones al azar también lo
-cubran, y a la tabla de la [guía para recibir](recibir.md).
+cubran, y a la tabla de la [guía para recibir](../recibir.md).
 
 Si el esquema firma, sumalo también a las ayudas para probar (`ts/src/testing.ts`,
 `python/src/omniwebhook/testing.py`) y a la lista de la línea de comandos (`ts/src/cli.ts`,

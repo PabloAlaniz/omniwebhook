@@ -17,11 +17,14 @@ import type {
   TokenGenerator,
 } from './ports';
 
+/** Cuántas entregas toma una tanda, como mucho, si no se indica otra cantidad. */
 export const DEFAULT_DISPATCH_LIMIT = 10;
+/** Cuánto dura la toma de una tanda, en segundos, si no se indica otro plazo. */
 export const DEFAULT_DISPATCH_LEASE_SECONDS = 300;
 
 /** Quien hace el intento: `SendWebhook`, o algo que elija cuál usar según el destino. */
 export interface AttemptSender {
+  /** Hace un intento de entrega y devuelve lo que quedó en el registro. */
   execute(delivery: {
     readonly endpoint: { readonly id: string; readonly url: string };
     readonly message: { readonly id: string; readonly payload: Uint8Array };
@@ -29,11 +32,17 @@ export interface AttemptSender {
   }): Promise<AttemptRecord>;
 }
 
+/** Lo que necesita `DispatchDue`: los puertos y las opciones del despacho. */
 export interface DispatchDueDependencies {
+  /** La bandeja de salida de la que se toma cada tanda. */
   readonly outbox: Outbox;
+  /** De dónde sale la URL de cada destino. La entrega de uno que no está se cancela. */
   readonly endpoints: EndpointDirectory;
+  /** Quien hace cada intento. */
   readonly sender: AttemptSender;
+  /** La hora, en segundos, para saber qué venció. */
   readonly clock: Clock;
+  /** Genera el token con el que se toma cada tanda. */
   readonly tokens: TokenGenerator;
   /** Cuántas entregas toma cada tanda, como mucho. Por defecto, 10. */
   readonly limit?: number;
@@ -48,38 +57,59 @@ export interface DispatchDueDependencies {
    * entregas que usa `sender`.
    */
   readonly health?: {
+    /** De dónde sale el resumen de fallos de cada destino. */
     readonly failures: EndpointFailureSource;
+    /** Cuándo dar por caído un destino. Por defecto, 5 fallos a lo largo de cinco días. */
     readonly policy?: HealthPolicy;
   };
 }
 
 /** Un destino que conviene deshabilitar. El paquete no lo hace: avisa. */
 export interface DisabledEndpoint {
+  /** El identificador del destino. */
   readonly endpointId: string;
+  /** Por qué conviene deshabilitarlo: respondió 410 (`gone`) o lleva demasiado fallando. */
   readonly health: Extract<EndpointHealth, { status: 'disabled' }>;
+  /** Los fallos con los que se llegó a esa conclusión. */
   readonly summary: FailureSummary;
 }
 
 /** Cómo terminó una entrega de la tanda. */
 export interface Dispatched {
+  /** El identificador del mensaje. */
   readonly messageId: string;
+  /** El identificador del destino. */
   readonly endpointId: string;
+  /** El número de intento de la entrada: el que se hizo o, si se canceló, el que tocaba. El primero es el 1. */
   readonly attempt: number;
-  /** El estado en que quedó la entrada. */
+  /** El estado que dio este intento. Es el de la entrada sólo si `settled` es `true`. */
   readonly state: OutboxState;
   /** `false` si otro proceso tomó la entrada mientras tanto: su resultado es el que vale. */
   readonly settled: boolean;
 }
 
-/** Una entrega que no llegó a intentarse. Sigue tomada hasta que venza el plazo. */
+/**
+ * Una entrega con la que algo lanzó. Puede que el intento no se haya hecho, o que se haya hecho
+ * y fallara el cierre o la consulta de salud. Si la entrada no llegó a cerrarse, sigue tomada
+ * hasta que venza el plazo.
+ */
 export interface DispatchFailure {
+  /** El identificador del mensaje. */
   readonly messageId: string;
+  /** El identificador del destino. */
   readonly endpointId: string;
+  /** El error que se lanzó. */
   readonly error: unknown;
 }
 
+/** El resultado de despachar una tanda. */
 export interface DispatchResult {
+  /**
+   * Las entregas que se cancelaron o cuyo intento se hizo y se llegó a cerrar, con el estado que
+   * dio cada una. Si después de cerrar lanzó la consulta de salud, la entrega sale en `failures`.
+   */
   readonly dispatched: readonly Dispatched[];
+  /** Las entregas con las que algo lanzó. No cortan la tanda. */
   readonly failures: readonly DispatchFailure[];
   /** Los destinos que quedaron para deshabilitar, una vez cada uno. Vacío sin `health`. */
   readonly disabled: readonly DisabledEndpoint[];
@@ -103,6 +133,11 @@ export class DispatchDue {
     checkHealthPolicy(deps.health?.policy ?? {});
   }
 
+  /**
+   * Despacha una tanda y devuelve qué pasó con cada entrega. Un error con una entrega no corta
+   * la tanda: queda en `failures` y, si su entrada no llegó a cerrarse, vuelve a salir cuando
+   * venza la toma. Si falla la toma de la tanda, el error se propaga.
+   */
   async execute(): Promise<DispatchResult> {
     const { outbox, clock, tokens } = this.deps;
     const token = tokens.next();

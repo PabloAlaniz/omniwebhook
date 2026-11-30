@@ -1,5 +1,6 @@
 import type { HttpTransport, TransportRequest, TransportResponse } from '../../application/ports';
 
+/** Las opciones de `fetchTransport`. */
 export interface FetchTransportOptions {
   /** La función `fetch` a usar. Por defecto, la global. */
   readonly fetch?: typeof fetch;

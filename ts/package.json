@@ -9,7 +9,7 @@
     "url": "git+https://github.com/PabloAlaniz/omniwebhook.git",
     "directory": "ts"
   },
-  "homepage": "https://github.com/PabloAlaniz/omniwebhook#readme",
+  "homepage": "https://pabloalaniz.github.io/omniwebhook/",
   "bugs": "https://github.com/PabloAlaniz/omniwebhook/issues",
   "keywords": [
     "webhooks",

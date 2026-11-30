@@ -13,7 +13,13 @@ interface SlackReading extends Reading {
   readonly rawTimestamp: string;
 }
 
-/** Verifica el formato de firma de Slack (sección 5.8). */
+/**
+ * Verifica el formato de firma de Slack (sección 5.8).
+ *
+ * Devuelve el verificador que se le pasa a `createReceiver`. Lanza `ConfigurationError` si
+ * `toleranceSeconds` no es un entero mayor que cero. Sin secretos, o con uno vacío, no lanza:
+ * cada pedido termina en `unconfigured`.
+ */
 export function slackScheme(config: TimedSchemeConfig): Verifier {
   return schemeVerifier<SlackReading>(
     {

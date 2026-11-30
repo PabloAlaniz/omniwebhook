@@ -12,6 +12,7 @@ const KEY_PREFIX = 'whpk_';
 const KEY_BYTES = 32;
 const SIGNATURE_BYTES = 64;
 
+/** La configuración de `standardPublicKeyScheme`. */
 export interface StandardPublicKeySchemeConfig {
   /** Las claves públicas aceptadas, con la forma `whpk_…`. Vale cualquiera (rotación). */
   readonly publicKeys: readonly string[];
@@ -19,6 +20,7 @@ export interface StandardPublicKeySchemeConfig {
   readonly endpointId: string;
   /** Cuánto puede alejarse de ahora la marca de tiempo, en segundos. Por defecto, 300. */
   readonly toleranceSeconds?: number;
+  /** El reloj con el que se mide la tolerancia. Por defecto, el del sistema. */
   readonly clock?: Clock;
 }
 
@@ -36,7 +38,14 @@ export function standardPublicKey(text: string): Uint8Array | null {
   return key !== null && key.byteLength === KEY_BYTES ? key : null;
 }
 
-/** Verifica el formato Standard Webhooks con firma asimétrica `v2a` (sección 5.10). */
+/**
+ * Verifica el formato Standard Webhooks con firma asimétrica `v2a` (sección 5.10).
+ *
+ * Devuelve el verificador que se le pasa a `createReceiver`. Lanza `ConfigurationError` si
+ * `endpointId` está vacío o tiene un punto, o si `toleranceSeconds` no es un entero mayor que
+ * cero. Sin claves públicas, o con una que no se puede usar, no lanza: cada pedido termina en
+ * `unconfigured`.
+ */
 export function standardPublicKeyScheme(config: StandardPublicKeySchemeConfig): Verifier {
   const { endpointId } = config;
   if (typeof endpointId !== 'string' || endpointId === '' || endpointId.includes('.')) {

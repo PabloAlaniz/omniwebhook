@@ -13,12 +13,19 @@ export interface OutgoingMessage {
 /** El tamaño máximo del payload de un mensaje, en bytes, si no se indica otro (sección 7). */
 export const DEFAULT_MAX_PAYLOAD_BYTES = 262_144;
 
+/**
+ * Por qué no se pudo firmar un mensaje. `invalid_id`: el identificador está vacío o tiene un
+ * punto. `invalid_timestamp`: la hora no es un entero mayor o igual que cero. `invalid_endpoint`:
+ * la firma asimétrica necesita el identificador del destino, y falta, está vacío o tiene un
+ * punto. `unconfigured`: no hay secretos o claves, o alguno no se puede usar.
+ */
 export type SigningProblem =
   | 'invalid_id'
   | 'invalid_timestamp'
   | 'invalid_endpoint'
   | 'unconfigured';
 
+/** El resultado de firmar: las cabeceras que lleva el envío, o el problema que lo impide. */
 export type Signing =
   | { readonly outcome: 'signed'; readonly headers: Readonly<Record<string, string>> }
   | { readonly outcome: SigningProblem };

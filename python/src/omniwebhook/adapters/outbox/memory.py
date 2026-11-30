@@ -34,6 +34,12 @@ def checked_settle(request: SettleRequest) -> None:
 
 
 class MemoryOutbox:
+    """Bandeja de salida en memoria (sección 8.5), para tests y desarrollo.
+
+    No sirve con más de un proceso ni sobrevive a un reinicio. Las operaciones son atómicas entre
+    hilos.
+    """
+
     def __init__(self) -> None:
         self._rows: dict[tuple[str, str], _Row] = {}
         self._lock = threading.Lock()

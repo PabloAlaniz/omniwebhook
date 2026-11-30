@@ -38,6 +38,19 @@ else:
 2. **Each event takes effect exactly once.** The event is reserved before it is processed. If
    processing fails, the reservation is released so that the sender's retry works.
 
+## Installation
+
+```bash
+npm install omniwebhook                   # TypeScript
+npm install standardwebhooks              # only for omniwebhook/standard
+
+pip install omniwebhook                   # Python
+pip install "omniwebhook[standard]"       # with the Standard Webhooks reference library
+```
+
+The other Python extras (`httpx`, `starlette`, `django`, `postgres`, `firestore`, `ed25519`,
+`otel`) are described in the [package README](python/README.en.md).
+
 ## Receiving
 
 TypeScript, in any runtime with the Fetch API:
@@ -159,34 +172,33 @@ The PostgreSQL stores of both packages use the same table: an event processed by
 one language is recognised as a duplicate by the other. The Redis stores share reservations too:
 they run the same scripts. The same holds for the delivery ledger and the outbox, and for SQLite.
 
-## Installation
-
-```bash
-npm install omniwebhook                   # TypeScript
-npm install standardwebhooks              # only for omniwebhook/standard
-
-pip install omniwebhook                   # Python
-pip install "omniwebhook[standard]"       # with the Standard Webhooks reference library
-```
-
-The other Python extras (`httpx`, `starlette`, `django`, `postgres`, `firestore`, `ed25519`,
-`otel`) are described in the [package README](python/README.en.md).
-
 ## Documentation
+
+All of this reads better on the [documentation site](https://pabloalaniz.github.io/omniwebhook/en/), which has search.
+
+### Using the package
 
 | | |
 |---|---|
+| [Getting started](docs/en/primeros-pasos.md) | From installing to the first webhook received and the first one sent |
 | [Receiving guide](docs/en/recibir.md) | Schemes, stores, event keys and responses |
 | [Sending guide](docs/en/emitir.md) | Signing, URL policy, retries, outbox and endpoint health |
+| [Troubleshooting](docs/en/diagnostico.md) | What to look at when a webhook is not processed or does not arrive |
+| [Testing and debugging](docs/en/probar.md) | Signed requests for your tests and the `omniwebhook` command |
 | [Telemetry](docs/en/telemetria.md) | Metrics and traces with OpenTelemetry |
 | [Examples](examples/README.en.md) | Minimal receivers and an outbox, tested in CI |
-| [How to add a signature scheme](docs/en/agregar-un-esquema.md) | From the specification to the adapter |
 | [Specification](spec/SPEC.en.md) | The behaviour every package shares |
-| [Architecture decisions](docs/en/adr/README.md) | Why it is built this way |
-| [How a version is published](docs/en/publicar.md) | The release flow and trusted publishing |
 | [Compatibility](docs/en/compatibilidad.md) | What is stable, which runtimes are supported and how changes are announced |
-| [Roadmap](docs/en/roadmap.md) | What is done and what is missing |
-| [1.0 criteria](docs/en/criterios-1.0.md) | What has to be true before the API is frozen |
+
+### Understanding and contributing
+
+| | |
+|---|---|
+| [Architecture decisions](docs/en/adr/README.md) | Why it is built this way |
+| [How to add a signature scheme](docs/en/mantenimiento/agregar-un-esquema.md) | From the specification to the adapter |
+| [How a version is published](docs/en/mantenimiento/publicar.md) | The release flow and trusted publishing |
+| [Roadmap](docs/en/mantenimiento/roadmap.md) | What is done and what is missing |
+| [1.0 criteria](docs/en/mantenimiento/criterios-1.0.md) | What has to be true before the API is frozen |
 
 ## Repository layout
 
