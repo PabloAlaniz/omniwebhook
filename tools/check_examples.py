@@ -97,7 +97,7 @@ def check(name: str, command: list[str], body: Path) -> list[str]:
     return problems
 
 
-def check_outbox(body: Path) -> list[str]:
+def check_outbox() -> list[str]:
     """Encola en una transacción y despacha contra el receptor de Starlette, con el formato estándar."""
     url = os.environ["OMNIWEBHOOK_PG_URL"]
     port = free_port()
@@ -195,7 +195,7 @@ def main() -> int:
 
         if "OMNIWEBHOOK_PG_URL" in os.environ:
             try:
-                problems = check_outbox(body)
+                problems = check_outbox()
             except RuntimeError as error:
                 problems = [str(error)]
             failed = report("python-outbox", problems) or failed

@@ -24,10 +24,12 @@ import json
 import re
 import sys
 from calendar import timegm
-from collections.abc import Callable
 from pathlib import Path
 from time import strptime
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 SPEC = "0"
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,7 +55,7 @@ MESSAGE_NUMBER = re.compile(r"[0-9]{1,20}")
 Pairs = list[list[str]]
 
 
-class Stop(Exception):
+class Stop(Exception):  # noqa: N818 no es un error, es la forma de cortar el recorrido
     """Corta el recorrido con el resultado que corresponde."""
 
     def __init__(self, outcome: str) -> None:
@@ -349,7 +351,7 @@ def check(case: dict[str, Any]) -> dict[str, Any]:
         if stamp is not None and abs(case["now"] - stamp) > tolerance:
             msg = "stale"
             raise Stop(msg)
-        return {"outcome": "ok", "event_key": event, "timestamp": stamp}
+        return {"outcome": "ok", "event_key": event, "timestamp": stamp}  # noqa: TRY300 el return cierra el recorrido que el try protege
     except Stop as stop:
         return {"outcome": stop.outcome}
 

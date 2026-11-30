@@ -135,6 +135,9 @@ ignore = [
     # Las opciones se pasan por nombre, y por nombre no hay número que confunda. Las
     # posicionales las sigue limitando PLR0917.
     "PLR0913",
+    # En español "todo" es una palabra corriente: un comentario que empieza con "Todo lo que..."
+    # no es una tarea pendiente.
+    "TD", "FIX",
     # Los mensajes de error largos y descriptivos en el `raise` son deliberados.
     "TRY003",
 ]
@@ -148,8 +151,19 @@ ignore = [
     "S101", "S105", "S106", "D",
     "ARG001", "ARG002", "ANN401", "SLF001", "PLR2004", "FBT001",
 ]
-# El generador se comprueba a sí mismo con assert y sólo usa secretos sintéticos.
-"../tools/**" = ["S101", "S104", "S105", "SIM905", "D"]
+# Las herramientas son programas que informan por pantalla (T201), se comprueban a sí mismas con
+# assert y sólo usan secretos sintéticos. Manejan el JSON de los vectores y de los agentes, que
+# no tiene un tipo fijo (ANN401), y sus números sueltos son los de la especificación o las
+# probabilidades del fuzz, que se leen mejor escritos en el lugar (PLR2004).
+"../tools/**" = ["S101", "S104", "S105", "SIM905", "D", "T201", "ANN401", "PLR2004"]
+# El generador de vectores es una segunda implementación de la especificación, escrita de corrido
+# para leerla al lado del texto: funciones largas con un caso por esquema (C901, PLR0912,
+# PLR0915), que cortan con una excepción (TRY301), y constructores de casos con muchos
+# argumentos por posición (PLR0917, FBT001, FBT002).
+"../tools/gen_vectors.py" = [
+    "S101", "S104", "S105", "SIM905", "D", "T201", "ANN401", "PLR2004",
+    "C901", "PLR0912", "PLR0915", "TRY301", "PLR0917", "FBT001", "FBT002",
+]
 # El agente es un script suelto (INP001). Sus métodos reciben como argumentos los campos del
 # pedido JSON que le manda `tools/interop.py`: los nombres (A002), los booleanos (FBT001) y los
 # valores sin tipo fijo (ANN401) son los del protocolo que comparte con el agente de TypeScript.
