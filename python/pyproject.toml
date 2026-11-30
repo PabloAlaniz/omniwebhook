@@ -150,8 +150,12 @@ ignore = [
 ]
 # El generador se comprueba a sí mismo con assert y sólo usa secretos sintéticos.
 "../tools/**" = ["S101", "S104", "S105", "SIM905", "D"]
-"interop/**" = ["S101", "D"]
-"../examples/**" = ["D"]
+# El agente es un script suelto (INP001). Sus métodos reciben como argumentos los campos del
+# pedido JSON que le manda `tools/interop.py`: los nombres (A002), los booleanos (FBT001) y los
+# valores sin tipo fijo (ANN401) son los del protocolo que comparte con el agente de TypeScript.
+"interop/**" = ["S101", "D", "INP001", "A002", "FBT001", "ANN401"]
+# Cada ejemplo es un script suelto que muestra por pantalla lo que recibe.
+"../examples/**" = ["D", "INP001", "T201"]
 
 # Reglas de arquitectura. Las dependencias apuntan hacia adentro:
 #   entrypoints → adapters → application → domain

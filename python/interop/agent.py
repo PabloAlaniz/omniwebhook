@@ -93,7 +93,7 @@ class Clock:
         return self._now
 
 
-def verifier(scheme: str, secrets: list[str], now: int, options: Json) -> Verifier:
+def verifier(scheme: str, secrets: list[str], now: int, options: Json) -> Verifier:  # noqa: C901, PLR0911, PLR0912 un caso por esquema, partirlo no lo aclara
     timed: Json = {"secrets": secrets, "clock": Clock(now)}
     if "tolerance_seconds" in options:
         timed["tolerance_seconds"] = options["tolerance_seconds"]
@@ -182,7 +182,7 @@ class Agent:
         """Lo que firmó el otro paquete, verificado con la librería de referencia del formato."""
         try:
             Webhook(secret).verify(base64.b64decode(body), headers, json_parse=False)
-        except Exception:
+        except Exception:  # noqa: BLE001 el fallo es la respuesta que espera quien pregunta
             return {"valid": False}
         return {"valid": True}
 
@@ -379,7 +379,7 @@ def main() -> None:
         try:
             data = json.loads(line)
             reply = getattr(agent, data.pop("command"))(**data)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 el fallo es la respuesta que espera quien pregunta
             reply = {"crashed": repr(error)}
         sys.stdout.write(json.dumps(reply) + "\n")
         sys.stdout.flush()
