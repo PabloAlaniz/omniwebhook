@@ -140,7 +140,14 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106", "D"]
+# Los tests afirman con assert, usan secretos sintéticos y se explican por su nombre. Sus dobles
+# copian la firma del puerto aunque no usen todos los argumentos (ARG), imitan clientes sin
+# tipos (ANN401) y a veces miran por dentro lo que prueban (SLF001). Los valores esperados van
+# escritos tal cual (PLR2004) y los casos parametrizados reciben booleanos por posición (FBT001).
+"tests/**" = [
+    "S101", "S105", "S106", "D",
+    "ARG001", "ARG002", "ANN401", "SLF001", "PLR2004", "FBT001",
+]
 # El generador se comprueba a sí mismo con assert y sólo usa secretos sintéticos.
 "../tools/**" = ["S101", "S104", "S105", "SIM905", "D"]
 "interop/**" = ["S101", "D"]

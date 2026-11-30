@@ -1,8 +1,10 @@
 import base64
 import json
+import sys
 
 import pytest
 
+import omniwebhook.standard
 from omniwebhook import (
     ConfigurationError,
     IncomingRequest,
@@ -224,8 +226,6 @@ def test_un_secreto_que_no_se_puede_codificar_deja_al_esquema_sin_configurar() -
 
 
 def test_sin_la_libreria_de_referencia_el_error_dice_que_hacer(monkeypatch: pytest.MonkeyPatch) -> None:
-    import sys
-
     monkeypatch.setitem(sys.modules, "standardwebhooks", None)
     monkeypatch.delitem(sys.modules, "omniwebhook.adapters.schemes.standard.reference_signer", raising=False)
 
@@ -238,8 +238,6 @@ def test_sin_la_libreria_de_referencia_el_error_dice_que_hacer(monkeypatch: pyte
 
 
 def test_el_modulo_del_formato_estandar_no_inventa_nombres() -> None:
-    import omniwebhook.standard
-
     with pytest.raises(AttributeError, match="no_existe"):
         _ = omniwebhook.standard.no_existe
 

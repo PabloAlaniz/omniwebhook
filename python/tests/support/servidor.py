@@ -56,7 +56,7 @@ def servidor(tls: ssl.SSLContext | None = None) -> Iterator[Servidor]:
             self.end_headers()
             self.wfile.write(b"ok")
 
-        def log_message(self, format: str, *args: object) -> None:
+        def log_message(self, format: str, *args: object) -> None:  # noqa: A002 la firma es la de la clase base
             pass
 
     http = ThreadingHTTPServer(("127.0.0.1", 0), Manejador)

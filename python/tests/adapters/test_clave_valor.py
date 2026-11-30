@@ -19,7 +19,7 @@ from tests.support.vectors import Caso, nombre
 AHORA = 1_700_000_000
 
 
-class CondicionFallida(Exception):
+class CondicionFallidaError(Exception):
     """Tiene la forma del error que lanza la librería del servicio."""
 
     def __init__(self) -> None:
@@ -47,13 +47,13 @@ class Tabla:
     def put_item(self, **pedido: Any) -> None:
         clave = pedido["Item"].get("pk") or pedido["Item"]["id"]
         if not self._cumple(self.items.get(clave), pedido):
-            raise CondicionFallida
+            raise CondicionFallidaError
         self.items[clave] = pedido["Item"]
 
     def delete_item(self, **pedido: Any) -> None:
         clave = next(iter(pedido["Key"].values()))
         if not self._cumple(self.items.get(clave), pedido):
-            raise CondicionFallida
+            raise CondicionFallidaError
         del self.items[clave]
 
 
