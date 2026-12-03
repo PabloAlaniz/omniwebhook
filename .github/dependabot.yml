@@ -9,6 +9,12 @@ updates:
     groups:
       npm:
         update-types: [minor, patch]
+    # Los tipos de Node siguen a la versión mínima de `engines.node` en ts/package.json: con
+    # tipos más nuevos el typecheck acepta APIs que esa versión no tiene. Se suben a mano,
+    # junto con `engines.node`.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: uv
     directory: /python
