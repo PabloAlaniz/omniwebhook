@@ -9,7 +9,8 @@
       "ts/*.json",
       "ts/*.cjs",
       "examples/**/*.mjs",
-      "docs/.vitepress/*.mts"
+      "docs/.vitepress/*.mts",
+      "tools/*.mts"
     ]
   },
   "formatter": {

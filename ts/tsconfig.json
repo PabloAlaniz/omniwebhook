@@ -17,5 +17,12 @@
     "verbatimModuleSyntax": true,
     "noEmit": true
   },
-  "include": ["src", "test", "tsup.config.ts", "vitest.config.ts", "vitest.integration.config.ts"]
+  "include": [
+    "src",
+    "test",
+    "tsup.config.ts",
+    "vitest.config.ts",
+    "vitest.integration.config.ts",
+    "../tools/gen_api_ts.mts"
+  ]
 }

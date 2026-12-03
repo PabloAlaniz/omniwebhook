@@ -1,3 +1,7 @@
+/**
+ * La entrada principal: recibir, enviar y despachar webhooks, con los esquemas de cada emisor
+ * y los almacenes. Funciona en cualquier entorno, sin los módulos de red de Node.
+ */
 export { systemClock } from './adapters/clock/system-clock';
 export { type DohResolverOptions, dohResolver } from './adapters/dns/doh';
 export { randomMessageId } from './adapters/ids/message-id';
