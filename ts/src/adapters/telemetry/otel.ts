@@ -18,8 +18,10 @@ import type {
   TransportResponse,
 } from '../../application/ports';
 
-// Los nombres de las métricas y de los atributos son los mismos en los dos paquetes: los
-// paneles y las alertas sirven para un servicio en cualquiera de los dos lenguajes.
+/**
+ * Los nombres de las métricas y de los atributos. Son los mismos en los dos paquetes: los
+ * paneles y las alertas sirven para un servicio en cualquiera de los dos lenguajes.
+ */
 export const OTEL_NAMES = {
   receptions: 'omniwebhook.receptions',
   receptionDuration: 'omniwebhook.reception.duration',

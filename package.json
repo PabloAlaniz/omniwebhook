@@ -19,15 +19,13 @@
     "check:translations": "python3 tools/check_translations.py",
     "check:examples": "pnpm build && python3 tools/check_examples.py",
     "docs:dev": "vitepress dev docs",
-    "check:api": "typedoc --emit none && cd python && uv run python ../tools/gen_api_python.py --check",
-    "docs:api": "typedoc && cd python && uv run python ../tools/gen_api_python.py",
+    "check:api": "node tools/gen_api_ts.mts --check && cd python && uv run python ../tools/gen_api_python.py --check",
+    "docs:api": "node tools/gen_api_ts.mts && cd python && uv run python ../tools/gen_api_python.py",
     "docs:build": "pnpm docs:api && vitepress build docs",
     "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
-    "typedoc": "0.28.20",
-    "typedoc-plugin-markdown": "4.14.1",
     "typescript": "^6.0.3",
     "vitepress": "2.0.0-alpha.21"
   }
