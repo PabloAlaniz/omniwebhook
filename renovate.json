@@ -1,0 +1,18 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>PabloAlaniz/renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "Los tipos de Node siguen a la versión mínima de engines.node en ts/package.json: con tipos más nuevos el typecheck acepta APIs que esa versión no tiene. Se suben a mano, junto con engines.node.",
+      "matchPackageNames": [
+        "@types/node"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    }
+  ]
+}
