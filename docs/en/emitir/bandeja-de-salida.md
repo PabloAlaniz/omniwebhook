@@ -77,8 +77,9 @@ What is worth knowing:
 - **No ordering.** Two messages for the same endpoint can arrive in any order.
 - **An endpoint that does not exist or is disabled** (`resolve` returns `null`, `None`) cancels
   the delivery without attempting it.
-- **One secret per endpoint.** `sender` is anything with `execute`: if each endpoint has its own
-  secret, pass an object that picks the sender based on `delivery.endpoint.id`.
+- **One secret per endpoint.** The directory can return, together with the URL, the endpoint's
+  signer: `{ url, signer }` (`ResolvedEndpoint(url, signer=...)`). Its messages are signed with
+  it and the rest with the `sender`'s. It is explained in [signing](firma.md).
 - **`leaseSeconds` (`lease_seconds`) has to last longer than a whole batch**: the limit times the
   timeout of one attempt. The defaults, 10 deliveries and 300 seconds, are enough.
 - **Enqueuing the same message twice for the same endpoint does not duplicate it.**

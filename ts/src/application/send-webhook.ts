@@ -32,6 +32,11 @@ export interface Endpoint {
   readonly id: string;
   /** La URL a la que se envía. Tiene que pasar la política de URLs de destino (sección 8.1). */
   readonly url: string;
+  /**
+   * El firmante de este destino. Si viene, el mensaje se firma con él y no con el del emisor
+   * (sección 7). Por defecto se usa el del emisor.
+   */
+  readonly signer?: MessageSigner;
 }
 
 /** Un intento a hacer: un mensaje, su destino y el número de intento. */
@@ -201,8 +206,10 @@ export class SendWebhook {
   }
 
   private async attempt({ endpoint, message }: Delivery, at: number): Promise<Attempted> {
-    const { signer, transport, resolver } = this.deps;
+    const { transport, resolver } = this.deps;
 
+    // El firmante del destino, si trae uno, gana sobre el del emisor.
+    const signer = endpoint.signer ?? this.deps.signer;
     const signing = await signer.sign({
       id: message.id,
       timestamp: at,

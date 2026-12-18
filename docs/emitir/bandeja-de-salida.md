@@ -75,8 +75,9 @@ Lo que conviene saber:
 - **Sin orden.** Dos mensajes para un mismo destino pueden llegar en cualquier orden.
 - **Un destino que no existe o está deshabilitado** (`resolve` devuelve `null`, `None`) cancela
   la entrega sin intentarla.
-- **Un secreto por destino.** `sender` es cualquier cosa con `execute`: si cada destino tiene su
-  secreto, pasá un objeto que elija el emisor según `delivery.endpoint.id`.
+- **Un secreto por destino.** El directorio puede devolver, junto con la URL, el firmante del
+  destino: `{ url, signer }` (`ResolvedEndpoint(url, signer=...)`). Sus mensajes se firman con
+  él y los demás con el de `sender`. Está explicado en [la firma](firma.md).
 - **`leaseSeconds` (`lease_seconds`) tiene que durar más que una tanda entera**: el límite por el
   tiempo de espera de un intento. Los valores por defecto, 10 entregas y 300 segundos, alcanzan.
 - **Encolar dos veces el mismo mensaje para el mismo destino no lo duplica.**

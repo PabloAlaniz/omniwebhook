@@ -20,3 +20,4 @@ previous one is updated.
 | [0010](0010-firma-asimetrica-al-emitir.md) | Signing with a private key: the endpoint goes into the message and the key does not leave the sender | Accepted |
 | [0011](0011-primer-cambio-a-una-tabla-compartida.md) | First change to a shared table: a nullable column and a ledger that tolerates it | Accepted |
 | [0012](0012-bandeja-sobre-sqlite.md) | An outbox on SQLite, without row locking | Accepted |
+| [0013](0013-firmante-por-destino.md) | One signer per endpoint, coming from the directory | Accepted |

@@ -11,6 +11,7 @@ import type {
   Clock,
   EndpointDirectory,
   EndpointFailureSource,
+  MessageSigner,
   Outbox,
   OutboxEntry,
   OutboxState,
@@ -22,11 +23,18 @@ export const DEFAULT_DISPATCH_LIMIT = 10;
 /** Cuánto dura la toma de una tanda, en segundos, si no se indica otro plazo. */
 export const DEFAULT_DISPATCH_LEASE_SECONDS = 300;
 
-/** Quien hace el intento: `SendWebhook`, o algo que elija cuál usar según el destino. */
+/**
+ * Quien hace el intento: `SendWebhook`, o algo que elija cuál usar según el destino. Si el
+ * directorio trajo un firmante para el destino, llega en `delivery.endpoint.signer`.
+ */
 export interface AttemptSender {
   /** Hace un intento de entrega y devuelve lo que quedó en el registro. */
   execute(delivery: {
-    readonly endpoint: { readonly id: string; readonly url: string };
+    readonly endpoint: {
+      readonly id: string;
+      readonly url: string;
+      readonly signer?: MessageSigner;
+    };
     readonly message: { readonly id: string; readonly payload: Uint8Array };
     readonly attempt: number;
   }): Promise<AttemptRecord>;
@@ -193,7 +201,11 @@ export class DispatchDue {
     }
 
     const record = await sender.execute({
-      endpoint: { id: endpointId, url: endpoint.url },
+      endpoint: {
+        id: endpointId,
+        url: endpoint.url,
+        ...(endpoint.signer === undefined ? {} : { signer: endpoint.signer }),
+      },
       message: { id: messageId, payload: entry.payload },
       attempt,
     });
