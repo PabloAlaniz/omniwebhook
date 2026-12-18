@@ -501,12 +501,17 @@ Un mensaje tiene `id`, `timestamp` (segundos) y `payload` (bytes).
   quien integra, igual que un `id` inválido, y no queda en el registro. El valor por defecto es
   menor que el `max_body_bytes` por defecto de la sección 6.2, así lo que un paquete emite el otro
   lo recibe sin configurar nada.
-- Cada intento lleva una cabecera `user-agent` con la forma
+- Cada intento lleva una cabecera `user-agent`. Por defecto tiene la forma
   `omniwebhook/<versión del paquete> (<lenguaje>)`, donde el lenguaje es `typescript` o `python`.
   Por ejemplo, `omniwebhook/0.4.0 (python)`. Sirve para que quien recibe pueda reconocer el
   tráfico; no es una prueba de origen, que para eso está la firma.
+- Quien integra PUEDE reemplazar ese valor con la opción `user_agent`. Tiene que ser un texto no
+  vacío de caracteres ASCII visibles (`0x21` a `0x7E`) y espacios, sin espacios al principio ni al
+  final. Otro valor es un error de configuración y se rechaza al armar el emisor, no en cada
+  intento.
 - Las cabeceras que agrega quien integra NO DEBEN reemplazar ni duplicar las de la firma, la del
-  tipo de contenido ni `user-agent`. Los nombres se comparan sin distinguir mayúsculas.
+  tipo de contenido ni `user-agent`: esas dos últimas se cambian sólo con sus opciones. Los nombres
+  se comparan sin distinguir mayúsculas.
 
 ### 7.1. Firma asimétrica
 

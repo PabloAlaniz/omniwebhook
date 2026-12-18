@@ -121,6 +121,44 @@ describe('SendWebhook', () => {
     expect(Object.keys(headers)).toHaveLength(6);
   });
 
+  it('por defecto el user-agent identifica al paquete', async () => {
+    const { execute, post } = build();
+
+    await execute();
+
+    expect(sent(post).headers['user-agent']).toBe(USER_AGENT);
+    expect(USER_AGENT).toMatch(/^omniwebhook\//);
+  });
+
+  it('el user-agent se reemplaza con su opción y no con las cabeceras extra', async () => {
+    const { execute, post } = build({
+      userAgent: 'MiTienda-Webhooks/2.1',
+      headers: { 'User-Agent': 'otro/1.0' },
+    });
+
+    await execute();
+
+    const { headers } = sent(post);
+    expect(headers['user-agent']).toBe('MiTienda-Webhooks/2.1');
+    expect(Object.keys(headers)).toHaveLength(5);
+  });
+
+  it.each([
+    '',
+    ' ',
+    ' MiTienda/1.0',
+    'MiTienda/1.0 ',
+    'Mi\r\nX-Falsa: 1',
+    'Mi\nTienda',
+    'Mi\tTienda',
+    'Mi\u0000',
+    'Mi\u007f',
+    'Tienda/ñ',
+    42 as unknown as string,
+  ])('rechaza el user-agent %j', (userAgent) => {
+    expect(() => build({ userAgent })).toThrow(/userAgent/);
+  });
+
   it('un fallo que se puede reintentar deja la entrega pendiente con su próximo intento', async () => {
     const { execute } = build({}, { status: 503, retryAfter: null });
 

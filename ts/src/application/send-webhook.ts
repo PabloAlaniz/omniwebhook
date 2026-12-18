@@ -26,6 +26,19 @@ export const DEFAULT_TIMEOUT_SECONDS = 20;
 /** El tipo de contenido del envío si no se indica otro. */
 export const DEFAULT_CONTENT_TYPE = 'application/json';
 
+// Caracteres ASCII visibles y espacios, sin espacios en los bordes: nada que corte la cabecera.
+const HEADER_VALUE = /^[\x21-\x7e](?:[\x20-\x7e]*[\x21-\x7e])?$/;
+
+function userAgent(value: string): string {
+  if (typeof value !== 'string' || !HEADER_VALUE.test(value)) {
+    throw new ConfigurationError(
+      'userAgent tiene que ser un texto no vacío de caracteres ASCII visibles y espacios, sin ' +
+        'espacios en los bordes ni saltos de línea',
+    );
+  }
+  return value;
+}
+
 /** Un destino: a dónde se entrega. */
 export interface Endpoint {
   /** Cómo llama al destino quien integra. Es lo que queda en el registro, en lugar de la URL. */
@@ -88,6 +101,12 @@ export interface SendWebhookDependencies {
   readonly maxPayloadBytes?: number;
   /** Cabeceras extra. No pueden pisar las de la firma, el tipo de contenido ni `user-agent`. */
   readonly headers?: Readonly<Record<string, string>>;
+  /**
+   * El valor de la cabecera `user-agent`: un texto no vacío de caracteres ASCII visibles y
+   * espacios, sin espacios en los bordes. Por defecto, `USER_AGENT`, que identifica al paquete y su
+   * versión.
+   */
+  readonly userAgent?: string;
 }
 
 /** El resultado de un intento. Es lo mismo que se guarda en el registro. */
@@ -117,7 +136,7 @@ export class SendWebhook {
         Object.entries(deps.headers ?? {}).map(([name, value]) => [name.toLowerCase(), value]),
       ),
       'content-type': deps.contentType ?? DEFAULT_CONTENT_TYPE,
-      'user-agent': USER_AGENT,
+      'user-agent': userAgent(deps.userAgent ?? USER_AGENT),
     };
     this.maxPayloadBytes = positiveInteger(
       'maxPayloadBytes',

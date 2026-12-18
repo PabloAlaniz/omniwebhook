@@ -327,6 +327,33 @@ describe('createSender', () => {
       globalThis.fetch = original;
     }
   });
+
+  it('pasa el user-agent propio, también con createNodeSender', async () => {
+    const post = vi.fn(async (_request: { headers: Readonly<Record<string, string>> }) => ({
+      status: 200,
+      retryAfter: null,
+    }));
+    const options = {
+      signer: standardSigner({ secrets: SECRETS }),
+      resolver: { resolve: async () => ['93.184.216.34'] },
+      ledger: new MemoryDeliveryLedger(),
+      transport: { post },
+      userAgent: 'MiTienda/1.0',
+    };
+    const delivery = {
+      endpoint: { id: 'ep_1', url: 'https://hooks.ejemplo.test/entrada' },
+      message: { id: 'msg_1', payload: BODY },
+      attempt: 1,
+    };
+
+    await createSender(options).execute(delivery);
+    await createNodeSender(options).execute(delivery);
+
+    expect(post.mock.calls.map(([request]) => request.headers['user-agent'])).toEqual([
+      'MiTienda/1.0',
+      'MiTienda/1.0',
+    ]);
+  });
 });
 
 describe('randomMessageId', () => {
