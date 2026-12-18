@@ -34,7 +34,10 @@ DEFAULT_DISPATCH_LEASE_SECONDS: Final = 300
 
 
 class AttemptSender(Protocol):
-    """Quien hace el intento: `SendWebhook`, o algo que elija cuál usar según el destino."""
+    """Quien hace el intento: `SendWebhook`, o algo que elija cuál usar según el destino.
+
+    Si el directorio trajo un firmante para el destino, llega en `delivery.endpoint.signer`.
+    """
 
     def execute(self, delivery: Delivery) -> AttemptRecord: ...
 
@@ -143,7 +146,7 @@ class _Dispatching:
     @staticmethod
     def _delivery(entry: OutboxEntry, endpoint: ResolvedEndpoint) -> Delivery:
         return Delivery(
-            endpoint=Endpoint(id=entry.endpoint_id, url=endpoint.url),
+            endpoint=Endpoint(id=entry.endpoint_id, url=endpoint.url, signer=endpoint.signer),
             message_id=entry.message_id,
             payload=entry.payload,
             attempt=entry.attempt,

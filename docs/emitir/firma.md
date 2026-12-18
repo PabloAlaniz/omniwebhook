@@ -9,6 +9,54 @@ así que podés pasar del secreto viejo al nuevo sin coordinar el momento exacto
 standardSigner({ secrets: [nuevo, anterior] });
 ```
 
+## Un secreto por destino
+
+Si cada cliente tiene su propio secreto, el directorio de destinos de la
+[bandeja de salida](bandeja-de-salida.md) puede devolver, junto con la URL, el firmante de ese
+destino. Sus mensajes se firman con él; los destinos que no traen uno, con el del emisor:
+
+```ts
+import { createDispatcher, PostgresOutbox } from 'omniwebhook';
+import { standardSigner } from 'omniwebhook/standard';
+
+const despacho = createDispatcher({
+  outbox: new PostgresOutbox(pool),
+  endpoints: {
+    resolve: async (id) => {
+      const destino = await db.destinoHabilitado(id); // { url, secretos } o null
+      if (destino === null) return null;
+      // El secreto actual primero; el anterior, mientras dure la rotación.
+      return { url: destino.url, signer: standardSigner({ secrets: destino.secretos }) };
+    },
+  },
+  sender: send, // firma los destinos que no traen firmante
+});
+```
+
+```python
+from omniwebhook import ResolvedEndpoint
+from omniwebhook.standard import standard_signer
+
+
+class Destinos:
+    def resolve(self, endpoint_id: str) -> ResolvedEndpoint | None:
+        destino = db.destino_habilitado(endpoint_id)  # o None
+        if destino is None:
+            return None
+        # El secreto actual primero; el anterior, mientras dure la rotación.
+        return ResolvedEndpoint(destino.url, signer=standard_signer(secrets=destino.secretos))
+```
+
+El directorio se consulta en cada entrega, así que rotar el secreto de un cliente es cambiar lo
+que guardás: con el nuevo y el anterior, cada mensaje sale con las dos firmas, en ese orden. Lo
+que va es un firmante y no secretos sueltos, así que un destino también puede firmar con clave
+privada o con las dos variantes a la vez. Sin bandeja, el firmante va en el destino de la entrega:
+`endpoint: { id, url, signer }` (`Endpoint(id, url, signer=...)`).
+
+Si el firmante de un destino no puede firmar (por ejemplo, sin secretos), es el mismo error de
+configuración que con el del emisor: el intento no se hace, y la entrada queda en el resultado
+de la tanda, en `failures`, sin cerrarse.
+
 ## Firmar con clave privada
 
 Con un secreto compartido, quien recibe podría firmar igual que vos. Con la variante asimétrica

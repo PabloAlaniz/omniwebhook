@@ -309,6 +309,12 @@ export interface ResolvedEndpoint {
    * deshabilitado, va el momento de la rehabilitación: así lo anterior no lo vuelve a tumbar.
    */
   readonly enabledAt?: number;
+  /**
+   * El firmante de este destino, como `standardSigner({ secrets: [actual, anterior] })` con sus
+   * secretos. Si viene, sus mensajes se firman con él y no con el del emisor (sección 7). Por
+   * defecto se usa el del emisor.
+   */
+  readonly signer?: MessageSigner;
 }
 
 /** Dónde quien integra guarda sus destinos. La bandeja sólo conoce el identificador. */

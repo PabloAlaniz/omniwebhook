@@ -388,7 +388,14 @@ class AsyncOutbox(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class ResolvedEndpoint:
-    """Lo que hace falta saber de un destino para entregarle."""
+    """Lo que hace falta saber de un destino para entregarle.
+
+    - `url`: adónde se entrega.
+    - `enabled_at`: desde cuándo cuenta la salud del destino, en segundos. Por defecto, 0.
+    - `signer`: el firmante de este destino, como `standard_signer(secrets=[actual, anterior])` con
+      sus secretos. Si viene, sus mensajes se firman con él y no con el del emisor (sección 7). Por
+      defecto, `None`: se usa el del emisor.
+    """
 
     url: str
     enabled_at: int = 0
@@ -397,6 +404,8 @@ class ResolvedEndpoint:
     Al rehabilitar uno que se había deshabilitado, va el momento de la rehabilitación: así lo
     anterior no lo vuelve a tumbar.
     """
+    signer: MessageSigner | None = None
+    """El firmante de este destino; `None` para usar el del emisor."""
 
 
 class EndpointDirectory(Protocol):

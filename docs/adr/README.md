@@ -18,3 +18,4 @@ anterior.
 | [0010](0010-firma-asimetrica-al-emitir.md) | Firmar con clave privada: el destino entra al mensaje y la clave no sale del emisor | Aceptada |
 | [0011](0011-primer-cambio-a-una-tabla-compartida.md) | Primer cambio a una tabla compartida: una columna nula y un registro que la tolera | Aceptada |
 | [0012](0012-bandeja-sobre-sqlite.md) | Una bandeja sobre SQLite, sin bloqueo de filas | Aceptada |
+| [0013](0013-firmante-por-destino.md) | Un firmante por destino, que llega desde el directorio | Aceptada |

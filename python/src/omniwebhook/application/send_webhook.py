@@ -51,11 +51,15 @@ class Endpoint:
     - `id`: cómo llama al destino quien integra. Es lo que queda en el registro, en lugar de la URL,
       y parte de lo que se firma con la firma asimétrica (sección 7.1).
     - `url`: adónde se hace el POST. Se valida antes de cada intento (sección 8.1).
+    - `signer`: el firmante de este destino. Si viene, el mensaje se firma con él y no con el del
+      emisor (sección 7). Por defecto, `None`: se usa el del emisor.
     """
 
     id: str
     """Cómo llama al destino quien integra. Es lo que queda en el registro, en lugar de la URL."""
     url: str
+    signer: MessageSigner | None = None
+    """El firmante de este destino; `None` para usar el del emisor."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -159,7 +163,9 @@ class _Sending:
         return selected if isinstance(selected, str) else "allowed"
 
     def _plan(self, delivery: Delivery, at: int) -> _Planned | _Attempted:
-        signing = self._signer.sign(
+        # El firmante del destino, si trae uno, gana sobre el del emisor.
+        signer = self._signer if delivery.endpoint.signer is None else delivery.endpoint.signer
+        signing = signer.sign(
             OutgoingMessage(
                 id=delivery.message_id,
                 timestamp=at,

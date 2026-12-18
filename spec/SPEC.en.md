@@ -506,6 +506,10 @@ A message has `id`, `timestamp` (seconds) and `payload` (bytes).
 - The `timestamp` is that of the attempt: each retry is signed again with the current time.
 - With more than one secret, one signature per secret is sent, separated by a space and in the
   order of the list.
+- An endpoint MAY bring its own signer, with its own secrets or keys. If it does, the messages
+  for that endpoint are signed with it and not with the sender's, with the same rules of this
+  section. If that signer cannot sign a message, it is the same error of the integrator as if the
+  sender's could not.
 - The body sent MUST be, byte for byte, the `payload` that was signed.
 - The `payload` MUST NOT have more than `max_payload_bytes` bytes: `262144` by default (256 KiB),
   and it MUST be an integer greater than zero. A larger one is neither signed nor sent: it is an
@@ -804,7 +808,8 @@ Given an outbox, a directory of endpoints and whoever makes the attempt (section
 1. `claim` with a new token.
 2. For each entry, ask the directory for the endpoint. If it does not exist or is disabled,
    `settle` with `cancelled`, without attempting or recording anything.
-3. If it exists, make an attempt with the attempt number of the entry.
+3. If it exists, make an attempt with the attempt number of the entry. If the directory returned
+   a signer for the endpoint, the attempt is signed with it (section 7).
 4. `settle` with the state the delivery ended up in; if it is `pending`, with its `next_at`.
 
 If the attempt does not get to be made because of an error of the integrator (section 7), the

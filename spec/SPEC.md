@@ -491,6 +491,10 @@ Un mensaje tiene `id`, `timestamp` (segundos) y `payload` (bytes).
 - El `timestamp` es el del intento: cada reintento se firma de nuevo con la hora actual.
 - Con más de un secreto se envía una firma por secreto, separadas por un espacio y en el orden
   de la lista.
+- Un destino PUEDE traer su propio firmante, con sus propios secretos o claves. Si lo trae, los
+  mensajes para ese destino se firman con él y no con el de quien emite, con las mismas reglas de
+  esta sección. Si ese firmante no puede firmar un mensaje, es el mismo error de quien integra que
+  si no pudiera el de quien emite.
 - El cuerpo enviado DEBE ser, byte a byte, el `payload` que se firmó.
 - El `payload` NO DEBE tener más de `max_payload_bytes` bytes: `262144` por defecto (256 KiB),
   y DEBE ser un entero mayor que cero. Uno más grande no se firma ni se envía: es un error de
@@ -781,7 +785,8 @@ Dados una bandeja, un directorio de destinos y quien hace el intento (sección 8
 1. `claim` con un token nuevo.
 2. Por cada entrada, preguntarle al directorio por el destino. Si no existe o está deshabilitado,
    `settle` con `cancelled`, sin intentar ni registrar nada.
-3. Si existe, hacer un intento con el número de intento de la entrada.
+3. Si existe, hacer un intento con el número de intento de la entrada. Si el directorio devolvió
+   un firmante para el destino, el intento se firma con él (sección 7).
 4. `settle` con el estado en que quedó la entrega; si es `pending`, con su `next_at`.
 
 Si el intento no llega a hacerse por un error de quien integra (sección 7), la entrada no se
