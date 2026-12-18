@@ -2,7 +2,6 @@
 
 import sqlite3
 import threading
-import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
@@ -69,29 +68,33 @@ def test_las_tomas_simultaneas_sobre_un_archivo_se_reparten_todo(tmp_path: Path,
         for numero in range(200):
             bandeja.enqueue(_encolar(f"msg_{numero}"))
 
+    # Un hilo que arranca antes se llevaría todo solo: todos esperan con la conexión abierta, hacen
+    # su primera toma y recién cuando las seis terminaron siguen hasta vaciar la bandeja.
     largada = threading.Barrier(6)
+    primera_vuelta = threading.Barrier(6)
 
-    def tomar_hasta_vaciar(numero: int) -> list[str]:
+    def tomar_hasta_vaciar(numero: int) -> tuple[int, list[str]]:
         # Una conexión por hilo, como varios procesos sobre el mismo archivo.
         with closing(sqlite3.connect(archivo, timeout=10)) as propia:
             bandeja = SqliteOutbox(Sqlite3Client(propia))
-            mias: list[str] = []
             largada.wait()
-            for vuelta in range(1000):
+            mias = [entrada.message_id for entrada in bandeja.claim(_tomar(f"d-{numero}-0", 5))]
+            primeras = len(mias)
+            primera_vuelta.wait()
+            for vuelta in range(1, 1000):
                 tanda = bandeja.claim(_tomar(f"d-{numero}-{vuelta}", 5))
                 if not tanda:
                     break
                 mias.extend(entrada.message_id for entrada in tanda)
-                time.sleep(0.001)  # que un hilo no se lleve todo antes de que arranquen los demás
-            return mias
+            return primeras, mias
 
     with ThreadPoolExecutor(max_workers=6) as hilos:
         por_conexion = list(hilos.map(tomar_hasta_vaciar, range(6)))
 
-    tomadas = [mensaje for mias in por_conexion for mensaje in mias]
+    tomadas = [mensaje for _, mias in por_conexion for mensaje in mias]
     assert len(set(tomadas)) == len(tomadas)
     assert len(tomadas) == 200
-    assert sum(1 for mias in por_conexion if mias) > 1
+    assert [primeras for primeras, _ in por_conexion] == [5] * 6
 
 
 def test_lo_encolado_en_una_transaccion_que_se_deshace_no_existe(base: Base) -> None:
