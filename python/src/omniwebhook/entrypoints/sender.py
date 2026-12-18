@@ -29,6 +29,7 @@ from omniwebhook.application.send_webhook import (
     SendWebhook,
 )
 from omniwebhook.domain.message import DEFAULT_MAX_PAYLOAD_BYTES
+from omniwebhook.domain.package_version import USER_AGENT
 from omniwebhook.domain.retry import RetryPolicy
 
 
@@ -48,6 +49,7 @@ def create_sender(
     content_type: str = DEFAULT_CONTENT_TYPE,
     max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
     headers: Mapping[str, str] | None = None,
+    user_agent: str = USER_AGENT,
 ) -> SendWebhook:
     """Arma el caso de uso de envío (sección 8), sincrónico.
 
@@ -57,8 +59,8 @@ def create_sender(
     o le deja eso a la bandeja de salida (`create_dispatcher`).
 
     Lanza `ConfigurationError` si `timeout_seconds` no es un número finito mayor que cero, si
-    `max_payload_bytes` no es un entero mayor que cero, o si alguna de `allowed_networks` no es una
-    red válida. `execute` también lo lanza, sin
+    `max_payload_bytes` no es un entero mayor que cero, si alguna de `allowed_networks` no es una
+    red válida o si `user_agent` no sirve como valor de cabecera. `execute` también lo lanza, sin
     registrar nada, si el payload supera `max_payload_bytes`, si `attempt` no es un entero mayor que
     cero o si el mensaje no se puede firmar.
 
@@ -84,6 +86,9 @@ def create_sender(
     - `max_payload_bytes`: el tamaño máximo del payload, en bytes. Por defecto, 262144 (256 KiB).
     - `headers`: cabeceras extra para cada intento. No reemplazan las de la firma, `content-type` ni
       `user-agent`. Por defecto, ninguna.
+    - `user_agent`: la cabecera `user-agent` de cada intento: un texto no vacío de caracteres ASCII
+      visibles y espacios, sin espacios en los bordes. Por defecto, `USER_AGENT`, que identifica al
+      paquete y su versión.
     """
     return SendWebhook(
         signer=signer,
@@ -100,6 +105,7 @@ def create_sender(
         content_type=content_type,
         max_payload_bytes=max_payload_bytes,
         headers=headers,
+        user_agent=user_agent,
     )
 
 
@@ -119,6 +125,7 @@ def create_async_sender(
     content_type: str = DEFAULT_CONTENT_TYPE,
     max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
     headers: Mapping[str, str] | None = None,
+    user_agent: str = USER_AGENT,
 ) -> AsyncSendWebhook:
     """La variante asincrónica de `create_sender`: mismos argumentos.
 
@@ -142,4 +149,5 @@ def create_async_sender(
         content_type=content_type,
         max_payload_bytes=max_payload_bytes,
         headers=headers,
+        user_agent=user_agent,
     )

@@ -5,10 +5,26 @@
 ## Custom headers
 
 You can add headers to each send with `headers`. They cannot replace the signature headers, the
-content type header, which is changed with `contentType` (`content_type`), or `user-agent`.
+content type header, which is changed with `contentType` (`content_type`), or `user-agent`, which
+is changed with `userAgent` (`user_agent`).
 
-Each send identifies itself with `user-agent: omniwebhook/<versión> (<lenguaje>)`. The receiver
-can use it to recognize the traffic in their logs; to check the origin there is the signature.
+By default, each send identifies itself with `user-agent: omniwebhook/<versión> (<lenguaje>)`. The
+receiver can use it to recognize the traffic in their logs; to check the origin there is the
+signature.
+
+If you already sent webhooks with another `user-agent` and some receiver only lets that exact
+value through, keep it when migrating:
+
+```ts
+const send = createNodeSender({ signer, ledger, userAgent: 'MiTienda-Webhooks/2.1' });
+```
+
+```python
+send = create_sender(signer=signer, ledger=ledger, user_agent="MiTienda-Webhooks/2.1")
+```
+
+It has to be a non-empty text of visible ASCII characters and spaces, with no spaces at the edges:
+a line break or a control character is a configuration error when the sender is built.
 
 ## Payload size
 

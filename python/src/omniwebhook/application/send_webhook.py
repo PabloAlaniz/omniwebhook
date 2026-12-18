@@ -5,6 +5,7 @@ intento. No programa el reintento: eso lo hace quien integra, llamando de nuevo 
 `attempt + 1` cuando llegue `next_at`.
 """
 
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final, Literal
@@ -42,6 +43,20 @@ from omniwebhook.domain.retry import RetryPolicy, next_attempt
 
 DEFAULT_TIMEOUT_SECONDS: Final = 20
 DEFAULT_CONTENT_TYPE: Final = "application/json"
+
+# Caracteres ASCII visibles y espacios, sin espacios en los bordes: nada que corte la cabecera.
+_HEADER_VALUE: Final = re.compile(r"[\x21-\x7e](?:[\x20-\x7e]*[\x21-\x7e])?")
+
+
+def _user_agent(value: object) -> str:
+    """Devuelve `value` si sirve como `user-agent`; si no, lanza `ConfigurationError`."""
+    if not isinstance(value, str) or _HEADER_VALUE.fullmatch(value) is None:
+        msg = (
+            "user_agent tiene que ser un texto no vacío de caracteres ASCII visibles y espacios, "
+            "sin espacios en los bordes ni saltos de línea"
+        )
+        raise ConfigurationError(msg)
+    return value
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +146,7 @@ class _Sending:
         content_type: str = DEFAULT_CONTENT_TYPE,
         max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
         headers: Mapping[str, str] | None = None,
+        user_agent: str = USER_AGENT,
     ) -> None:
         self._signer = signer
         self._clock = clock
@@ -144,7 +160,7 @@ class _Sending:
         self._base_headers = {
             **{name.lower(): value for name, value in (headers or {}).items()},
             "content-type": content_type,
-            "user-agent": USER_AGENT,
+            "user-agent": _user_agent(user_agent),
         }
         self._max_payload_bytes = positive_integer("max_payload_bytes", max_payload_bytes)
 
@@ -250,6 +266,7 @@ class SendWebhook(_Sending):
         content_type: str = DEFAULT_CONTENT_TYPE,
         max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
         headers: Mapping[str, str] | None = None,
+        user_agent: str = USER_AGENT,
     ) -> None:
         super().__init__(
             signer=signer,
@@ -263,6 +280,7 @@ class SendWebhook(_Sending):
             content_type=content_type,
             max_payload_bytes=max_payload_bytes,
             headers=headers,
+            user_agent=user_agent,
         )
         self._transport = transport
         self._resolver = resolver
@@ -340,6 +358,7 @@ class AsyncSendWebhook(_Sending):
         content_type: str = DEFAULT_CONTENT_TYPE,
         max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
         headers: Mapping[str, str] | None = None,
+        user_agent: str = USER_AGENT,
     ) -> None:
         super().__init__(
             signer=signer,
@@ -353,6 +372,7 @@ class AsyncSendWebhook(_Sending):
             content_type=content_type,
             max_payload_bytes=max_payload_bytes,
             headers=headers,
+            user_agent=user_agent,
         )
         self._transport = transport
         self._resolver = resolver

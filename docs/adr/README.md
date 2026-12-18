@@ -19,3 +19,4 @@ anterior.
 | [0011](0011-primer-cambio-a-una-tabla-compartida.md) | Primer cambio a una tabla compartida: una columna nula y un registro que la tolera | Aceptada |
 | [0012](0012-bandeja-sobre-sqlite.md) | Una bandeja sobre SQLite, sin bloqueo de filas | Aceptada |
 | [0013](0013-firmante-por-destino.md) | Un firmante por destino, que llega desde el directorio | Aceptada |
+| [0014](0014-user-agent-configurable.md) | El `user-agent` se puede reemplazar, con una opción propia | Aceptada |

@@ -21,3 +21,4 @@ previous one is updated.
 | [0011](0011-primer-cambio-a-una-tabla-compartida.md) | First change to a shared table: a nullable column and a ledger that tolerates it | Accepted |
 | [0012](0012-bandeja-sobre-sqlite.md) | An outbox on SQLite, without row locking | Accepted |
 | [0013](0013-firmante-por-destino.md) | One signer per endpoint, coming from the directory | Accepted |
+| [0014](0014-user-agent-configurable.md) | The `user-agent` can be replaced, with an option of its own | Accepted |

@@ -200,6 +200,48 @@ async def test_create_async_sender_arma_el_envio_con_los_adaptadores_por_defecto
     assert registro.attempts() == [resultado]
 
 
+async def test_create_sender_y_create_async_sender_pasan_el_user_agent() -> None:
+    enviados: list[TransportRequest] = []
+
+    class Transporte:
+        def post(self, request: TransportRequest) -> TransportResponse:
+            enviados.append(request)
+            return TransportResponse(200)
+
+    class TransporteAsincronico:
+        async def post(self, request: TransportRequest) -> TransportResponse:
+            enviados.append(request)
+            return TransportResponse(200)
+
+    class Resolucion:
+        def resolve(self, host: str) -> Sequence[str]:
+            return ["93.184.216.34"]
+
+    class ResolucionAsincronica:
+        async def resolve(self, host: str) -> Sequence[str]:
+            return ["93.184.216.34"]
+
+    entrega = Delivery(
+        endpoint=Endpoint("ep_1", "https://hooks.ejemplo.test/entrada"), message_id="msg_1", payload=CUERPO
+    )
+    create_sender(
+        signer=standard_signer(secrets=SECRETOS),
+        ledger=MemoryDeliveryLedger(),
+        transport=Transporte(),
+        resolver=Resolucion(),
+        user_agent="MiTienda/1.0",
+    ).execute(entrega)
+    await create_async_sender(
+        signer=standard_signer(secrets=SECRETOS),
+        ledger=AsyncMemoryDeliveryLedger(),
+        transport=TransporteAsincronico(),
+        resolver=ResolucionAsincronica(),
+        user_agent="MiTienda/1.0",
+    ).execute(entrega)
+
+    assert [enviado.headers["user-agent"] for enviado in enviados] == ["MiTienda/1.0", "MiTienda/1.0"]
+
+
 async def test_create_async_sender_resuelve_con_el_sistema() -> None:
     enviar = create_async_sender(
         signer=standard_signer(secrets=SECRETOS), ledger=AsyncMemoryDeliveryLedger(), allow_http=True

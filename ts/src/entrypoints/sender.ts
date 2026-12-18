@@ -31,8 +31,9 @@ export interface SenderOptions
  * conviene `createNodeSender`.
  *
  * Lanza `ConfigurationError` si `timeoutSeconds` no es un número finito mayor que cero, si
- * `maxPayloadBytes` no es un entero mayor que cero, si `retryPolicy` no es válida o si alguna de las `allowedNetworks` no tiene la forma de
- * la sección 8.1.
+ * `maxPayloadBytes` no es un entero mayor que cero, si `retryPolicy` no es válida, si alguna de
+ * las `allowedNetworks` no tiene la forma de la sección 8.1 o si `userAgent` no sirve como valor
+ * de cabecera.
  *
  * @example
  * ```ts

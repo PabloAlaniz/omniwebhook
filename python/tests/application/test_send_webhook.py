@@ -220,6 +220,49 @@ def test_las_cabeceras_extra_no_pisan_la_firma_el_tipo_de_contenido_ni_user_agen
     assert len(cabeceras) == 6
 
 
+def test_por_defecto_el_user_agent_identifica_al_paquete(asincronico: bool) -> None:
+    banco = Banco(asincronico)
+
+    banco.ejecutar()
+
+    assert banco.enviados[0].headers["user-agent"] == USER_AGENT
+    assert USER_AGENT.startswith("omniwebhook/")
+
+
+def test_el_user_agent_se_reemplaza_con_su_opcion_y_no_con_las_cabeceras_extra(asincronico: bool) -> None:
+    banco = Banco(
+        asincronico,
+        opciones={"user_agent": "MiTienda-Webhooks/2.1", "headers": {"User-Agent": "otro/1.0"}},
+    )
+
+    banco.ejecutar()
+
+    cabeceras = banco.enviados[0].headers
+    assert cabeceras["user-agent"] == "MiTienda-Webhooks/2.1"
+    assert len(cabeceras) == 5
+
+
+@pytest.mark.parametrize(
+    "valor",
+    [
+        "",
+        " ",
+        " MiTienda/1.0",
+        "MiTienda/1.0 ",
+        "Mi\r\nX-Falsa: 1",
+        "Mi\nTienda",
+        "Mi\tTienda",
+        "Mi\x00",
+        "Mi\x7f",
+        "Tienda/ñ",
+        None,
+    ],
+)
+def test_rechaza_un_user_agent_que_no_sirve_como_cabecera(asincronico: bool, valor: object) -> None:
+    with pytest.raises(ConfigurationError, match="user_agent"):
+        Banco(asincronico, opciones={"user_agent": valor}).ejecutar()
+
+
 def test_un_fallo_reintentable_deja_la_entrega_pendiente_con_su_proximo_intento(asincronico: bool) -> None:
     resultado = Banco(asincronico, respuesta=TransportResponse(503)).ejecutar(2)
 

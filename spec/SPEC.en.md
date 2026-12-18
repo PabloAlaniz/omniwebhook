@@ -516,12 +516,17 @@ A message has `id`, `timestamp` (seconds) and `payload` (bytes).
   error of the integrator, the same as an invalid `id`, and it is not recorded in the ledger. The
   default value is smaller than the default `max_body_bytes` of section 6.2, so what one package
   sends the other receives without configuring anything.
-- Each attempt carries a `user-agent` header with the form
+- Each attempt carries a `user-agent` header. By default it has the form
   `omniwebhook/<versión del paquete> (<lenguaje>)`, where the language is `typescript` or
   `python`. For example, `omniwebhook/0.4.0 (python)`. It lets the receiver recognize the
   traffic; it is not a proof of origin, which is what the signature is for.
+- The integrator MAY replace that value with the `user_agent` option. It has to be a non-empty
+  text of visible ASCII characters (`0x21` to `0x7E`) and spaces, with no spaces at the beginning
+  or at the end. Any other value is a configuration error and is rejected when the sender is
+  built, not on each attempt.
 - The headers that the integrator adds MUST NOT replace or duplicate those of the signature, that
-  of the content type or `user-agent`. Names are compared case-insensitively.
+  of the content type or `user-agent`: those last two are changed only with their options. Names
+  are compared case-insensitively.
 
 ### 7.1. Asymmetric signature
 
