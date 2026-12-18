@@ -35,6 +35,11 @@ y lleva 5 días sin una sola entrega. Hacen falta las dos cosas: muchos fallos e
 caída que se recupera. Se cambian con `policy: { windowSeconds, minFailures }`
 (`health_policy=HealthPolicy(...)`).
 
+Por eso un receptor que responde 401 o 404 por un error en su despliegue tarda días en salir para
+deshabilitar, y mientras tanto sus entregas se cierran como `rejected` sin reintentarse. Cómo
+notarlo antes y reenviar lo perdido está en
+[un receptor roto por un despliegue](estados-y-reintentos.md#un-receptor-roto-por-un-despliegue).
+
 **El paquete avisa, no deshabilita.** Guardar ese estado y avisarle al dueño del destino es
 tuyo. Mientras `resolve` siga devolviendo el destino, se le sigue entregando; cuando devuelva
 `null` (`None`), sus entregas pendientes se cancelan.
