@@ -12,6 +12,7 @@
 | `blocked` | La política de URLs rechazó el destino | Revisar la URL; `problem` dice por qué |
 
 Se reintenta ante 408, 409, 425, 429, cualquier 5xx, un error de red y un tiempo de espera agotado.
+Cuando no hubo respuesta, el intento dice por qué en `failure`: `timeout` o `network`.
 
 Reenviar a mano una entrega es llamar de nuevo desde el intento 1 con el mismo identificador de
 mensaje.

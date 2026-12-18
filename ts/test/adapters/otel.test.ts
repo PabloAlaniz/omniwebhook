@@ -149,6 +149,34 @@ describe('otelDeliveryLedger', () => {
     expect(duration.points.map((p) => p.sum)).toEqual(expect.arrayContaining([0.04, 0]));
   });
 
+  it('un intento sin respuesta lleva el motivo en error.type', async () => {
+    const { meter, points } = metrics();
+    const ledger = otelDeliveryLedger(new MemoryDeliveryLedger(), { meter });
+    const noResponse = { deliveryClass: 'retryable', state: 'pending', status: null } as const;
+
+    await ledger.record(attempt({ ...noResponse, failure: 'timeout' }));
+    await ledger.record(attempt({ ...noResponse, failure: 'network' }));
+    await ledger.record(attempt({ failure: null }));
+
+    for (const name of ['omniwebhook.delivery.attempts', 'omniwebhook.delivery.attempt.duration']) {
+      const attributes = (await points(name)).points.map((point) => point.attributes);
+      expect(attributes).toEqual(
+        expect.arrayContaining(
+          ['timeout', 'network'].map((failure) => ({
+            'omniwebhook.delivery.class': 'retryable',
+            'omniwebhook.delivery.state': 'pending',
+            'error.type': failure,
+          })),
+        ),
+      );
+      expect(attributes).toContainEqual({
+        'omniwebhook.delivery.class': 'delivered',
+        'omniwebhook.delivery.state': 'delivered',
+        'http.response.status_code': 200,
+      });
+    }
+  });
+
   it('no pone el destino ni el mensaje como atributos', async () => {
     const { meter, points } = metrics();
 

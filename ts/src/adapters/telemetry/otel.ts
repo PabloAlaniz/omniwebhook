@@ -84,6 +84,7 @@ export function otelDeliveryLedger(
         [OTEL_NAMES.deliveryClass]: attempt.deliveryClass,
         [OTEL_NAMES.deliveryState]: attempt.state,
         ...(attempt.status === null ? {} : { 'http.response.status_code': attempt.status }),
+        ...(attempt.failure == null ? {} : { 'error.type': attempt.failure }),
       };
       attempts.add(1, attributes);
       duration.record(attempt.durationMs / 1000, attributes);

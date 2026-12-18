@@ -4,6 +4,7 @@ from omniwebhook.adapters.ledger.sqlite import (
     DEFAULT_LEDGER_TABLE,
     SqliteDeliveryLedger,
     sqlite_ledger_schema,
+    sqlite_ledger_upgrade,
 )
 from omniwebhook.adapters.stores.sqlite import (
     DEFAULT_TABLE,
@@ -21,5 +22,6 @@ __all__ = [
     "SqliteDeliveryLedger",
     "SqliteIdempotencyStore",
     "sqlite_ledger_schema",
+    "sqlite_ledger_upgrade",
     "sqlite_store_schema",
 ]

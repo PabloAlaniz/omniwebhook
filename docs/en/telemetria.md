@@ -60,10 +60,12 @@ ledger went: in `ledger`, and also in `health`, because it still provides the fa
 
 | Metric | Type | Unit | Attributes |
 |---|---|---|---|
-| `omniwebhook.delivery.attempts` | Counter | `{attempt}` | `omniwebhook.delivery.class`, `omniwebhook.delivery.state`, `http.response.status_code` |
+| `omniwebhook.delivery.attempts` | Counter | `{attempt}` | `omniwebhook.delivery.class`, `omniwebhook.delivery.state`, `http.response.status_code`, `error.type` |
 | `omniwebhook.delivery.attempt.duration` | Histogram | `s` | The same ones |
 
 Exhausted deliveries are the attempts with `omniwebhook.delivery.state` equal to `exhausted`.
+`http.response.status_code` is present if there was a response; if there was none, `error.type`
+says why: `timeout` or `network`, the same as in the attempt's span.
 
 ## Sending: one span per attempt
 

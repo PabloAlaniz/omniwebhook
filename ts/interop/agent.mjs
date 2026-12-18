@@ -388,6 +388,7 @@ const commands = {
       problem: record.problem,
       durationMs: record.duration_ms,
       nextAt: record.next_at,
+      failure: record.failure,
     });
     return { recorded: true };
   },
@@ -405,6 +406,7 @@ const commands = {
         problem: a.problem,
         duration_ms: a.durationMs,
         next_at: a.nextAt,
+        failure: a.failure,
       })),
     };
   },

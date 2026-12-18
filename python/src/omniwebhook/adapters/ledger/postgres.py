@@ -1,6 +1,10 @@
 """Registro de entregas sobre PostgreSQL (sección 8.4).
 
 Cada intento es una fila. La tabla es la misma que usa el paquete de TypeScript.
+
+La columna `failure` llegó después que las demás. Una tabla creada antes la recibe corriendo el
+esquema de nuevo; mientras no la tenga, el registro guarda los intentos sin ese dato y lo lee nulo
+(sección 8.4). Si la tiene o no se pregunta una vez, en el primer uso.
 """
 
 from collections.abc import Sequence
@@ -13,15 +17,19 @@ from omniwebhook.domain.endpoint_health import FailureSummary
 
 DEFAULT_LEDGER_TABLE: Final = "omniwebhook_attempts"
 
-_COLUMNS: Final = (
+_BASE_COLUMNS: Final = (
     "message_id, endpoint_id, attempt, at, delivery_class, state, status, problem, duration_ms, next_at"
 )
+_COLUMNS: Final = f"{_BASE_COLUMNS}, failure"
+# Lo que se lee de una tabla que todavía no tiene la columna `failure`: el dato sale nulo.
+_COLUMNS_WITHOUT_FAILURE: Final = f"{_BASE_COLUMNS}, NULL"
 
 
 def postgres_ledger_schema(table: str = DEFAULT_LEDGER_TABLE) -> str:
     """El SQL que crea la tabla de intentos y sus índices.
 
-    Son varias sentencias: se corre sin parámetros. Se puede correr más de una vez.
+    Son varias sentencias: se corre sin parámetros. Se puede correr más de una vez, y correrlo
+    sobre una tabla creada antes de que existiera la columna `failure` se la agrega.
     """
     name = _checked_table(table)
     # Los índices viven en el esquema de su tabla: su nombre va sin esquema.
@@ -37,8 +45,10 @@ def postgres_ledger_schema(table: str = DEFAULT_LEDGER_TABLE) -> str:
   status integer,
   problem text,
   duration_ms bigint NOT NULL,
-  next_at bigint
+  next_at bigint,
+  failure text
 );
+ALTER TABLE {name} ADD COLUMN IF NOT EXISTS failure text;
 CREATE INDEX IF NOT EXISTS {bare}_message_idx ON {name} (message_id, endpoint_id);
 CREATE INDEX IF NOT EXISTS {bare}_endpoint_idx ON {name} (endpoint_id, at)"""
 
@@ -69,6 +79,22 @@ def failure_summary(rows: Sequence[Sequence[object]]) -> FailureSummary:
     )
 
 
+def insert_statement(table: str, mark: str, *, with_failure: bool) -> str:
+    """El `INSERT` de un intento, con la columna `failure` o sin ella. Va con `_params`."""
+    columns = _COLUMNS if with_failure else _BASE_COLUMNS
+    marks = ", ".join([mark] * (columns.count(",") + 1))
+    return f"INSERT INTO {table} ({columns}) VALUES ({marks}) RETURNING id"  # noqa: S608
+
+
+def select_statement(table: str, mark: str, *, with_failure: bool) -> str:
+    """Los intentos de un mensaje hacia un destino. Sin la columna `failure`, el dato sale nulo."""
+    columns = _COLUMNS if with_failure else _COLUMNS_WITHOUT_FAILURE
+    return (
+        f"SELECT {columns} FROM {table} "  # noqa: S608
+        f"WHERE message_id = {mark} AND endpoint_id = {mark} ORDER BY id"
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class _Statements:
     """Las sentencias de cada operación. El nombre de la tabla ya está comprobado."""
@@ -76,18 +102,18 @@ class _Statements:
     table: str
 
     @property
-    def record(self) -> str:
+    def has_failure(self) -> str:
+        # `to_regclass` entiende `esquema.tabla` y el `search_path`, y no falla si la tabla no existe.
         return (
-            f"INSERT INTO {self.table} ({_COLUMNS}) "  # noqa: S608
-            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id"
+            "SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass(%s) "
+            "AND attname = 'failure' AND NOT attisdropped)"
         )
 
-    @property
-    def attempts_of(self) -> str:
-        return (
-            f"SELECT {_COLUMNS} FROM {self.table} "  # noqa: S608
-            "WHERE message_id = %s AND endpoint_id = %s ORDER BY id"
-        )
+    def record(self, *, with_failure: bool) -> str:
+        return insert_statement(self.table, "%s", with_failure=with_failure)
+
+    def attempts_of(self, *, with_failure: bool) -> str:
+        return select_statement(self.table, "%s", with_failure=with_failure)
 
     @property
     def failures(self) -> str:
@@ -98,8 +124,8 @@ class _Statements:
         return f"DELETE FROM {self.table} WHERE at < %s RETURNING id"  # noqa: S608
 
 
-def _params(attempt: AttemptRecord) -> Sequence[object]:
-    return (
+def _params(attempt: AttemptRecord, *, with_failure: bool) -> Sequence[object]:
+    values = (
         attempt.message_id,
         attempt.endpoint_id,
         attempt.attempt,
@@ -111,6 +137,7 @@ def _params(attempt: AttemptRecord) -> Sequence[object]:
         attempt.duration_ms,
         attempt.next_at,
     )
+    return (*values, attempt.failure) if with_failure else values
 
 
 def _record(row: Row) -> AttemptRecord:
@@ -126,15 +153,22 @@ def _record(row: Row) -> AttemptRecord:
         problem=values[7],
         duration_ms=int(values[8]),
         next_at=None if values[9] is None else int(values[9]),
+        failure=values[10],
     )
+
+
+def has_column(rows: Sequence[Row]) -> bool:
+    """Si la consulta de `has_failure` encontró la columna: devuelve una fila con un booleano."""
+    return bool(rows[0][0])
 
 
 class PostgresDeliveryLedger:
     """Registro de entregas sobre PostgreSQL (sección 8.4). Cada intento es una fila.
 
-    La tabla se crea con `postgres_ledger_schema`. Cumple también `EndpointFailureSource`, así que
-    sirve como `health` del despacho. Lanza `ConfigurationError` si `table` no es un identificador
-    en minúsculas, con esquema opcional.
+    La tabla se crea con `postgres_ledger_schema`, y correrlo de nuevo actualiza una tabla creada
+    antes de que existiera la columna `failure`. Mientras no la tenga, guarda los intentos sin ese
+    dato. Cumple también `EndpointFailureSource`, así que sirve como `health` del despacho. Lanza
+    `ConfigurationError` si `table` no es un identificador en minúsculas, con esquema opcional.
 
     - `client`: quien ejecuta las sentencias, como `PsycopgClient`.
     - `table`: el nombre de la tabla, sola o como `esquema.tabla`. Por defecto,
@@ -144,13 +178,23 @@ class PostgresDeliveryLedger:
     def __init__(self, client: SqlClient, *, table: str = DEFAULT_LEDGER_TABLE) -> None:
         self._client = client
         self._sql = _Statements(_checked_table(table))
+        self._with_failure: bool | None = None
+
+    def _has_failure(self) -> bool:
+        if self._with_failure is None:
+            self._with_failure = has_column(self._client.query(self._sql.has_failure, (self._sql.table,)))
+        return self._with_failure
 
     def record(self, attempt: AttemptRecord) -> None:
-        self._client.query(self._sql.record, _params(attempt))
+        with_failure = self._has_failure()
+        self._client.query(
+            self._sql.record(with_failure=with_failure), _params(attempt, with_failure=with_failure)
+        )
 
     def attempts_of(self, message_id: str, endpoint_id: str) -> list[AttemptRecord]:
         """Los intentos de un mensaje hacia un destino, en el orden en que se registraron."""
-        return [_record(row) for row in self._client.query(self._sql.attempts_of, (message_id, endpoint_id))]
+        query = self._sql.attempts_of(with_failure=self._has_failure())
+        return [_record(row) for row in self._client.query(query, (message_id, endpoint_id))]
 
     def failures_of(self, endpoint_id: str, since: int) -> FailureSummary:
         """El resumen de fallos de un destino desde `since` (sección 8.5)."""
@@ -172,13 +216,24 @@ class AsyncPostgresDeliveryLedger:
     def __init__(self, client: AsyncSqlClient, *, table: str = DEFAULT_LEDGER_TABLE) -> None:
         self._client = client
         self._sql = _Statements(_checked_table(table))
+        self._with_failure: bool | None = None
+
+    async def _has_failure(self) -> bool:
+        if self._with_failure is None:
+            rows = await self._client.query(self._sql.has_failure, (self._sql.table,))
+            self._with_failure = has_column(rows)
+        return self._with_failure
 
     async def record(self, attempt: AttemptRecord) -> None:
-        await self._client.query(self._sql.record, _params(attempt))
+        with_failure = await self._has_failure()
+        await self._client.query(
+            self._sql.record(with_failure=with_failure), _params(attempt, with_failure=with_failure)
+        )
 
     async def attempts_of(self, message_id: str, endpoint_id: str) -> list[AttemptRecord]:
         """Los intentos de un mensaje hacia un destino, en el orden en que se registraron."""
-        rows = await self._client.query(self._sql.attempts_of, (message_id, endpoint_id))
+        query = self._sql.attempts_of(with_failure=await self._has_failure())
+        rows = await self._client.query(query, (message_id, endpoint_id))
         return [_record(row) for row in rows]
 
     async def failures_of(self, endpoint_id: str, since: int) -> FailureSummary:

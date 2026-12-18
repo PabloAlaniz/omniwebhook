@@ -29,6 +29,7 @@ const PENDING: AttemptRecord = {
   problem: null,
   durationMs: 40,
   nextAt: 1_700_000_005,
+  failure: null,
 };
 const BLOCKED: AttemptRecord = {
   ...PENDING,
@@ -42,6 +43,34 @@ const BLOCKED: AttemptRecord = {
   nextAt: null,
 };
 
+const TIMED_OUT: AttemptRecord = {
+  ...PENDING,
+  attempt: 3,
+  at: 1_700_000_305,
+  status: null,
+  durationMs: 20_000,
+  failure: 'timeout',
+};
+const OLD_TABLE = 'public.omniwebhook_attempts_old';
+
+// La tabla tal como la creaba `postgresLedgerSchema` antes de que existiera la columna `failure`.
+async function oldTable(): Promise<void> {
+  await pool.query(`DROP TABLE IF EXISTS ${OLD_TABLE}`);
+  await pool.query(`CREATE TABLE ${OLD_TABLE} (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  message_id text NOT NULL,
+  endpoint_id text NOT NULL,
+  attempt integer NOT NULL,
+  at bigint NOT NULL,
+  delivery_class text NOT NULL,
+  state text NOT NULL,
+  status integer,
+  problem text,
+  duration_ms bigint NOT NULL,
+  next_at bigint
+)`);
+}
+
 beforeAll(async () => {
   await pool.query(`DROP TABLE IF EXISTS ${TABLE}`);
   await pool.query(postgresLedgerSchema(TABLE));
@@ -49,6 +78,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await pool.query(`DROP TABLE IF EXISTS ${TABLE}`);
+  await pool.query(`DROP TABLE IF EXISTS ${OLD_TABLE}`);
   await pool.end();
 });
 
@@ -66,6 +96,36 @@ describe('PostgresDeliveryLedger', () => {
     await ledger.record({ ...PENDING, endpointId: 'ep_2' });
 
     expect(await ledger.attemptsOf('msg_1', 'ep_1')).toEqual([PENDING, BLOCKED]);
+  });
+
+  it('guarda y lee por qué no hubo respuesta', async () => {
+    const ledger = await emptyLedger();
+    const refused: AttemptRecord = { ...TIMED_OUT, attempt: 4, failure: 'network' };
+
+    await ledger.record(TIMED_OUT);
+    await ledger.record(refused);
+
+    expect(await ledger.attemptsOf('msg_1', 'ep_1')).toEqual([TIMED_OUT, refused]);
+  });
+
+  it('sobre una tabla vieja guarda los intentos sin el motivo del fallo', async () => {
+    await oldTable();
+    const ledger = new PostgresDeliveryLedger(pool, { table: OLD_TABLE });
+
+    await ledger.record(TIMED_OUT);
+
+    expect(await ledger.attemptsOf('msg_1', 'ep_1')).toEqual([{ ...TIMED_OUT, failure: null }]);
+  });
+
+  it('correr el esquema de nuevo actualiza una tabla vieja', async () => {
+    await oldTable();
+    await new PostgresDeliveryLedger(pool, { table: OLD_TABLE }).record(PENDING);
+
+    await pool.query(postgresLedgerSchema(OLD_TABLE));
+    const ledger = new PostgresDeliveryLedger(pool, { table: OLD_TABLE });
+    await ledger.record(TIMED_OUT);
+
+    expect(await ledger.attemptsOf('msg_1', 'ep_1')).toEqual([PENDING, TIMED_OUT]);
   });
 
   it('un reenvío repite el número de intento sin chocar', async () => {
@@ -95,6 +155,7 @@ describe('PostgresDeliveryLedger', () => {
 
     expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.intentos');
     expect(sql).toContain('intentos_message_idx ON public.intentos');
+    expect(sql).toContain('ALTER TABLE public.intentos ADD COLUMN IF NOT EXISTS failure text');
   });
 
   it.each(['Intentos', 'a b', 'x; DROP TABLE y', ''])(

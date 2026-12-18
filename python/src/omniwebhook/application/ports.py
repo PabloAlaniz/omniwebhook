@@ -230,6 +230,10 @@ class AttemptRecord:
     duration_ms: int
     next_at: int | None
     """Cuándo corresponde el próximo intento; `None` si no hay más."""
+    failure: Literal["network", "timeout"] | None = None
+    """Por qué no hubo respuesta: `"timeout"` si se agotó el tiempo de espera, `"network"` por
+    cualquier otro error de red. `None` si hubo respuesta o si la política de URLs rechazó el intento.
+    """
 
 
 class DeliveryLedger(Protocol):

@@ -58,10 +58,12 @@ registro: en `ledger`, y también en `health`, porque sigue dando el resumen de 
 
 | Métrica | Tipo | Unidad | Atributos |
 |---|---|---|---|
-| `omniwebhook.delivery.attempts` | Contador | `{attempt}` | `omniwebhook.delivery.class`, `omniwebhook.delivery.state`, `http.response.status_code` |
+| `omniwebhook.delivery.attempts` | Contador | `{attempt}` | `omniwebhook.delivery.class`, `omniwebhook.delivery.state`, `http.response.status_code`, `error.type` |
 | `omniwebhook.delivery.attempt.duration` | Histograma | `s` | Los mismos |
 
 Las entregas agotadas son los intentos con `omniwebhook.delivery.state` igual a `exhausted`.
+`http.response.status_code` va si hubo respuesta; si no la hubo, `error.type` dice por qué:
+`timeout` o `network`, lo mismo que en el tramo del intento.
 
 ## Emitir: un tramo por intento
 

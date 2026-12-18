@@ -16,3 +16,4 @@ anterior.
 | [0008](0008-almacen-clave-valor.md) | Un almacén sobre cualquier clave-valor, con la garantía a la vista | Aceptada |
 | [0009](0009-bandeja-de-salida.md) | Una bandeja de salida y el despacho de una tanda, sin planificador | Aceptada |
 | [0010](0010-firma-asimetrica-al-emitir.md) | Firmar con clave privada: el destino entra al mensaje y la clave no sale del emisor | Aceptada |
+| [0011](0011-primer-cambio-a-una-tabla-compartida.md) | Primer cambio a una tabla compartida: una columna nula y un registro que la tolera | Aceptada |

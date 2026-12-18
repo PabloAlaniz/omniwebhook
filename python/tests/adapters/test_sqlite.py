@@ -15,6 +15,7 @@ from omniwebhook.sqlite import (
     SqliteDeliveryLedger,
     SqliteIdempotencyStore,
     sqlite_ledger_schema,
+    sqlite_ledger_upgrade,
     sqlite_store_schema,
 )
 from tests.contracts.idempotency_store import CASOS_DE_ALMACEN, reproducir
@@ -101,6 +102,8 @@ def test_rechaza_nombres_de_tabla_invalidos(base: Base, tabla: str) -> None:
         SqliteDeliveryLedger(cliente, table=tabla)
     with pytest.raises(ConfigurationError):
         sqlite_ledger_schema(tabla)
+    with pytest.raises(ConfigurationError):
+        sqlite_ledger_upgrade(tabla)
 
 
 PENDIENTE = AttemptRecord(
@@ -143,3 +146,73 @@ def test_purge_before_borra_solo_los_anteriores(registro: SqliteDeliveryLedger) 
 
     assert registro.purge_before(BLOQUEADO.at) == 1
     assert registro.attempts_of("msg_1", "ep_1") == [BLOQUEADO]
+
+
+AGOTADO = AttemptRecord(
+    message_id="msg_1",
+    endpoint_id="ep_1",
+    attempt=3,
+    at=1_700_000_305,
+    delivery_class="retryable",
+    state="pending",
+    status=None,
+    problem=None,
+    duration_ms=20_000,
+    next_at=1_700_001_805,
+    failure="timeout",
+)
+
+# La tabla tal como la creaba `sqlite_ledger_schema` antes de que existiera la columna `failure`.
+TABLA_VIEJA = """CREATE TABLE omniwebhook_attempts (
+  id INTEGER PRIMARY KEY,
+  message_id TEXT NOT NULL,
+  endpoint_id TEXT NOT NULL,
+  attempt INTEGER NOT NULL,
+  at INTEGER NOT NULL,
+  delivery_class TEXT NOT NULL,
+  state TEXT NOT NULL,
+  status INTEGER,
+  problem TEXT,
+  duration_ms INTEGER NOT NULL,
+  next_at INTEGER
+)"""
+
+
+def test_el_registro_guarda_y_lee_el_motivo_del_fallo(registro: SqliteDeliveryLedger) -> None:
+    sin_conexion = replace(AGOTADO, attempt=4, failure="network")
+    registro.record(PENDIENTE)
+    registro.record(AGOTADO)
+    registro.record(sin_conexion)
+
+    assert registro.attempts_of("msg_1", "ep_1") == [PENDIENTE, AGOTADO, sin_conexion]
+
+
+def test_sobre_una_tabla_vieja_guarda_los_intentos_sin_el_motivo(base: Base) -> None:
+    registro = SqliteDeliveryLedger(Sqlite3Client(base(TABLA_VIEJA)))
+
+    registro.record(AGOTADO)
+
+    assert registro.attempts_of("msg_1", "ep_1") == [replace(AGOTADO, failure=None)]
+
+
+def test_la_actualizacion_le_agrega_la_columna_a_una_tabla_vieja(base: Base) -> None:
+    conexion = base(TABLA_VIEJA)
+    viejo = SqliteDeliveryLedger(Sqlite3Client(conexion))
+    viejo.record(PENDIENTE)
+
+    conexion.execute(sqlite_ledger_upgrade())
+    registro = SqliteDeliveryLedger(Sqlite3Client(conexion))
+    registro.record(AGOTADO)
+
+    assert registro.attempts_of("msg_1", "ep_1") == [PENDIENTE, AGOTADO]
+
+
+def test_la_actualizacion_falla_sobre_una_tabla_que_ya_tiene_la_columna(base: Base) -> None:
+    conexion = base(sqlite_ledger_schema())
+
+    with pytest.raises(sqlite3.OperationalError, match="duplicate column name"):
+        conexion.execute(sqlite_ledger_upgrade())
+
+
+def test_la_actualizacion_respeta_el_nombre_de_la_tabla() -> None:
+    assert sqlite_ledger_upgrade("intentos") == "ALTER TABLE intentos ADD COLUMN failure TEXT"

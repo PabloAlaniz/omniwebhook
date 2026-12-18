@@ -2,17 +2,22 @@
 
 Cada intento es una fila. La tabla tiene la misma forma que la del paquete de TypeScript.
 Sólo hay variante sincrónica, como el almacén de reservas sobre SQLite.
+
+SQLite no tiene `ADD COLUMN IF NOT EXISTS`: una tabla creada antes de que existiera la columna
+`failure` se actualiza una sola vez con `sqlite_ledger_upgrade`. Mientras no la tenga, el registro
+guarda los intentos sin ese dato y lo lee nulo (sección 8.4).
 """
 
 from dataclasses import dataclass
 from typing import Final
 
 from omniwebhook.adapters.ledger.postgres import (
-    _COLUMNS,
     _params,
     _record,
     failure_summary,
     failures_query,
+    insert_statement,
+    select_statement,
 )
 from omniwebhook.adapters.stores.sqlite import SqliteClient, _checked_sqlite_table
 from omniwebhook.application.ports import AttemptRecord
@@ -39,10 +44,22 @@ def sqlite_ledger_schema(table: str = DEFAULT_LEDGER_TABLE) -> str:
   status INTEGER,
   problem TEXT,
   duration_ms INTEGER NOT NULL,
-  next_at INTEGER
+  next_at INTEGER,
+  failure TEXT
 );
 CREATE INDEX IF NOT EXISTS {name}_message_idx ON {name} (message_id, endpoint_id);
 CREATE INDEX IF NOT EXISTS {name}_endpoint_idx ON {name} (endpoint_id, at)"""
+
+
+def sqlite_ledger_upgrade(table: str = DEFAULT_LEDGER_TABLE) -> str:
+    """El SQL que le agrega la columna `failure` a una tabla de intentos creada antes (sección 8.4).
+
+    Se corre una sola vez, como una migración: SQLite no tiene `ADD COLUMN IF NOT EXISTS`, así que
+    sobre una tabla que ya tiene la columna falla con `duplicate column name`. Una tabla creada con
+    `sqlite_ledger_schema` de esta versión ya la tiene. Sin correrlo, el registro sigue guardando
+    los intentos, pero sin el motivo del fallo.
+    """
+    return f"ALTER TABLE {_checked_sqlite_table(table)} ADD COLUMN failure TEXT"
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,18 +69,15 @@ class _Statements:
     table: str
 
     @property
-    def record(self) -> str:
-        return (
-            f"INSERT INTO {self.table} ({_COLUMNS}) "  # noqa: S608
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id"
-        )
+    def columns(self) -> str:
+        # El nombre ya está comprobado y `PRAGMA` no acepta parámetros. La segunda columna es el nombre.
+        return f"PRAGMA table_info({self.table})"
 
-    @property
-    def attempts_of(self) -> str:
-        return (
-            f"SELECT {_COLUMNS} FROM {self.table} "  # noqa: S608
-            "WHERE message_id = ? AND endpoint_id = ? ORDER BY id"
-        )
+    def record(self, *, with_failure: bool) -> str:
+        return insert_statement(self.table, "?", with_failure=with_failure)
+
+    def attempts_of(self, *, with_failure: bool) -> str:
+        return select_statement(self.table, "?", with_failure=with_failure)
 
     @property
     def failures(self) -> str:
@@ -77,9 +91,10 @@ class _Statements:
 class SqliteDeliveryLedger:
     """Registro de entregas sobre SQLite (sección 8.4). Cada intento es una fila.
 
-    La tabla se crea con `sqlite_ledger_schema`. Cumple también `EndpointFailureSource`, así que
-    sirve como `health` del despacho. Lanza `ConfigurationError` si `table` no es un identificador
-    en minúsculas.
+    La tabla se crea con `sqlite_ledger_schema`; una creada antes de que existiera la columna
+    `failure` se actualiza con `sqlite_ledger_upgrade`. Mientras no la tenga, guarda los intentos
+    sin ese dato. Cumple también `EndpointFailureSource`, así que sirve como `health` del despacho.
+    Lanza `ConfigurationError` si `table` no es un identificador en minúsculas.
 
     - `client`: quien ejecuta las sentencias, como `Sqlite3Client`.
     - `table`: el nombre de la tabla. Por defecto, `omniwebhook_attempts`.
@@ -88,13 +103,24 @@ class SqliteDeliveryLedger:
     def __init__(self, client: SqliteClient, *, table: str = DEFAULT_LEDGER_TABLE) -> None:
         self._client = client
         self._sql = _Statements(_checked_sqlite_table(table))
+        self._with_failure: bool | None = None
+
+    def _has_failure(self) -> bool:
+        if self._with_failure is None:
+            rows = self._client.query(self._sql.columns, ())
+            self._with_failure = any(row[1] == "failure" for row in rows)
+        return self._with_failure
 
     def record(self, attempt: AttemptRecord) -> None:
-        self._client.query(self._sql.record, _params(attempt))
+        with_failure = self._has_failure()
+        self._client.query(
+            self._sql.record(with_failure=with_failure), _params(attempt, with_failure=with_failure)
+        )
 
     def attempts_of(self, message_id: str, endpoint_id: str) -> list[AttemptRecord]:
         """Los intentos de un mensaje hacia un destino, en el orden en que se registraron."""
-        return [_record(row) for row in self._client.query(self._sql.attempts_of, (message_id, endpoint_id))]
+        query = self._sql.attempts_of(with_failure=self._has_failure())
+        return [_record(row) for row in self._client.query(query, (message_id, endpoint_id))]
 
     def failures_of(self, endpoint_id: str, since: int) -> FailureSummary:
         """El resumen de fallos de un destino desde `since` (sección 8.5)."""

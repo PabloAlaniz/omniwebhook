@@ -6,6 +6,7 @@ import {
   SqliteDeliveryLedger,
   sqliteClient,
   sqliteLedgerSchema,
+  sqliteLedgerUpgrade,
 } from '../../src/index';
 import { expectedSummary, healthCases, recordOf } from '../support/health';
 
@@ -20,6 +21,7 @@ const PENDING: AttemptRecord = {
   problem: null,
   durationMs: 40,
   nextAt: 1_700_000_005,
+  failure: null,
 };
 const BLOCKED: AttemptRecord = {
   ...PENDING,
@@ -32,6 +34,31 @@ const BLOCKED: AttemptRecord = {
   durationMs: 0,
   nextAt: null,
 };
+
+const TIMED_OUT: AttemptRecord = {
+  ...PENDING,
+  attempt: 3,
+  at: 1_700_000_305,
+  status: null,
+  durationMs: 20_000,
+  nextAt: 1_700_001_805,
+  failure: 'timeout',
+};
+
+// La tabla tal como la creaba `sqliteLedgerSchema` antes de que existiera la columna `failure`.
+const OLD_TABLE = `CREATE TABLE omniwebhook_attempts (
+  id INTEGER PRIMARY KEY,
+  message_id TEXT NOT NULL,
+  endpoint_id TEXT NOT NULL,
+  attempt INTEGER NOT NULL,
+  at INTEGER NOT NULL,
+  delivery_class TEXT NOT NULL,
+  state TEXT NOT NULL,
+  status INTEGER,
+  problem TEXT,
+  duration_ms INTEGER NOT NULL,
+  next_at INTEGER
+)`;
 
 function emptyLedger(): SqliteDeliveryLedger {
   const db = new DatabaseSync(':memory:');
@@ -48,6 +75,46 @@ describe('SqliteDeliveryLedger', () => {
     await ledger.record({ ...PENDING, endpointId: 'ep_2' });
 
     expect(await ledger.attemptsOf('msg_1', 'ep_1')).toEqual([PENDING, BLOCKED]);
+  });
+
+  it('guarda y lee por qué no hubo respuesta', async () => {
+    const ledger = emptyLedger();
+    const refused: AttemptRecord = { ...TIMED_OUT, attempt: 4, failure: 'network' };
+
+    await ledger.record(TIMED_OUT);
+    await ledger.record(refused);
+
+    expect(await ledger.attemptsOf('msg_1', 'ep_1')).toEqual([TIMED_OUT, refused]);
+  });
+
+  it('sobre una tabla vieja guarda los intentos sin el motivo del fallo', async () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(OLD_TABLE);
+    const ledger = new SqliteDeliveryLedger(sqliteClient(db));
+
+    await ledger.record(TIMED_OUT);
+
+    expect(await ledger.attemptsOf('msg_1', 'ep_1')).toEqual([{ ...TIMED_OUT, failure: null }]);
+  });
+
+  it('sqliteLedgerUpgrade le agrega la columna a una tabla vieja', async () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(OLD_TABLE);
+    await new SqliteDeliveryLedger(sqliteClient(db)).record(PENDING);
+
+    db.exec(sqliteLedgerUpgrade());
+    const ledger = new SqliteDeliveryLedger(sqliteClient(db));
+    await ledger.record(TIMED_OUT);
+
+    expect(await ledger.attemptsOf('msg_1', 'ep_1')).toEqual([PENDING, TIMED_OUT]);
+  });
+
+  it('sqliteLedgerUpgrade falla sobre una tabla que ya tiene la columna', () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(sqliteLedgerSchema('intentos'));
+
+    expect(sqliteLedgerUpgrade('intentos')).toBe('ALTER TABLE intentos ADD COLUMN failure TEXT');
+    expect(() => db.exec(sqliteLedgerUpgrade('intentos'))).toThrow(/duplicate column name/);
   });
 
   it('un reenvío repite el número de intento sin chocar', async () => {
@@ -80,6 +147,7 @@ describe('SqliteDeliveryLedger', () => {
       const client = sqliteClient(new DatabaseSync(':memory:'));
       expect(() => new SqliteDeliveryLedger(client, { table })).toThrow(ConfigurationError);
       expect(() => sqliteLedgerSchema(table)).toThrow(ConfigurationError);
+      expect(() => sqliteLedgerUpgrade(table)).toThrow(ConfigurationError);
     },
   );
 });

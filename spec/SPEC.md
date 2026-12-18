@@ -677,7 +677,13 @@ Después del intento número `n` (el primero es el 1) con clase `retryable`:
 ### 8.4. El registro de entregas
 
 Es un puerto. Por cada intento guarda: el `id` del mensaje, el destino, el número de intento, la
-clase del resultado, el estado HTTP si lo hubo, la duración y cuándo corresponde el siguiente.
+clase del resultado, el estado HTTP si lo hubo, por qué no hubo respuesta si no la hubo, la
+duración y cuándo corresponde el siguiente.
+
+Por qué no hubo respuesta es `timeout` si se agotó el tiempo de espera y `network` por cualquier
+otro error de red, incluida una resolución de nombres que falla (sección 8.2). Es nulo si hubo
+respuesta y también si la política de URLs rechazó el intento: eso ya lo dicen la clase `blocked`
+y su motivo.
 
 El estado de una entrega es `pending`, `delivered`, `rejected`, `blocked`, `gone` o `exhausted`.
 
@@ -706,9 +712,15 @@ otro. El nombre por defecto es `omniwebhook_attempts`:
 | `problem` | `text`, nulo | El motivo de la política de URLs, si rechazó el intento |
 | `duration_ms` | `bigint` | Cuánto duró el intento |
 | `next_at` | `bigint`, nulo | Cuándo corresponde el próximo intento |
+| `failure` | `text`, nulo | `timeout` o `network`, si no hubo respuesta |
 
 Un reenvío repite números de intento, así que la clave es `id` y no `(message_id, endpoint_id,
 attempt)`. Hay un índice por `(message_id, endpoint_id)` y otro por `(endpoint_id, at)`.
+
+La columna `failure` se agregó después que las demás. Una tabla creada antes se actualiza
+agregándole la columna, nula y sin valor por defecto. Mientras no la tenga, un registro DEBE
+seguir guardando los intentos sin ese dato y, al leerlos, devolverlo nulo: dos servicios con
+versiones distintas del paquete pueden compartir la tabla antes y después de actualizarla.
 
 Leer los intentos de un mensaje hacia un destino devuelve las filas en el orden de `id`.
 

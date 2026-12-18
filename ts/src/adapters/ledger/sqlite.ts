@@ -4,8 +4,9 @@ import { checkedSqliteTable, type SqliteClient } from '../stores/sqlite';
 import {
   attemptParams,
   failuresQuery,
-  LEDGER_COLUMNS,
+  insertStatement,
   type LedgerRow,
+  selectStatement,
   toAttemptRecord,
   toFailureSummary,
 } from './rows';
@@ -35,18 +36,40 @@ export function sqliteLedgerSchema(table: string = DEFAULT_TABLE): string {
   status INTEGER,
   problem TEXT,
   duration_ms INTEGER NOT NULL,
-  next_at INTEGER
+  next_at INTEGER,
+  failure TEXT
 );
 CREATE INDEX IF NOT EXISTS ${name}_message_idx ON ${name} (message_id, endpoint_id);
 CREATE INDEX IF NOT EXISTS ${name}_endpoint_idx ON ${name} (endpoint_id, at)`;
 }
 
 /**
+ * El SQL que le agrega la columna `failure` a una tabla de intentos creada antes (sección 8.4).
+ * Se corre una sola vez, como una migración de D1: SQLite no tiene `ADD COLUMN IF NOT EXISTS`,
+ * así que sobre una tabla que ya tiene la columna falla con `duplicate column name`. Una tabla
+ * creada con `sqliteLedgerSchema` de esta versión ya la tiene. Sin correrlo, el registro sigue
+ * guardando los intentos, pero sin el motivo del fallo.
+ */
+export function sqliteLedgerUpgrade(table: string = DEFAULT_TABLE): string {
+  return `ALTER TABLE ${checkedSqliteTable(table)} ADD COLUMN failure TEXT`;
+}
+
+/** `?, ?…` hasta `count`. */
+function questionMarks(count: number): string {
+  return Array.from({ length: count }, () => '?').join(', ');
+}
+
+/**
  * Registro de entregas sobre SQLite: D1, `node:sqlite`, `better-sqlite3`, libSQL… Cada
  * intento es una fila; la tabla tiene la misma forma que la del paquete de Python.
+ *
+ * Una tabla creada antes de que existiera la columna `failure` se actualiza con
+ * `sqliteLedgerUpgrade`. Mientras no la tenga, guarda los intentos sin ese dato y lo lee nulo: si
+ * la tiene o no se pregunta una vez, en el primer uso.
  */
 export class SqliteDeliveryLedger implements DeliveryLedger, EndpointFailureSource {
   private readonly table: string;
+  private withFailure: boolean | null = null;
 
   constructor(
     private readonly client: SqliteClient,
@@ -55,18 +78,28 @@ export class SqliteDeliveryLedger implements DeliveryLedger, EndpointFailureSour
     this.table = checkedSqliteTable(options.table ?? DEFAULT_TABLE);
   }
 
+  // El nombre ya está comprobado y `PRAGMA` no acepta parámetros.
+  private async hasFailure(): Promise<boolean> {
+    if (this.withFailure === null) {
+      const columns = await this.client.all(`PRAGMA table_info(${this.table})`, []);
+      this.withFailure = columns.some((column) => (column as { name: string }).name === 'failure');
+    }
+    return this.withFailure;
+  }
+
   /** {@inheritDoc DeliveryLedger.record} */
   async record(attempt: AttemptRecord): Promise<void> {
+    const withFailure = await this.hasFailure();
     await this.client.all(
-      `INSERT INTO ${this.table} (${LEDGER_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
-      attemptParams(attempt),
+      insertStatement(this.table, questionMarks, withFailure),
+      attemptParams(attempt, withFailure),
     );
   }
 
   /** Los intentos de un mensaje hacia un destino, en el orden en que se registraron. */
   async attemptsOf(messageId: string, endpointId: string): Promise<readonly AttemptRecord[]> {
     const rows = await this.client.all(
-      `SELECT ${LEDGER_COLUMNS} FROM ${this.table} WHERE message_id = ? AND endpoint_id = ? ORDER BY id`,
+      selectStatement(this.table, ['?', '?'], await this.hasFailure()),
       [messageId, endpointId],
     );
     return rows.map((row) => toAttemptRecord(row as LedgerRow));
