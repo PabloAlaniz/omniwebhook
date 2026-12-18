@@ -15,6 +15,7 @@ from omniwebhook import (
     AttemptRecord,
     ConfigurationError,
     Delivery,
+    DestinationVerdict,
     Endpoint,
     IncomingRequest,
     MemoryDeliveryLedger,
@@ -27,6 +28,7 @@ from omniwebhook import (
 )
 from omniwebhook.standard import standard_scheme, standard_signer
 from tests.support.dobles import AzarFijo, Cronometro, RelojFijo
+from tests.support.vectors import Caso, casos, nombre
 
 AHORA = 1_700_000_000
 SECRETOS = ["whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE="]
@@ -112,6 +114,47 @@ class Banco:
             )
         finally:
             self.registrados = list(registro_asincronico.attempts())
+
+    def revisar(self, url: str) -> DestinationVerdict:
+        banco = self
+        comunes: dict[str, Any] = {
+            "signer": standard_signer(secrets=SECRETOS),
+            "clock": RelojFijo(AHORA),
+            "timer": Cronometro(paso=40),
+            "random": AzarFijo(0.0),
+            **self.opciones,
+        }
+
+        if not self.asincronico:
+
+            class Transporte:
+                def post(self, request: TransportRequest) -> TransportResponse | TransportFailure:
+                    return banco._post(request)
+
+            class Resolucion:
+                def resolve(self, host: str) -> Sequence[str]:
+                    return banco._resolve(host)
+
+            return SendWebhook(
+                transport=Transporte(), resolver=Resolucion(), ledger=MemoryDeliveryLedger(), **comunes
+            ).check_destination(url)
+
+        class TransporteAsincronico:
+            async def post(self, request: TransportRequest) -> TransportResponse | TransportFailure:
+                return banco._post(request)
+
+        class ResolucionAsincronica:
+            async def resolve(self, host: str) -> Sequence[str]:
+                return banco._resolve(host)
+
+        return asyncio.run(
+            AsyncSendWebhook(
+                transport=TransporteAsincronico(),
+                resolver=ResolucionAsincronica(),
+                ledger=AsyncMemoryDeliveryLedger(),
+                **comunes,
+            ).check_destination(url)
+        )
 
 
 @pytest.fixture(params=[False, True], ids=["sincrónico", "asincrónico"])
@@ -405,3 +448,47 @@ async def test_el_registro_asincronico_en_memoria_filtra_por_mensaje_y_destino()
 
     assert registro.attempts_of("msg_1", "ep_1") == [intento]
     assert registro.attempts_of("otro", "ep_1") == []
+
+
+@pytest.mark.parametrize("caso", casos("entregar/url"), ids=nombre)
+def test_revisar_un_destino_cumple_los_vectores_de_url(asincronico: bool, caso: Caso) -> None:
+    banco = Banco(
+        asincronico,
+        direcciones=caso["resolved"],
+        opciones={"allow_http": caso["allow_http"], "allowed_networks": caso["allowed_networks"]},
+    )
+
+    assert banco.revisar(caso["url"]) == caso["expected"]["result"]
+    assert banco.enviados == []
+
+
+@pytest.mark.parametrize("caso", casos("entregar/direcciones"), ids=nombre)
+def test_revisar_un_destino_cumple_los_vectores_de_direcciones(asincronico: bool, caso: Caso) -> None:
+    banco = Banco(asincronico, direcciones=[caso["address"]])
+
+    esperado = "blocked_address" if caso["expected"]["blocked"] else "allowed"
+    assert banco.revisar(URL) == esperado
+    assert banco.resueltos == ["hooks.ejemplo.test"]
+
+
+def test_revisar_un_destino_no_resuelve_una_direccion_literal(asincronico: bool) -> None:
+    banco = Banco(asincronico, direcciones=["10.0.0.1"])
+
+    assert banco.revisar(f"https://{PUBLICA}/entrada") == "allowed"
+    assert banco.revisar("https://[::1]/entrada") == "blocked_address"
+    assert banco.resueltos == []
+
+
+def test_revisar_un_destino_rechaza_la_url_sin_resolver(asincronico: bool) -> None:
+    banco = Banco(asincronico)
+
+    assert banco.revisar("http://hooks.ejemplo.test/entrada") == "scheme"
+    assert banco.resueltos == []
+
+
+def test_revisar_un_destino_propaga_el_error_del_resolvedor(asincronico: bool) -> None:
+    banco = Banco(asincronico, direcciones=OSError("SERVFAIL"))
+
+    with pytest.raises(OSError, match="SERVFAIL"):
+        banco.revisar(URL)
+    assert banco.enviados == []
