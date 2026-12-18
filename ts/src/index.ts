@@ -15,6 +15,7 @@ export {
   SqliteDeliveryLedger,
   type SqliteLedgerOptions,
   sqliteLedgerSchema,
+  sqliteLedgerUpgrade,
 } from './adapters/ledger/sqlite';
 export { MemoryOutbox } from './adapters/outbox/memory';
 export {

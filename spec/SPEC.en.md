@@ -699,8 +699,13 @@ After attempt number `n` (the first one is 1) with class `retryable`:
 ### 8.4. The delivery ledger
 
 It is a port. For each attempt it stores: the `id` of the message, the endpoint, the attempt
-number, the class of the result, the HTTP status if there was one, the duration and when the next
-one is due.
+number, the class of the result, the HTTP status if there was one, why there was no response if
+there was none, the duration and when the next one is due.
+
+Why there was no response is `timeout` if the timeout ran out and `network` for any other network
+error, including a name resolution that fails (section 8.2). It is null if there was a response
+and also if the URL policy rejected the attempt: the class `blocked` and its reason already say
+that.
 
 The state of a delivery is `pending`, `delivered`, `rejected`, `blocked`, `gone` or `exhausted`.
 
@@ -729,9 +734,15 @@ The default name is `omniwebhook_attempts`:
 | `problem` | `text`, null | The reason from the URL policy, if it rejected the attempt |
 | `duration_ms` | `bigint` | How long the attempt lasted |
 | `next_at` | `bigint`, null | When the next attempt is due |
+| `failure` | `text`, null | `timeout` or `network`, if there was no response |
 
 A resend repeats attempt numbers, so the key is `id` and not `(message_id, endpoint_id,
 attempt)`. There is one index on `(message_id, endpoint_id)` and another on `(endpoint_id, at)`.
+
+The `failure` column was added after the others. A table created before is upgraded by adding the
+column, nullable and without a default value. While it does not have it, a ledger MUST keep
+recording the attempts without that datum and, when reading them, return it as null: two services
+with different versions of the package can share the table before and after upgrading it.
 
 Reading the attempts of a message to an endpoint returns the rows in the order of `id`.
 

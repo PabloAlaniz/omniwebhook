@@ -193,6 +193,12 @@ export interface AttemptRecord {
   readonly durationMs: number;
   /** Cuándo corresponde el próximo intento, en segundos; `null` si no hay más. */
   readonly nextAt: number | null;
+  /**
+   * Por qué no hubo respuesta: `timeout` si se agotó el tiempo de espera, `network` por cualquier
+   * otro error de red. `null` si hubo respuesta o si la política de URLs rechazó el intento. Es
+   * opcional para que un registro armado a mano siga compilando; el envío siempre lo completa.
+   */
+  readonly failure?: 'network' | 'timeout' | null;
 }
 
 /** El registro de entregas. */

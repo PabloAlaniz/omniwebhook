@@ -80,6 +80,8 @@ class _LedgerMetrics:
         }
         if attempt.status is not None:
             attributes["http.response.status_code"] = attempt.status
+        if attempt.failure is not None:
+            attributes["error.type"] = attempt.failure
         self._attempts.add(1, attributes)
         self._duration.record(attempt.duration_ms / 1000, attributes)
 

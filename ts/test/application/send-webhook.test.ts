@@ -66,6 +66,7 @@ describe('SendWebhook', () => {
       problem: null,
       durationMs: 40,
       nextAt: null,
+      failure: null,
     };
     expect(result).toEqual(expected);
     expect(ledger.attempts()).toEqual([expected]);
@@ -159,7 +160,26 @@ describe('SendWebhook', () => {
       state: 'exhausted',
       status: null,
       nextAt: null,
+      failure: 'timeout',
     });
+  });
+
+  it.each(['timeout', 'network'] as const)(
+    'registra por qué no hubo respuesta: %s',
+    async (failure) => {
+      const { execute, ledger } = build({}, { failure });
+
+      const result = await execute();
+
+      expect(result).toMatchObject({ deliveryClass: 'retryable', status: null, failure });
+      expect(ledger.attempts()).toEqual([result]);
+    },
+  );
+
+  it.each([200, 503, 404])('con respuesta %d no hay motivo de fallo', async (status) => {
+    const { execute } = build({}, { status, retryAfter: null });
+
+    expect((await execute()).failure).toBeNull();
   });
 
   it.each([
@@ -190,6 +210,7 @@ describe('SendWebhook', () => {
       problem,
       status: null,
       nextAt: null,
+      failure: null,
     });
     expect(post).not.toHaveBeenCalled();
   });
@@ -203,7 +224,7 @@ describe('SendWebhook', () => {
 
     const result = await execute();
 
-    expect(result).toMatchObject({ state: 'blocked', problem });
+    expect(result).toMatchObject({ state: 'blocked', problem, failure: null });
     expect(post).not.toHaveBeenCalled();
   });
 
@@ -260,6 +281,7 @@ describe('SendWebhook', () => {
       state: 'pending',
       problem: null,
       nextAt: NOW + 5,
+      failure: 'network',
     });
     expect(post).not.toHaveBeenCalled();
   });
@@ -269,7 +291,11 @@ describe('SendWebhook', () => {
       transport: { post: () => Promise.reject(new Error('ECONNRESET')) },
     });
 
-    expect(await execute()).toMatchObject({ deliveryClass: 'retryable', state: 'pending' });
+    expect(await execute()).toMatchObject({
+      deliveryClass: 'retryable',
+      state: 'pending',
+      failure: 'network',
+    });
   });
 
   it('el registro nunca guarda la URL de destino', async () => {

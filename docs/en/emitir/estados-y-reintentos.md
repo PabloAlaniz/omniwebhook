@@ -14,6 +14,7 @@
 | `blocked` | The URL policy rejected the endpoint | Check the URL; `problem` says why |
 
 A retry happens on 408, 409, 425, 429, any 5xx, a network error and a timeout.
+When there was no response, the attempt says why in `failure`: `timeout` or `network`.
 
 Resending a delivery by hand means calling again from attempt 1 with the same message
 identifier.

@@ -163,6 +163,8 @@ export class SendWebhook {
       problem,
       durationMs,
       nextAt,
+      // Un intento bloqueado no lleva motivo del fallo: ya lo dicen su clase y `problem`.
+      failure: 'failure' in outcome && outcome.failure !== 'blocked' ? outcome.failure : null,
     };
     await ledger.record(record);
     return record;

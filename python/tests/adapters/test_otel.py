@@ -155,6 +155,29 @@ def test_el_registro_guarda_cada_intento_y_lo_cuenta_por_clase_y_estado() -> Non
     assert "msg_1" not in json.dumps(atributos)
 
 
+async def test_un_intento_sin_respuesta_lleva_el_motivo_en_error_type_en_las_dos_variantes() -> None:
+    metricas = Metricas()
+    sin_respuesta = {"delivery_class": "retryable", "state": "pending", "status": None, "next_at": AHORA + 5}
+
+    OtelDeliveryLedger(MemoryDeliveryLedger(), meter=metricas.meter).record(
+        _intento(**sin_respuesta, failure="timeout")
+    )
+    await AsyncOtelDeliveryLedger(AsyncMemoryDeliveryLedger(), meter=metricas.meter).record(
+        _intento(**sin_respuesta, failure="network")
+    )
+    OtelDeliveryLedger(MemoryDeliveryLedger(), meter=metricas.meter).record(_intento())
+
+    for nombre in ("omniwebhook.delivery.attempts", "omniwebhook.delivery.attempt.duration"):
+        atributos = [punto[0] for punto in metricas.puntos(nombre)[1]]
+        for motivo in ("timeout", "network"):
+            assert {
+                "omniwebhook.delivery.class": "retryable",
+                "omniwebhook.delivery.state": "pending",
+                "error.type": motivo,
+            } in atributos
+        assert not any("error.type" in punto and "http.response.status_code" in punto for punto in atributos)
+
+
 def test_si_el_registro_de_adentro_falla_no_cuenta_el_intento() -> None:
     metricas = Metricas()
 

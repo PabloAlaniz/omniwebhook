@@ -7,7 +7,7 @@ intento. No programa el reintento: eso lo hace quien integra, llamando de nuevo 
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Final
+from typing import Final, Literal
 
 from omniwebhook.application.ports import (
     AsyncDeliveryLedger,
@@ -77,6 +77,8 @@ class _Attempted:
     outcome: AttemptOutcome
     retry_after: str | None = None
     problem: DestinationProblem | None = None
+    failure: Literal["network", "timeout"] | None = None
+    """Por qué no hubo respuesta. Un intento bloqueado no lo lleva: lo dice `problem`."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,7 +90,7 @@ class _Planned:
     headers: Mapping[str, str]
 
 
-_NETWORK_FAILURE: Final = _Attempted(AttemptOutcome(failure="network"))
+_NETWORK_FAILURE: Final = _Attempted(AttemptOutcome(failure="network"), failure="network")
 
 
 def _blocked(problem: DestinationProblem) -> _Attempted:
@@ -97,7 +99,7 @@ def _blocked(problem: DestinationProblem) -> _Attempted:
 
 def _attempted(response: TransportResponse | TransportFailure) -> _Attempted:
     if isinstance(response, TransportFailure):
-        return _Attempted(AttemptOutcome(failure=response.failure))
+        return _Attempted(AttemptOutcome(failure=response.failure), failure=response.failure)
     return _Attempted(AttemptOutcome(status=response.status), retry_after=response.retry_after)
 
 
@@ -204,6 +206,7 @@ class _Sending:
             problem=attempted.problem,
             duration_ms=duration_ms,
             next_at=None if following is None else following.next_at,
+            failure=attempted.failure,
         )
 
 

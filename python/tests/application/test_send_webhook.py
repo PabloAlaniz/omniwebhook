@@ -135,6 +135,7 @@ def test_entrega_firma_envia_a_la_direccion_validada_y_registra_el_intento(asinc
         problem=None,
         duration_ms=40,
         next_at=None,
+        failure=None,
     )
     assert resultado == esperado
     assert banco.registrados == [esperado]
@@ -202,7 +203,22 @@ def test_despues_del_ultimo_intento_la_entrega_queda_agotada(asincronico: bool) 
     resultado = Banco(asincronico, respuesta=TransportFailure("timeout")).ejecutar(10)
 
     assert (resultado.delivery_class, resultado.state) == ("retryable", "exhausted")
-    assert (resultado.status, resultado.next_at) == (None, None)
+    assert (resultado.status, resultado.next_at, resultado.failure) == (None, None, "timeout")
+
+
+@pytest.mark.parametrize("falla", ["timeout", "network"])
+def test_registra_por_que_no_hubo_respuesta(asincronico: bool, falla: Any) -> None:
+    banco = Banco(asincronico, respuesta=TransportFailure(falla))
+
+    resultado = banco.ejecutar()
+
+    assert (resultado.delivery_class, resultado.status, resultado.failure) == ("retryable", None, falla)
+    assert banco.registrados == [resultado]
+
+
+@pytest.mark.parametrize("estado", [200, 503, 404])
+def test_con_respuesta_no_hay_motivo_de_fallo(asincronico: bool, estado: int) -> None:
+    assert Banco(asincronico, respuesta=TransportResponse(estado)).ejecutar().failure is None
 
 
 @pytest.mark.parametrize(("estado", "clase"), [(410, "gone"), (404, "rejected"), (302, "rejected")])
@@ -228,7 +244,7 @@ def test_la_politica_de_urls_bloquea_sin_enviar_nada(asincronico: bool, url: str
     resultado = banco.ejecutar(1, url)
 
     assert (resultado.delivery_class, resultado.state, resultado.problem) == ("blocked", "blocked", motivo)
-    assert (resultado.status, resultado.next_at) == (None, None)
+    assert (resultado.status, resultado.next_at, resultado.failure) == (None, None, None)
     assert banco.enviados == []
     assert banco.registrados == [resultado]
 
@@ -248,7 +264,7 @@ def test_bloquea_segun_a_donde_resuelve_el_nombre(
 
     resultado = banco.ejecutar()
 
-    assert (resultado.state, resultado.problem) == ("blocked", motivo)
+    assert (resultado.state, resultado.problem, resultado.failure) == ("blocked", motivo, None)
     assert banco.enviados == []
 
 
@@ -297,7 +313,7 @@ def test_si_la_resolucion_falla_cuenta_como_error_de_red_y_se_reintenta(asincron
     resultado = banco.ejecutar()
 
     assert (resultado.delivery_class, resultado.state, resultado.problem) == ("retryable", "pending", None)
-    assert resultado.next_at == AHORA + 5
+    assert (resultado.next_at, resultado.failure) == (AHORA + 5, "network")
     assert banco.enviados == []
 
 
@@ -305,6 +321,7 @@ def test_si_el_transporte_lanza_cuenta_como_error_de_red(asincronico: bool) -> N
     resultado = Banco(asincronico, respuesta=ConnectionResetError("ECONNRESET")).ejecutar()
 
     assert (resultado.delivery_class, resultado.state) == ("retryable", "pending")
+    assert resultado.failure == "network"
 
 
 def test_el_registro_nunca_guarda_la_url_de_destino(asincronico: bool) -> None:

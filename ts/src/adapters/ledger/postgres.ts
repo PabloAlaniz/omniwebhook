@@ -3,9 +3,10 @@ import type { FailureSummary } from '../../domain/endpoint-health';
 import { checkedTable, type SqlClient } from '../stores/postgres';
 import {
   attemptParams,
-  LEDGER_COLUMNS as COLUMNS,
   failuresQuery,
+  insertStatement,
   type LedgerRow,
+  selectStatement,
   toAttemptRecord,
   toFailureSummary,
 } from './rows';
@@ -25,7 +26,8 @@ function bareName(table: string): string {
 
 /**
  * El SQL que crea la tabla de intentos y sus índices (sección 8.4). Son varias sentencias:
- * se corre sin parámetros. Se puede correr más de una vez.
+ * se corre sin parámetros. Se puede correr más de una vez, y correrlo sobre una tabla creada
+ * antes de que existiera la columna `failure` se la agrega.
  */
 export function postgresLedgerSchema(table: string = DEFAULT_TABLE): string {
   const name = checkedTable(table);
@@ -41,18 +43,30 @@ export function postgresLedgerSchema(table: string = DEFAULT_TABLE): string {
   status integer,
   problem text,
   duration_ms bigint NOT NULL,
-  next_at bigint
+  next_at bigint,
+  failure text
 );
+ALTER TABLE ${name} ADD COLUMN IF NOT EXISTS failure text;
 CREATE INDEX IF NOT EXISTS ${bare}_message_idx ON ${name} (message_id, endpoint_id);
 CREATE INDEX IF NOT EXISTS ${bare}_endpoint_idx ON ${name} (endpoint_id, at)`;
+}
+
+/** `$1, $2…` hasta `count`. */
+function numbered(count: number): string {
+  return Array.from({ length: count }, (_, index) => `$${index + 1}`).join(', ');
 }
 
 /**
  * Registro de entregas sobre PostgreSQL. Cada intento es una fila; la tabla es la misma que
  * usa el paquete de Python.
+ *
+ * Correr `postgresLedgerSchema` de nuevo actualiza una tabla creada antes de que existiera la
+ * columna `failure`. Mientras no la tenga, guarda los intentos sin ese dato y lo lee nulo: si la
+ * tiene o no se pregunta una vez, en el primer uso.
  */
 export class PostgresDeliveryLedger implements DeliveryLedger, EndpointFailureSource {
   private readonly table: string;
+  private withFailure: boolean | null = null;
 
   constructor(
     private readonly client: SqlClient,
@@ -61,18 +75,32 @@ export class PostgresDeliveryLedger implements DeliveryLedger, EndpointFailureSo
     this.table = checkedTable(options.table ?? DEFAULT_TABLE);
   }
 
+  // `to_regclass` entiende `esquema.tabla` y el `search_path`, y no falla si la tabla no existe.
+  private async hasFailure(): Promise<boolean> {
+    if (this.withFailure === null) {
+      const result = await this.client.query(
+        `SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass($1)
+          AND attname = 'failure' AND NOT attisdropped) AS present`,
+        [this.table],
+      );
+      this.withFailure = (result.rows[0] as { present: boolean }).present;
+    }
+    return this.withFailure;
+  }
+
   /** {@inheritDoc DeliveryLedger.record} */
   async record(attempt: AttemptRecord): Promise<void> {
+    const withFailure = await this.hasFailure();
     await this.client.query(
-      `INSERT INTO ${this.table} (${COLUMNS}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
-      attemptParams(attempt),
+      insertStatement(this.table, numbered, withFailure),
+      attemptParams(attempt, withFailure),
     );
   }
 
   /** Los intentos de un mensaje hacia un destino, en el orden en que se registraron. */
   async attemptsOf(messageId: string, endpointId: string): Promise<readonly AttemptRecord[]> {
     const result = await this.client.query(
-      `SELECT ${COLUMNS} FROM ${this.table} WHERE message_id = $1 AND endpoint_id = $2 ORDER BY id`,
+      selectStatement(this.table, ['$1', '$2'], await this.hasFailure()),
       [messageId, endpointId],
     );
     return result.rows.map((row) => toAttemptRecord(row as LedgerRow));
