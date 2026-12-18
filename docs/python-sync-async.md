@@ -10,6 +10,7 @@ Cada pieza que hace entrada/salida tiene las dos variantes. La asincrónica llev
 | `PostgresIdempotencyStore` | `AsyncPostgresIdempotencyStore` |
 | `FirestoreIdempotencyStore` | `AsyncFirestoreIdempotencyStore` |
 | `SqliteIdempotencyStore` | No hay: `sqlite3` no es asincrónico |
+| `SqliteOutbox` | No hay: `sqlite3` no es asincrónico |
 
 Los esquemas de firma son los mismos en los dos casos: verificar es sólo cálculo.
 

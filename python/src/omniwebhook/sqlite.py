@@ -1,10 +1,19 @@
-"""El almacén de reservas y el registro de entregas sobre SQLite, con `sqlite3` de la biblioteca estándar."""
+"""El almacén de reservas, el registro de entregas y la bandeja de salida sobre SQLite.
+
+Usan `sqlite3`, de la biblioteca estándar.
+"""
 
 from omniwebhook.adapters.ledger.sqlite import (
     DEFAULT_LEDGER_TABLE,
     SqliteDeliveryLedger,
     sqlite_ledger_schema,
     sqlite_ledger_upgrade,
+)
+from omniwebhook.adapters.outbox.sqlite import (
+    DEFAULT_OUTBOX_TABLE,
+    Sqlite3ConnectionClient,
+    SqliteOutbox,
+    sqlite_outbox_schema,
 )
 from omniwebhook.adapters.stores.sqlite import (
     DEFAULT_TABLE,
@@ -16,12 +25,16 @@ from omniwebhook.adapters.stores.sqlite import (
 
 __all__ = [
     "DEFAULT_LEDGER_TABLE",
+    "DEFAULT_OUTBOX_TABLE",
     "DEFAULT_TABLE",
     "Sqlite3Client",
+    "Sqlite3ConnectionClient",
     "SqliteClient",
     "SqliteDeliveryLedger",
     "SqliteIdempotencyStore",
+    "SqliteOutbox",
     "sqlite_ledger_schema",
     "sqlite_ledger_upgrade",
+    "sqlite_outbox_schema",
     "sqlite_store_schema",
 ]

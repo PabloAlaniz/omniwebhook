@@ -81,8 +81,89 @@ Lo que conviene saber:
   tiempo de espera de un intento. Los valores por defecto, 10 entregas y 300 segundos, alcanzan.
 - **Encolar dos veces el mismo mensaje para el mismo destino no lo duplica.**
 
-Hay bandeja en memoria (`MemoryOutbox`), para tests, y sobre PostgreSQL. La tabla se crea con
-`postgresOutboxSchema()` (`postgres_outbox_schema()`) y es la misma en los dos paquetes: un
-servicio puede encolar en un lenguaje y otro despachar en el otro. En Python están también
-`AsyncPostgresOutbox` y `create_async_dispatcher`. Hay un
+Hay bandeja en memoria (`MemoryOutbox`), para tests, y sobre PostgreSQL y
+[SQLite](#sobre-sqlite-y-d1).
+La tabla de PostgreSQL se crea con `postgresOutboxSchema()` (`postgres_outbox_schema()`) y es la
+misma en los dos paquetes: un servicio puede encolar en un lenguaje y otro despachar en el otro.
+En Python están también `AsyncPostgresOutbox` y `create_async_dispatcher`. Hay un
 [ejemplo completo](../../examples/python-outbox/app.py).
+
+## Sobre SQLite y D1
+
+`SqliteOutbox` hace lo mismo sobre SQLite: un solo servidor, libSQL o D1 de Cloudflare. La tabla
+se crea con `sqliteOutboxSchema()` (`sqlite_outbox_schema()`) y también es la misma en los dos
+paquetes, así que un mismo archivo lo pueden compartir.
+
+SQLite deja escribir a una sola conexión por vez. Cada operación de la bandeja es una sola
+sentencia, así que dos procesos que despachan sobre el mismo archivo no se llevan la misma
+entrega: el segundo espera a que el primero termine. Para que espere en vez de fallar con
+«database is locked», conviene abrir la base en modo WAL y con un tiempo de espera. Ver la
+[decisión 0012](../adr/0012-bandeja-sobre-sqlite.md).
+
+Para encolar en la misma transacción que el cambio, en TypeScript alcanza con usar la misma
+conexión mientras la transacción está abierta. Todo lo que use esa conexión en ese rato entra en
+la transacción:
+
+```ts
+import { DatabaseSync } from 'node:sqlite';
+import { randomMessageId, SqliteOutbox, sqliteClient, sqliteOutboxSchema } from 'omniwebhook';
+
+const base = new DatabaseSync('webhooks.db');
+base.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000');
+base.exec(sqliteOutboxSchema());
+const bandeja = new SqliteOutbox(sqliteClient(base));
+
+base.exec('BEGIN IMMEDIATE');
+try {
+  base.prepare('INSERT INTO pedidos (id) VALUES (?)').run('pedido-1');
+  await bandeja.enqueue({
+    messageId: randomMessageId(),
+    endpointId: 'ep_42',
+    payload,
+    now: Math.floor(Date.now() / 1000),
+  });
+  base.exec('COMMIT');
+} catch (error) {
+  base.exec('ROLLBACK');
+  throw error;
+}
+```
+
+En Python, `Sqlite3Client` confirma cada sentencia; para encolar dentro de una transacción está
+`Sqlite3ConnectionClient`, que no confirma nada. `isolation_level="IMMEDIATE"` hace que la
+transacción pida el permiso de escritura al empezar, en vez de fallar a mitad de camino si otro
+proceso escribió en el medio:
+
+```python
+import sqlite3
+
+from omniwebhook import EnqueueRequest
+from omniwebhook.sqlite import Sqlite3ConnectionClient, SqliteOutbox, sqlite_outbox_schema
+
+conexion = sqlite3.connect("webhooks.db", timeout=5, isolation_level="IMMEDIATE")
+conexion.execute("PRAGMA journal_mode = WAL")
+conexion.executescript(sqlite_outbox_schema())
+
+with conexion:  # confirma al salir, o deshace si algo lanza
+    conexion.execute("INSERT INTO pedidos (id) VALUES (?)", ("pedido-1",))
+    SqliteOutbox(Sqlite3ConnectionClient(conexion)).enqueue(
+        EnqueueRequest(message_id=identificador, endpoint_id="ep_42", payload=payload, now=ahora)
+    )
+```
+
+Para despachar, la bandeja va con `Sqlite3Client`, que confirma cada sentencia. En Python hay
+sólo variante sincrónica, porque `sqlite3` no es asincrónico; desde código asincrónico se puede
+correr el despacho en un hilo con `asyncio.to_thread`.
+
+En un Worker, `d1Client` adapta el binding de D1, y la tabla conviene crearla en una migración
+con el SQL de `sqliteOutboxSchema()`:
+
+```ts
+import { d1Client, SqliteOutbox } from 'omniwebhook';
+
+const bandeja = new SqliteOutbox(d1Client(env.DB));
+```
+
+D1 no tiene transacciones interactivas: encolar no puede ir en la misma transacción que el
+cambio. Encolá después de guardar el cambio, sabiendo que si el Worker se corta justo entre las
+dos cosas el evento no sale.

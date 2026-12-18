@@ -60,7 +60,7 @@ No hay fecha. Se publica cuando todo lo de «Tiene que estar» esté tildado.
 
 Nada de esto la bloquea. Se puede sumar después sin romper a nadie.
 
-- Bandeja de salida sobre SQLite, Redis o clave-valor.
+- Bandeja de salida sobre Redis o clave-valor.
 - Rotación de secretos con fecha.
 - Catálogo de eventos en OpenAPI.
 - Firmar con una clave que vive en un servicio de gestión de claves.

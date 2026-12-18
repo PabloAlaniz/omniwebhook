@@ -163,7 +163,7 @@ despacham. Mais no [guia para enviar](docs/en/emitir.md) (em inglês).
 | Armazenamento de reservas | Memória, PostgreSQL, Redis, SQLite (também D1), DynamoDB, Workers KV ou qualquer chave-valor | Memória, PostgreSQL, Redis, SQLite, Firestore, DynamoDB ou qualquer chave-valor |
 | Transporte HTTP | Módulos de rede do Node, Fetch API | Biblioteca padrão, httpx (assíncrono) |
 | Registro de entregas | Memória, PostgreSQL, SQLite (também D1) | Memória, PostgreSQL, SQLite |
-| Caixa de saída | Memória, PostgreSQL | Memória, PostgreSQL |
+| Caixa de saída | Memória, PostgreSQL, SQLite (também D1) | Memória, PostgreSQL, SQLite |
 | Entrada | Fetch API (`Request` e `Response`), `node:http` e o que é montado sobre ele | ASGI, Starlette e FastAPI, WSGI, Django, ou qualquer framework |
 | Estilo | Assíncrono | Síncrono e assíncrono |
 | Dependências obrigatórias | Nenhuma | Nenhuma |
