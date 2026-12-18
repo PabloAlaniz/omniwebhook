@@ -124,20 +124,26 @@ describe('SqliteOutbox con varias conexiones sobre el mismo archivo', () => {
 
       const connections = Array.from({ length: 4 }, () => connectionInAnotherThread(file));
       try {
-        // Cada conexión toma de a cinco hasta que no queda nada, todas a la vez.
+        const outboxes = connections.map(({ client }) => new SqliteOutbox(client));
+        const claim = (number: number, round: number) =>
+          (outboxes[number] as SqliteOutbox).claim({
+            token: `d-${number}-${round}`,
+            now: NOW,
+            limit: 5,
+            leaseSeconds: 300,
+          });
+        // Un hilo que arranca antes se llevaría todo solo: primero se espera a que las cuatro
+        // conexiones estén abiertas, y la primera toma de cada una sale junta con las demás.
+        await Promise.all(connections.map(({ client }) => client.all('SELECT 1', [])));
+        const first = await Promise.all(outboxes.map((_, number) => claim(number, 0)));
+        // Después, cada conexión sigue tomando de a cinco hasta que no queda nada.
         const taken = await Promise.all(
-          connections.map(async ({ client }, number) => {
-            const mine: string[] = [];
-            const own = new SqliteOutbox(client);
-            for (let round = 0; ; round++) {
-              const batch = await own.claim({
-                token: `d-${number}-${round}`,
-                now: NOW,
-                limit: 5,
-                leaseSeconds: 300,
-              });
-              if (batch.length === 0) return mine;
-              mine.push(...batch.map((entry) => entry.messageId));
+          first.map(async (batch, number) => {
+            const mine = batch.map((entry) => entry.messageId);
+            for (let round = 1; ; round++) {
+              const next = await claim(number, round);
+              if (next.length === 0) return mine;
+              mine.push(...next.map((entry) => entry.messageId));
             }
           }),
         );
@@ -145,7 +151,7 @@ describe('SqliteOutbox con varias conexiones sobre el mismo archivo', () => {
         const all = taken.flat();
         expect(new Set(all).size).toBe(all.length);
         expect(all.length).toBe(200);
-        expect(taken.filter((mine) => mine.length > 0).length).toBeGreaterThan(1);
+        expect(first.map((batch) => batch.length)).toEqual([5, 5, 5, 5]);
       } finally {
         await Promise.all(connections.map(({ worker }) => worker.terminate()));
       }
