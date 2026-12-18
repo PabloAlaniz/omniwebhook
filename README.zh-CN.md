@@ -157,7 +157,7 @@ attempt = send.execute(
 | 幂等存储 | 内存、PostgreSQL、Redis、SQLite（含 D1）、DynamoDB、Workers KV 或任意键值存储 | 内存、PostgreSQL、Redis、SQLite、Firestore、DynamoDB 或任意键值存储 |
 | HTTP 传输 | Node 网络模块、Fetch API | 标准库、httpx（异步） |
 | 投递记录 | 内存、PostgreSQL、SQLite（含 D1） | 内存、PostgreSQL、SQLite |
-| 发件箱 | 内存、PostgreSQL | 内存、PostgreSQL |
+| 发件箱 | 内存、PostgreSQL、SQLite（含 D1） | 内存、PostgreSQL、SQLite |
 | 入口 | Fetch API（`Request` 与 `Response`）、`node:http` 以及构建在其上的框架 | ASGI、Starlette 与 FastAPI、WSGI、Django，或任意框架 |
 | 风格 | 异步 | 同步与异步 |
 | 必需依赖 | 无 | 无 |

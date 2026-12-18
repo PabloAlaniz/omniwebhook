@@ -163,7 +163,7 @@ processes that dispatch. More in the [sending guide](docs/en/emitir.md).
 | Idempotency store | Memory, PostgreSQL, Redis, SQLite (also D1), DynamoDB, Workers KV or any key-value store | Memory, PostgreSQL, Redis, SQLite, Firestore, DynamoDB or any key-value store |
 | HTTP transport | Node networking modules, Fetch API | Standard library, httpx (async) |
 | Delivery ledger | Memory, PostgreSQL, SQLite (also D1) | Memory, PostgreSQL, SQLite |
-| Outbox | Memory, PostgreSQL | Memory, PostgreSQL |
+| Outbox | Memory, PostgreSQL, SQLite (also D1) | Memory, PostgreSQL, SQLite |
 | Entry points | Fetch API (`Request` and `Response`), `node:http` and whatever is built on it | ASGI, Starlette and FastAPI, WSGI, Django, or any framework |
 | Style | Async | Sync and async |
 | Required dependencies | None | None |
