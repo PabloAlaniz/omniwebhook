@@ -75,7 +75,7 @@ attempt = send.execute(
 | `omniwebhook.postgres` | The idempotency store, the delivery ledger and the outbox on PostgreSQL | `omniwebhook[postgres]`, for the psycopg pool |
 | `omniwebhook.redis` | The idempotency store on Redis | None: it takes your `redis` client |
 | `omniwebhook.key_value` | The idempotency store on DynamoDB or any key-value store | None: it takes your client |
-| `omniwebhook.sqlite` | The idempotency store and the delivery ledger on SQLite | None: it uses `sqlite3` |
+| `omniwebhook.sqlite` | The idempotency store, the delivery ledger and the outbox on SQLite | None: it uses `sqlite3` |
 | `omniwebhook.firestore` | The idempotency store on Firestore | `omniwebhook[firestore]` |
 | `omniwebhook.starlette` | Helpers for Starlette and FastAPI | `omniwebhook[starlette]` |
 | `omniwebhook.discord` | The Discord signature scheme | `omniwebhook[ed25519]` |

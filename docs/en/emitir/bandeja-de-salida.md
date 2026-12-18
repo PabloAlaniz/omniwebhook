@@ -83,8 +83,89 @@ What is worth knowing:
   timeout of one attempt. The defaults, 10 deliveries and 300 seconds, are enough.
 - **Enqueuing the same message twice for the same endpoint does not duplicate it.**
 
-There is an in-memory outbox (`MemoryOutbox`), for tests, and one on PostgreSQL. The table is
-created with `postgresOutboxSchema()` (`postgres_outbox_schema()`) and is the same in both
-packages: one service can enqueue in one language and another can dispatch in the other. In Python
-there are also `AsyncPostgresOutbox` and `create_async_dispatcher`. There is a
+There is an in-memory outbox (`MemoryOutbox`), for tests, and one on PostgreSQL and on
+[SQLite](#on-sqlite-and-d1). The PostgreSQL table is created with `postgresOutboxSchema()`
+(`postgres_outbox_schema()`) and is the same in both packages: one service can enqueue in one
+language and another can dispatch in the other. In Python there are also `AsyncPostgresOutbox`
+and `create_async_dispatcher`. There is a
 [complete example](../../../examples/python-outbox/app.py).
+
+## On SQLite and D1
+
+`SqliteOutbox` does the same on SQLite: a single server, libSQL or Cloudflare D1. The table is
+created with `sqliteOutboxSchema()` (`sqlite_outbox_schema()`) and is also the same in both
+packages, so they can share the same file.
+
+SQLite lets only one connection write at a time. Each outbox operation is a single statement, so
+two processes dispatching on the same file do not take the same delivery: the second one waits
+for the first to finish. So that it waits instead of failing with "database is locked", open the
+database in WAL mode and with a busy timeout. See
+[decision 0012](../adr/0012-bandeja-sobre-sqlite.md).
+
+To enqueue in the same transaction as the change, in TypeScript it is enough to use the same
+connection while the transaction is open. Everything that uses that connection in the meantime
+goes into the transaction:
+
+```ts
+import { DatabaseSync } from 'node:sqlite';
+import { randomMessageId, SqliteOutbox, sqliteClient, sqliteOutboxSchema } from 'omniwebhook';
+
+const base = new DatabaseSync('webhooks.db');
+base.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000');
+base.exec(sqliteOutboxSchema());
+const bandeja = new SqliteOutbox(sqliteClient(base));
+
+base.exec('BEGIN IMMEDIATE');
+try {
+  base.prepare('INSERT INTO pedidos (id) VALUES (?)').run('pedido-1');
+  await bandeja.enqueue({
+    messageId: randomMessageId(),
+    endpointId: 'ep_42',
+    payload,
+    now: Math.floor(Date.now() / 1000),
+  });
+  base.exec('COMMIT');
+} catch (error) {
+  base.exec('ROLLBACK');
+  throw error;
+}
+```
+
+In Python, `Sqlite3Client` commits every statement; to enqueue inside a transaction there is
+`Sqlite3ConnectionClient`, which commits nothing. `isolation_level="IMMEDIATE"` makes the
+transaction ask for the write permission when it starts, instead of failing halfway if another
+process wrote in between:
+
+```python
+import sqlite3
+
+from omniwebhook import EnqueueRequest
+from omniwebhook.sqlite import Sqlite3ConnectionClient, SqliteOutbox, sqlite_outbox_schema
+
+conexion = sqlite3.connect("webhooks.db", timeout=5, isolation_level="IMMEDIATE")
+conexion.execute("PRAGMA journal_mode = WAL")
+conexion.executescript(sqlite_outbox_schema())
+
+with conexion:  # commits on exit, or rolls back if something raises
+    conexion.execute("INSERT INTO pedidos (id) VALUES (?)", ("pedido-1",))
+    SqliteOutbox(Sqlite3ConnectionClient(conexion)).enqueue(
+        EnqueueRequest(message_id=identificador, endpoint_id="ep_42", payload=payload, now=ahora)
+    )
+```
+
+To dispatch, the outbox goes with `Sqlite3Client`, which commits every statement. In Python
+there is only a synchronous variant, because `sqlite3` is not asynchronous; from asynchronous
+code the dispatch can run in a thread with `asyncio.to_thread`.
+
+In a Worker, `d1Client` adapts the D1 binding, and the table is best created in a migration with
+the SQL from `sqliteOutboxSchema()`:
+
+```ts
+import { d1Client, SqliteOutbox } from 'omniwebhook';
+
+const bandeja = new SqliteOutbox(d1Client(env.DB));
+```
+
+D1 has no interactive transactions: enqueuing cannot go in the same transaction as the change.
+Enqueue after saving the change, knowing that if the Worker is cut off right between the two the
+event does not go out.

@@ -71,7 +71,9 @@ from omniwebhook.sqlite import (
     Sqlite3Client,
     SqliteDeliveryLedger,
     SqliteIdempotencyStore,
+    SqliteOutbox,
     sqlite_ledger_schema,
+    sqlite_outbox_schema,
     sqlite_store_schema,
 )
 from omniwebhook.standard import (
@@ -144,7 +146,7 @@ class Agent:
         self._sqlite: sqlite3.Connection | None = None
         self._store: PostgresIdempotencyStore | SqliteIdempotencyStore | None = None
         self._ledger: PostgresDeliveryLedger | SqliteDeliveryLedger | None = None
-        self._outbox: PostgresOutbox | None = None
+        self._outbox: PostgresOutbox | SqliteOutbox | None = None
 
     def verify(
         self, scheme: str, secrets: list[str], now: int, request: Json, options: Json | None = None
@@ -299,6 +301,10 @@ class Agent:
         return {"closed": True}
 
     def outbox_open(self, url: str, table: str, create: bool) -> Json:
+        if url.startswith("sqlite:"):
+            client = self._open_sqlite(url, table, create, sqlite_outbox_schema(table))
+            self._outbox = SqliteOutbox(client, table=table)
+            return {"ready": True}
         self._pool = ConnectionPool(url, min_size=1, max_size=2, open=True)
         if create:
             with self._pool.connection() as connection:
@@ -308,6 +314,10 @@ class Agent:
         return {"ready": True}
 
     def outbox_reset(self, table: str) -> Json:
+        if self._sqlite is not None:
+            self._sqlite.execute(f"DELETE FROM {table}")  # noqa: S608 la tabla la elige la prueba
+            self._sqlite.commit()
+            return {"reset": True}
         assert self._pool is not None
         with self._pool.connection() as connection:
             connection.execute(f"TRUNCATE {table} RESTART IDENTITY")
@@ -338,12 +348,7 @@ class Agent:
         return {"result": self._outbox.settle(SettleRequest(**step))}
 
     def outbox_close(self, table: str, drop: bool) -> Json:
-        assert self._pool is not None
-        if drop:
-            with self._pool.connection() as connection:
-                connection.execute(f"DROP TABLE IF EXISTS {table}")
-        self._pool.close()
-        return {"closed": True}
+        return self.store_close(table, drop)
 
     def ledger_open(self, url: str, table: str, create: bool) -> Json:
         if url.startswith("sqlite:"):

@@ -12,6 +12,7 @@ Every piece that does input/output has both variants. The asynchronous one carri
 | `PostgresIdempotencyStore` | `AsyncPostgresIdempotencyStore` |
 | `FirestoreIdempotencyStore` | `AsyncFirestoreIdempotencyStore` |
 | `SqliteIdempotencyStore` | None: `sqlite3` is not asynchronous |
+| `SqliteOutbox` | None: `sqlite3` is not asynchronous |
 
 The signature schemes are the same in both cases: verifying is just computation.
 

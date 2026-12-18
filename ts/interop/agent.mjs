@@ -32,11 +32,13 @@ import {
   postgresStoreSchema,
   SqliteDeliveryLedger,
   SqliteIdempotencyStore,
+  SqliteOutbox,
   sharedTokenScheme,
   shopifyScheme,
   slackScheme,
   sqliteClient,
   sqliteLedgerSchema,
+  sqliteOutboxSchema,
   sqliteStoreSchema,
   stripeScheme,
   subscribes,
@@ -302,15 +304,20 @@ const commands = {
   },
   async outbox_open({ url, table, create }) {
     database = openDatabase(url);
+    const sqlite = database.kind === 'sqlite';
     if (create) {
       await database.exec(`DROP TABLE IF EXISTS ${table}`);
-      await database.exec(postgresOutboxSchema(table));
+      await database.exec(sqlite ? sqliteOutboxSchema(table) : postgresOutboxSchema(table));
     }
-    outbox = new PostgresOutbox(database.client, { table });
+    outbox = sqlite
+      ? new SqliteOutbox(database.client, { table })
+      : new PostgresOutbox(database.client, { table });
     return { ready: true };
   },
   async outbox_reset({ table }) {
-    await database.exec(`TRUNCATE ${table} RESTART IDENTITY`);
+    await database.exec(
+      database.kind === 'sqlite' ? `DELETE FROM ${table}` : `TRUNCATE ${table} RESTART IDENTITY`,
+    );
     return { reset: true };
   },
   async outbox_step(step) {

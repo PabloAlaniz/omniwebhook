@@ -23,6 +23,11 @@ export {
   type PostgresOutboxOptions,
   postgresOutboxSchema,
 } from './adapters/outbox/postgres';
+export {
+  SqliteOutbox,
+  type SqliteOutboxOptions,
+  sqliteOutboxSchema,
+} from './adapters/outbox/sqlite';
 export { creemScheme } from './adapters/schemes/creem';
 export { type DiscordSchemeConfig, discordScheme } from './adapters/schemes/discord';
 export { githubScheme } from './adapters/schemes/github';
