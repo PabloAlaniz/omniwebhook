@@ -24,7 +24,9 @@ export function fetchTransport(options: FetchTransportOptions = {}): HttpTranspo
           headers: request.headers,
           body: new Uint8Array(request.body),
           redirect: 'manual',
-          signal: AbortSignal.timeout(request.timeoutSeconds * 1000),
+          // `AbortSignal.timeout` pide milisegundos enteros: un plazo con decimales se redondea
+          // hacia arriba, para no cortar antes de tiempo.
+          signal: AbortSignal.timeout(Math.ceil(request.timeoutSeconds * 1000)),
         });
         await response.body?.cancel();
         return { status: response.status, retryAfter: response.headers.get('retry-after') };

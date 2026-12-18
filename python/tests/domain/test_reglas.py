@@ -3,7 +3,7 @@ import pytest
 from omniwebhook import ConfigurationError, RetryPolicy, http_status_for
 from omniwebhook.domain.delivery import AttemptOutcome, state_after
 from omniwebhook.domain.destination import inspect_destination
-from omniwebhook.domain.errors import positive_integer
+from omniwebhook.domain.errors import positive_integer, positive_number
 from omniwebhook.domain.fields import Singles, pick_singles
 from omniwebhook.domain.incoming_request import field_values
 from omniwebhook.domain.retry import retry_after_seconds
@@ -24,6 +24,17 @@ def test_positive_integer_rechaza_lo_que_no_es_un_entero_mayor_que_cero(valor: o
 
 def test_positive_integer_devuelve_el_valor() -> None:
     assert positive_integer("plazo", 7) == 7
+
+
+@pytest.mark.parametrize("valor", [0, -1, -0.5, 0.0, float("nan"), float("inf"), True, "3", None])
+def test_positive_number_rechaza_lo_que_no_es_un_numero_finito_mayor_que_cero(valor: object) -> None:
+    with pytest.raises(ConfigurationError, match="plazo tiene que ser un número finito mayor que cero"):
+        positive_number("plazo", valor)
+
+
+@pytest.mark.parametrize("valor", [2.5, 0.001, 7])
+def test_positive_number_devuelve_el_valor_con_decimales_o_sin(valor: float) -> None:
+    assert positive_number("plazo", valor) == valor
 
 
 def test_field_values_ignora_mayusculas_recorta_y_descarta_vacios() -> None:

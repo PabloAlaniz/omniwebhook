@@ -27,7 +27,7 @@ from omniwebhook.application.ports import (
 )
 from omniwebhook.domain.delivery import AttemptOutcome, classify_delivery, state_after
 from omniwebhook.domain.destination import DestinationProblem, inspect_destination, select_address
-from omniwebhook.domain.errors import ConfigurationError, positive_integer
+from omniwebhook.domain.errors import ConfigurationError, positive_integer, positive_number
 from omniwebhook.domain.ip_address import allowed_networks as _allowed_networks
 from omniwebhook.domain.message import DEFAULT_MAX_PAYLOAD_BYTES, OutgoingMessage
 from omniwebhook.domain.package_version import USER_AGENT
@@ -116,7 +116,7 @@ class _Sending:
         retry_policy: RetryPolicy | None = None,
         allow_http: bool = False,
         allowed_networks: Sequence[str] = (),
-        timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
+        timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
         content_type: str = DEFAULT_CONTENT_TYPE,
         max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
         headers: Mapping[str, str] | None = None,
@@ -128,7 +128,7 @@ class _Sending:
         self._retry_policy = retry_policy or RetryPolicy()
         self._allow_http = allow_http
         self._allowed = _allowed_networks(allowed_networks)
-        self._timeout_seconds = positive_integer("timeout_seconds", timeout_seconds)
+        self._timeout_seconds = positive_number("timeout_seconds", timeout_seconds)
         # Los nombres van en minúsculas para que una cabecera extra no conviva con la firma.
         self._base_headers = {
             **{name.lower(): value for name, value in (headers or {}).items()},
@@ -226,7 +226,7 @@ class SendWebhook(_Sending):
         retry_policy: RetryPolicy | None = None,
         allow_http: bool = False,
         allowed_networks: Sequence[str] = (),
-        timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
+        timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
         content_type: str = DEFAULT_CONTENT_TYPE,
         max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
         headers: Mapping[str, str] | None = None,
@@ -297,7 +297,7 @@ class AsyncSendWebhook(_Sending):
         retry_policy: RetryPolicy | None = None,
         allow_http: bool = False,
         allowed_networks: Sequence[str] = (),
-        timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
+        timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
         content_type: str = DEFAULT_CONTENT_TYPE,
         max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
         headers: Mapping[str, str] | None = None,

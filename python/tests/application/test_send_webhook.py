@@ -375,9 +375,17 @@ def test_rechaza_un_maximo_de_payload_invalido_al_construirse(asincronico: bool)
         Banco(asincronico, opciones={"max_payload_bytes": 0}).ejecutar()
 
 
-def test_rechaza_un_tiempo_de_espera_invalido_al_construirse(asincronico: bool) -> None:
+@pytest.mark.parametrize("espera", [0, -1, -2.5, float("nan"), float("inf"), True])
+def test_rechaza_un_tiempo_de_espera_invalido_al_construirse(asincronico: bool, espera: object) -> None:
     with pytest.raises(ConfigurationError, match="timeout_seconds"):
-        Banco(asincronico, opciones={"timeout_seconds": 0}).ejecutar()
+        Banco(asincronico, opciones={"timeout_seconds": espera}).ejecutar()
+
+
+def test_un_tiempo_de_espera_con_decimales_llega_al_transporte(asincronico: bool) -> None:
+    banco = Banco(asincronico, opciones={"timeout_seconds": 2.5})
+
+    assert banco.ejecutar().state == "delivered"
+    assert banco.enviados[0].timeout_seconds == 2.5
 
 
 def test_el_registro_en_memoria_filtra_por_mensaje_y_destino() -> None:

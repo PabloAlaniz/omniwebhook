@@ -106,3 +106,4 @@ API. On Cloudflare Workers it is worth adding the `global_fetch_strictly_public`
 
 The timeout (`timeoutSeconds`, `timeout_seconds`; 20 seconds by default) is the deadline for the
 whole attempt in every transport: a server that responds one byte at a time does not stretch it.
+It accepts decimals: with `2.5`, the attempt is cut off after two and a half seconds.

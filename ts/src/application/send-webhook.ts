@@ -1,6 +1,6 @@
 import { type AttemptOutcome, classifyDelivery, stateAfter } from '../domain/delivery';
 import { type DestinationProblem, inspectDestination, selectAddress } from '../domain/destination';
-import { ConfigurationError, positiveInteger } from '../domain/errors';
+import { ConfigurationError, positiveInteger, positiveNumber } from '../domain/errors';
 import { type AllowedNetworks, allowedNetworks } from '../domain/ip-address';
 import { DEFAULT_MAX_PAYLOAD_BYTES } from '../domain/message';
 import { USER_AGENT } from '../domain/package-version';
@@ -64,7 +64,10 @@ export interface SendWebhookDependencies {
    * bloqueado. Por defecto ninguna. Los servicios de metadatos de las nubes no se permiten nunca.
    */
   readonly allowedNetworks?: readonly string[];
-  /** El tiempo de espera del intento completo, en segundos. Por defecto, 20. */
+  /**
+   * El tiempo de espera del intento completo, en segundos. Acepta decimales, como `2.5`. Por
+   * defecto, 20.
+   */
   readonly timeoutSeconds?: number;
   /** El valor de la cabecera `content-type`. Por defecto, `application/json`. */
   readonly contentType?: string;
@@ -110,7 +113,7 @@ export class SendWebhook {
       'maxPayloadBytes',
       deps.maxPayloadBytes ?? DEFAULT_MAX_PAYLOAD_BYTES,
     );
-    this.timeoutSeconds = positiveInteger(
+    this.timeoutSeconds = positiveNumber(
       'timeoutSeconds',
       deps.timeoutSeconds ?? DEFAULT_TIMEOUT_SECONDS,
     );
