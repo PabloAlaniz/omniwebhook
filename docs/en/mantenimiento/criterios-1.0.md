@@ -62,7 +62,7 @@ There is no date. It is published when everything under "Has to be there" is tic
 
 None of this blocks it. It can be added later without breaking anyone.
 
-- Outbox on SQLite, Redis or key-value.
+- Outbox on Redis or key-value.
 - Dated rotation of secrets.
 - Event catalog in OpenAPI.
 - Signing with a key that lives in a key management service.

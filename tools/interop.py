@@ -8,9 +8,9 @@ Levanta un agente por paquete y les manda los mismos pedidos. Comprueba tres cos
 2. Ante el mismo pedido, los dos responden exactamente lo mismo. Los pedidos salen de los
    vectores de conformidad y de variaciones al azar, con una semilla fija para que una
    diferencia se pueda reproducir.
-3. Los dos comparten una misma tabla de reservas y de intentos: lo que reserva o registra
-   uno lo ve el otro. Siempre sobre un archivo SQLite y, con `OMNIWEBHOOK_PG_URL`, también
-   sobre PostgreSQL.
+3. Los dos comparten una misma tabla de reservas, de intentos y de la bandeja de salida: lo
+   que reserva, registra o encola uno lo ve el otro. Siempre sobre un archivo SQLite y, con
+   `OMNIWEBHOOK_PG_URL`, también sobre PostgreSQL.
 
 Uso: `python3 tools/interop.py [--seed N] [--rounds N]`. Antes hay que compilar el paquete
 de TypeScript (`pnpm build`). No importa ninguno de los paquetes.
@@ -796,6 +796,7 @@ def main() -> int:
             sqlite_url = f"sqlite:{Path(folder) / 'interop.db'}"
             shared_store(agents, report, sqlite_url)
             shared_ledger(agents, report, sqlite_url)
+            shared_outbox(agents, report, sqlite_url)
         url = os.environ.get("OMNIWEBHOOK_PG_URL")
         if url:
             shared_store(agents, report, url)

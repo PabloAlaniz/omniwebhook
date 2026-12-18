@@ -165,10 +165,11 @@ firma asimétrica al emitir, telemetría y, al final, documentación en inglés 
 
 - **Hecho. Bandeja de salida transaccional.** Un puerto de tres operaciones (encolar, tomar,
   cerrar) y su tabla en la especificación, compartida entre paquetes. Encolar acepta la
-  transacción de quien integra. Adaptadores: memoria y PostgreSQL.
+  transacción de quien integra. Adaptadores: memoria, PostgreSQL y SQLite, este último con la
+  [decisión 0012](../adr/0012-bandeja-sobre-sqlite.md).
 - **Hecho. Despacho de una tanda.** `DispatchDue` toma lo pendiente que ya venció, hace un
   intento por entrega y la cierra con el resultado. No trae bucle ni planificador. Ver la
-  [decisión 0009](../adr/0009-bandeja-de-salida.md). **Pendiente:** bandeja sobre SQLite.
+  [decisión 0009](../adr/0009-bandeja-de-salida.md).
 - **Pendiente. Orden y concurrencia por destino.** Un tope de entregas simultáneas por destino,
   para no tumbar a un receptor lento.
 

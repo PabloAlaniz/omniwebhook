@@ -168,10 +168,11 @@ asymmetric signature when sending, telemetry and, last, documentation in English
 
 - **Done. Transactional outbox.** A port of three operations (enqueue, claim,
   close) and its table in the specification, shared between packages. Enqueue accepts the
-  integrator's transaction. Adapters: memory and PostgreSQL.
+  integrator's transaction. Adapters: memory, PostgreSQL and SQLite, the last one with
+  [decision 0012](../adr/0012-bandeja-sobre-sqlite.md).
 - **Done. Dispatching a batch.** `DispatchDue` claims what is pending and already due, makes one
   attempt per delivery and closes it with the outcome. It brings no loop and no scheduler. See
-  [decision 0009](../adr/0009-bandeja-de-salida.md). **Pending:** outbox on SQLite.
+  [decision 0009](../adr/0009-bandeja-de-salida.md).
 - **Pending. Order and concurrency per endpoint.** A cap on simultaneous deliveries per endpoint,
   so as not to knock over a slow receiver.
 
