@@ -10,6 +10,7 @@ import {
   USER_AGENT,
 } from '../../src/index';
 import { standardScheme, standardSigner } from '../../src/standard';
+import { loadVector } from '../support/vectors';
 
 const NOW = 1_700_000_000;
 const SECRETS = ['whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE='];
@@ -40,7 +41,8 @@ function build(
       message: { id: 'msg_1', payload: PAYLOAD },
       attempt,
     });
-  return { execute, post, resolve, ledger };
+  const checkDestination = (url: string) => send.checkDestination(url);
+  return { execute, checkDestination, post, resolve, ledger };
 }
 
 function sent(post: ReturnType<typeof build>['post']): TransportRequest {
@@ -382,5 +384,73 @@ describe('SendWebhook', () => {
     ['jitterRatio', { retryPolicy: { jitterRatio: Number.NaN } }],
   ])('rechaza un %s inválido al construirse', (name, overrides) => {
     expect(() => build(overrides)).toThrow(new RegExp(name));
+  });
+});
+
+describe('SendWebhook.checkDestination', () => {
+  const resolving = (addresses: readonly string[]) =>
+    vi.fn(async (_host: string): Promise<readonly string[]> => addresses);
+
+  const urls = loadVector<{
+    name: string;
+    url: string;
+    allow_http: boolean;
+    allowed_networks: string[];
+    resolved: string[];
+    expected: { result: string };
+  }>('entregar/url');
+
+  it.each(urls.cases.map((c) => [c.name, c] as const))('vector de url: %s', async (_name, c) => {
+    const { checkDestination, post } = build({
+      allowHttp: c.allow_http,
+      allowedNetworks: c.allowed_networks,
+      resolver: { resolve: resolving(c.resolved) },
+    });
+
+    expect(await checkDestination(c.url)).toBe(c.expected.result);
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  const addresses = loadVector<{ name: string; address: string; expected: { blocked: boolean } }>(
+    'entregar/direcciones',
+  );
+
+  it.each(addresses.cases.map((c) => [c.name, c] as const))(
+    'vector de direcciones: %s',
+    async (_name, c) => {
+      const resolve = resolving([c.address]);
+      const { checkDestination } = build({ resolver: { resolve } });
+
+      expect(await checkDestination('https://hooks.ejemplo.test/entrada')).toBe(
+        c.expected.blocked ? 'blocked_address' : 'allowed',
+      );
+      expect(resolve).toHaveBeenCalledWith('hooks.ejemplo.test');
+    },
+  );
+
+  it('una dirección literal no se resuelve', async () => {
+    const resolve = resolving(['10.0.0.1']);
+    const { checkDestination } = build({ resolver: { resolve } });
+
+    expect(await checkDestination(`https://${PUBLIC}/entrada`)).toBe('allowed');
+    expect(await checkDestination('https://[::1]/entrada')).toBe('blocked_address');
+    expect(resolve).not.toHaveBeenCalled();
+  });
+
+  it('una URL que no pasa no llega a resolverse', async () => {
+    const { checkDestination, resolve } = build();
+
+    expect(await checkDestination('http://hooks.ejemplo.test/entrada')).toBe('scheme');
+    expect(resolve).not.toHaveBeenCalled();
+  });
+
+  it('si el resolver falla, propaga su error', async () => {
+    const { checkDestination } = build({
+      resolver: { resolve: () => Promise.reject(new Error('SERVFAIL')) },
+    });
+
+    await expect(checkDestination('https://hooks.ejemplo.test/entrada')).rejects.toThrow(
+      'SERVFAIL',
+    );
   });
 });

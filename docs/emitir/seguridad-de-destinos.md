@@ -14,7 +14,32 @@ comprueba:
 Después se conecta a la dirección que validó y no vuelve a resolver el nombre. Las redirecciones no
 se siguen.
 
-Conviene revisar la URL también cuando el cliente la registra, para avisarle en el momento:
+Conviene revisar el destino también cuando el cliente lo registra, para avisarle en el momento.
+`checkDestination` (`check_destination` en Python) aplica la política completa con la misma
+configuración que cada intento: el mismo resolver, el permiso para `http` y las redes permitidas.
+Una dirección IP literal no se resuelve.
+
+```ts
+const veredicto = await send.checkDestination(url);
+if (veredicto !== 'allowed') throw new Error(`URL no válida: ${veredicto}`);
+```
+
+```python
+veredicto = send.check_destination(url)  # con create_async_sender: await send.check_destination(url)
+if veredicto != "allowed":
+    raise ValueError(f"URL no válida: {veredicto}")
+```
+
+Devuelve `allowed` o el motivo del rechazo, uno de los de la sección 8.1 de la
+[especificación](../../spec/SPEC.md): `invalid_url`, `scheme`, `credentials`, `unresolved` o
+`blocked_address`. Si el resolver falla, no hay veredicto: la llamada
+lanza el error del resolver, y lo razonable es pedirle al cliente que pruebe de nuevo.
+
+Que una URL pase al registrarla no la deja aprobada para siempre: el DNS del nombre lo controla su
+dueño y puede cambiar después, por ejemplo para apuntar a una dirección interna. Por eso cada
+intento vuelve a resolver, vuelve a revisar las direcciones y se conecta a la que validó.
+
+Para revisar sólo la URL, sin resolver nada, está `inspectDestination`:
 
 ```ts
 import { inspectDestination } from 'omniwebhook';
@@ -31,8 +56,7 @@ if isinstance(revisada, str):
     raise ValueError(f"URL no válida: {revisada}")
 ```
 
-Esa revisión mira sólo la URL. La de las direcciones se hace en cada intento, porque un nombre
-puede cambiar de dirección después de registrado.
+Esa revisión mira sólo la URL: la forma, el esquema y las credenciales.
 
 Un nombre con caracteres fuera de ASCII tiene que venir en su forma ASCII (`xn--…`).
 

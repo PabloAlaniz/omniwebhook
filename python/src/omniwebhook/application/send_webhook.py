@@ -26,7 +26,14 @@ from omniwebhook.application.ports import (
     TransportResponse,
 )
 from omniwebhook.domain.delivery import AttemptOutcome, classify_delivery, state_after
-from omniwebhook.domain.destination import DestinationProblem, inspect_destination, select_address
+from omniwebhook.domain.destination import (
+    DestinationProblem,
+    DestinationVerdict,
+    InspectedDestination,
+    UrlProblem,
+    inspect_destination,
+    select_address,
+)
 from omniwebhook.domain.errors import ConfigurationError, positive_integer, positive_number
 from omniwebhook.domain.ip_address import allowed_networks as _allowed_networks
 from omniwebhook.domain.message import DEFAULT_MAX_PAYLOAD_BYTES, OutgoingMessage
@@ -144,6 +151,13 @@ class _Sending:
             msg = f"el payload supera el máximo de {self._max_payload_bytes} bytes: no se envía"
             raise ConfigurationError(msg)
 
+    def _inspect(self, url: str) -> InspectedDestination | UrlProblem:
+        return inspect_destination(url, allow_http=self._allow_http)
+
+    def _verdict(self, addresses: Sequence[str]) -> DestinationVerdict:
+        selected = select_address(addresses, self._allowed)
+        return selected if isinstance(selected, str) else "allowed"
+
     def _plan(self, delivery: Delivery, at: int) -> _Planned | _Attempted:
         signing = self._signer.sign(
             OutgoingMessage(
@@ -157,7 +171,7 @@ class _Sending:
             msg = f"no se puede firmar el mensaje: {signing.outcome}"
             raise ConfigurationError(msg)
 
-        inspected = inspect_destination(delivery.endpoint.url, allow_http=self._allow_http)
+        inspected = self._inspect(delivery.endpoint.url)
         if isinstance(inspected, str):
             return _blocked(inspected)
         return _Planned(
@@ -258,6 +272,25 @@ class SendWebhook(_Sending):
         self._ledger.record(record)
         return record
 
+    def check_destination(self, url: str) -> DestinationVerdict:
+        """Revisa un destino con la política de URLs completa (sección 8.1), sin enviar nada.
+
+        Usa lo mismo que cada intento: este resolvedor, `allow_http` y `allowed_networks`. Una IP
+        literal no se resuelve. Devuelve `"allowed"` o el motivo del rechazo, como `"scheme"` o
+        `"blocked_address"`.
+
+        Sirve para rechazar una URL cuando se registra. No reemplaza la revisión de cada intento:
+        el nombre puede resolver a otra dirección más adelante.
+
+        Si el resolvedor lanza, la excepción se propaga: un fallo de resolución no es un veredicto.
+        """
+        inspected = self._inspect(url)
+        if isinstance(inspected, str):
+            return inspected
+        if inspected.literal_address is not None:
+            return self._verdict([inspected.literal_address])
+        return self._verdict(self._resolver.resolve(inspected.host))
+
     def _attempt(self, delivery: Delivery, at: int) -> _Attempted:
         plan = self._plan(delivery, at)
         if isinstance(plan, _Attempted):
@@ -328,6 +361,18 @@ class AsyncSendWebhook(_Sending):
         record = self._conclude(delivery, at, self._timer.now_ms() - started_ms, attempted)
         await self._ledger.record(record)
         return record
+
+    async def check_destination(self, url: str) -> DestinationVerdict:
+        """La variante asincrónica de `SendWebhook.check_destination`: lo mismo, con este resolvedor.
+
+        Si el resolvedor lanza, la excepción se propaga: un fallo de resolución no es un veredicto.
+        """
+        inspected = self._inspect(url)
+        if isinstance(inspected, str):
+            return inspected
+        if inspected.literal_address is not None:
+            return self._verdict([inspected.literal_address])
+        return self._verdict(await self._resolver.resolve(inspected.host))
 
     async def _attempt(self, delivery: Delivery, at: int) -> _Attempted:
         plan = self._plan(delivery, at)

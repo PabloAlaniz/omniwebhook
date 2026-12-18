@@ -1,5 +1,10 @@
 import { type AttemptOutcome, classifyDelivery, stateAfter } from '../domain/delivery';
-import { type DestinationProblem, inspectDestination, selectAddress } from '../domain/destination';
+import {
+  type DestinationProblem,
+  type DestinationVerdict,
+  inspectDestination,
+  selectAddress,
+} from '../domain/destination';
 import { ConfigurationError, positiveInteger, positiveNumber } from '../domain/errors';
 import { type AllowedNetworks, allowedNetworks } from '../domain/ip-address';
 import { DEFAULT_MAX_PAYLOAD_BYTES } from '../domain/message';
@@ -171,6 +176,28 @@ export class SendWebhook {
     };
     await ledger.record(record);
     return record;
+  }
+
+  /**
+   * Revisa un destino con la política de URLs completa (sección 8.1), sin enviar nada. Usa lo
+   * mismo que cada intento: este `resolver`, `allowHttp` y `allowedNetworks`. Una IP literal no se
+   * resuelve. Devuelve `allowed` o el motivo del rechazo, como `scheme` o `blocked_address`.
+   *
+   * Sirve para rechazar una URL cuando se registra. No reemplaza la revisión de cada intento: el
+   * nombre puede resolver a otra dirección más adelante.
+   *
+   * Si el resolver falla, la promesa se rechaza con su error: un fallo de resolución no es un
+   * veredicto.
+   */
+  async checkDestination(url: string): Promise<DestinationVerdict> {
+    const inspected = inspectDestination(url, { allowHttp: this.deps.allowHttp === true });
+    if (typeof inspected === 'string') return inspected;
+    const addresses =
+      inspected.literalAddress === null
+        ? await this.deps.resolver.resolve(inspected.host)
+        : [inspected.literalAddress];
+    const selected = selectAddress(addresses, this.allowed);
+    return typeof selected === 'string' ? selected : 'allowed';
   }
 
   private async attempt({ endpoint, message }: Delivery, at: number): Promise<Attempted> {

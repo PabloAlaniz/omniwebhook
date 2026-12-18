@@ -15,7 +15,32 @@ checks:
 It then connects to the address it validated and does not resolve the name again. Redirects are
 not followed.
 
-It is worth checking the URL also when the customer registers it, to tell them right away:
+It is worth checking the destination also when the customer registers it, to tell them right
+away. `checkDestination` (`check_destination` in Python) applies the whole policy with the same
+configuration as every attempt: the same resolver, the permission for `http` and the allowed
+networks. A literal IP address is not resolved.
+
+```ts
+const veredicto = await send.checkDestination(url);
+if (veredicto !== 'allowed') throw new Error(`URL no válida: ${veredicto}`);
+```
+
+```python
+veredicto = send.check_destination(url)  # con create_async_sender: await send.check_destination(url)
+if veredicto != "allowed":
+    raise ValueError(f"URL no válida: {veredicto}")
+```
+
+It returns `allowed` or the reason for the rejection, one of those in section 8.1 of the
+[specification](../../../spec/SPEC.en.md): `invalid_url`, `scheme`, `credentials`, `unresolved` or
+`blocked_address`. If the resolver fails there is no verdict: the
+call throws the resolver's error, and the sensible thing is to ask the customer to try again.
+
+A URL that passes at registration is not approved forever: the name's DNS is controlled by its
+owner and can change later, for instance to point to an internal address. That is why every
+attempt resolves again, checks the addresses again and connects to the one it validated.
+
+To check only the URL, without resolving anything, there is `inspectDestination`:
 
 ```ts
 import { inspectDestination } from 'omniwebhook';
@@ -32,8 +57,7 @@ if isinstance(revisada, str):
     raise ValueError(f"URL no válida: {revisada}")
 ```
 
-That check looks only at the URL. The check on the addresses is done on each attempt, because a
-name can change address after it is registered.
+That check looks only at the URL: its shape, its scheme and its credentials.
 
 A name with characters outside ASCII has to come in its ASCII form (`xn--…`).
 
