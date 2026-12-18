@@ -361,8 +361,19 @@ describe('SendWebhook', () => {
     await expect(execute(attempt)).rejects.toThrow(/attempt/);
   });
 
+  it('un tiempo de espera con decimales llega al transporte', async () => {
+    const { execute, post } = build({ timeoutSeconds: 2.5 });
+
+    expect((await execute()).state).toBe('delivered');
+    expect(sent(post).timeoutSeconds).toBe(2.5);
+  });
+
   it.each([
     ['timeoutSeconds', { timeoutSeconds: 0 }],
+    ['timeoutSeconds', { timeoutSeconds: -2.5 }],
+    ['timeoutSeconds', { timeoutSeconds: Number.NaN }],
+    ['timeoutSeconds', { timeoutSeconds: Number.POSITIVE_INFINITY }],
+    ['timeoutSeconds', { timeoutSeconds: true as unknown as number }],
     ['maxPayloadBytes', { maxPayloadBytes: 0 }],
     ['schedule', { retryPolicy: { schedule: [5, -1] } }],
     ['schedule', { retryPolicy: { schedule: [1.5] } }],

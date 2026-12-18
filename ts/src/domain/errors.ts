@@ -17,3 +17,14 @@ export function positiveInteger(name: string, value: number): number {
   }
   return value;
 }
+
+/**
+ * Devuelve `value` si es un número finito mayor que cero, con decimales o sin; si no, lanza
+ * `ConfigurationError`.
+ */
+export function positiveNumber(name: string, value: number): number {
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new ConfigurationError(`${name} tiene que ser un número finito mayor que cero`);
+  }
+  return value;
+}

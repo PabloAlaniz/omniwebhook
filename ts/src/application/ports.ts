@@ -150,7 +150,7 @@ export interface TransportRequest {
   readonly headers: Readonly<Record<string, string>>;
   /** El cuerpo, byte a byte como se firmó. */
   readonly body: Uint8Array;
-  /** El tiempo de espera del intento completo, en segundos. */
+  /** El tiempo de espera del intento completo, en segundos. Puede tener decimales, como `2.5`. */
   readonly timeoutSeconds: number;
 }
 

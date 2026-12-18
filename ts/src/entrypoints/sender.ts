@@ -30,8 +30,8 @@ export interface SenderOptions
  * El transporte sobre la API Fetch no puede fijar la dirección validada: donde haya sockets
  * conviene `createNodeSender`.
  *
- * Lanza `ConfigurationError` si `timeoutSeconds` o `maxPayloadBytes` no es un entero mayor que
- * cero, si `retryPolicy` no es válida o si alguna de las `allowedNetworks` no tiene la forma de
+ * Lanza `ConfigurationError` si `timeoutSeconds` no es un número finito mayor que cero, si
+ * `maxPayloadBytes` no es un entero mayor que cero, si `retryPolicy` no es válida o si alguna de las `allowedNetworks` no tiene la forma de
  * la sección 8.1.
  *
  * @example

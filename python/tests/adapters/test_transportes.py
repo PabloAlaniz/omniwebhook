@@ -54,7 +54,7 @@ def local() -> Iterator[Servidor]:
         yield estado
 
 
-def _pedido(url: str, *, espera: int = 5, address: str = "127.0.0.1") -> TransportRequest:
+def _pedido(url: str, *, espera: float = 5, address: str = "127.0.0.1") -> TransportRequest:
     return TransportRequest(
         url=url,
         address=address,
@@ -105,6 +105,15 @@ def test_si_el_servidor_tarda_de_mas_es_un_tiempo_de_espera_agotado(
     respuesta = fabrica(None)(_pedido(f"http://hooks.ejemplo.invalid:{local.port}/lento", espera=1))
 
     assert respuesta == TransportFailure("timeout")
+
+
+def test_un_plazo_con_decimales_corta_a_tiempo(fabrica: Fabrica, local: Servidor) -> None:
+    inicio = time.monotonic()
+
+    respuesta = fabrica(None)(_pedido(f"http://hooks.ejemplo.invalid:{local.port}/lento", espera=0.5))
+
+    assert respuesta == TransportFailure("timeout")
+    assert time.monotonic() - inicio < 1.4
 
 
 def test_el_plazo_es_del_intento_completo_aunque_el_servidor_gotee(fabrica: Fabrica, local: Servidor) -> None:

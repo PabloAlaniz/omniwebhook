@@ -103,3 +103,4 @@ que impide que `fetch` llegue a direcciones internas.
 
 El tiempo de espera (`timeoutSeconds`, `timeout_seconds`; 20 segundos por defecto) es el plazo del
 intento completo en todos los transportes: un servidor que responde de a un byte no lo estira.
+Acepta decimales: con `2.5`, el intento se corta a los dos segundos y medio.

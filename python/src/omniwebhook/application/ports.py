@@ -165,7 +165,8 @@ class TransportRequest:
       nombre otra vez (sección 8.1).
     - `headers`: las cabeceras a enviar, con las de la firma incluidas.
     - `body`: el cuerpo, byte a byte como se firmó.
-    - `timeout_seconds`: el plazo del intento completo, en segundos (sección 8.2).
+    - `timeout_seconds`: el plazo del intento completo, en segundos (sección 8.2). Puede tener
+      decimales, como `2.5`.
     """
 
     url: str
@@ -173,7 +174,7 @@ class TransportRequest:
     """La dirección ya validada a la que hay que conectarse."""
     headers: Mapping[str, str]
     body: bytes
-    timeout_seconds: int
+    timeout_seconds: float
 
 
 @dataclass(frozen=True, slots=True)

@@ -58,6 +58,21 @@ describe('fetchTransport', () => {
     expect(result).toEqual({ failure });
   });
 
+  it.each([
+    [2.5, 2500],
+    [0.0015, 2],
+  ])('un plazo de %s segundos se pide en %s milisegundos enteros', async (seconds, ms) => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+
+    await fetchTransport({ fetch: async () => new Response(null, { status: 204 }) }).post({
+      ...base,
+      timeoutSeconds: seconds,
+    });
+
+    expect(timeout).toHaveBeenCalledWith(ms);
+    timeout.mockRestore();
+  });
+
   it('algo lanzado que no es un Error es un error de red', async () => {
     const result = await fetchTransport({ fetch: () => Promise.reject('cadena') }).post(base);
 

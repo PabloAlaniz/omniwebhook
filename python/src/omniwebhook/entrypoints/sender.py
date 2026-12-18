@@ -44,7 +44,7 @@ def create_sender(
     retry_policy: RetryPolicy | None = None,
     allow_http: bool = False,
     allowed_networks: Sequence[str] = (),
-    timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
+    timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
     content_type: str = DEFAULT_CONTENT_TYPE,
     max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
     headers: Mapping[str, str] | None = None,
@@ -56,8 +56,9 @@ def create_sender(
     programa el reintento: cuando llegue `next_at`, quien integra llama de nuevo con `attempt + 1`,
     o le deja eso a la bandeja de salida (`create_dispatcher`).
 
-    Lanza `ConfigurationError` si `timeout_seconds` o `max_payload_bytes` no son enteros mayores que
-    cero, o si alguna de `allowed_networks` no es una red válida. `execute` también lo lanza, sin
+    Lanza `ConfigurationError` si `timeout_seconds` no es un número finito mayor que cero, si
+    `max_payload_bytes` no es un entero mayor que cero, o si alguna de `allowed_networks` no es una
+    red válida. `execute` también lo lanza, sin
     registrar nada, si el payload supera `max_payload_bytes`, si `attempt` no es un entero mayor que
     cero o si el mensaje no se puede firmar.
 
@@ -78,7 +79,7 @@ def create_sender(
       rango bloqueado, como `10.0.0.0/8` (sección 8.1). Las direcciones de los servicios de
       metadatos de las nubes nunca se permiten. Por defecto, ninguna.
     - `timeout_seconds`: el plazo del intento completo, en segundos, desde que se empieza a conectar
-      hasta tener el estado de la respuesta. Por defecto, 20.
+      hasta tener el estado de la respuesta. Acepta decimales, como `2.5`. Por defecto, 20.
     - `content_type`: la cabecera `content-type` de cada intento. Por defecto, `application/json`.
     - `max_payload_bytes`: el tamaño máximo del payload, en bytes. Por defecto, 262144 (256 KiB).
     - `headers`: cabeceras extra para cada intento. No reemplazan las de la firma, `content-type` ni
@@ -114,7 +115,7 @@ def create_async_sender(
     retry_policy: RetryPolicy | None = None,
     allow_http: bool = False,
     allowed_networks: Sequence[str] = (),
-    timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
+    timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
     content_type: str = DEFAULT_CONTENT_TYPE,
     max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
     headers: Mapping[str, str] | None = None,
