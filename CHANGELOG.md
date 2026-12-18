@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0](https://github.com/PabloAlaniz/omniwebhook/compare/v0.5.0...v0.6.0) (2026-12-18)
+
+
+### Features
+
+* bandeja de salida sobre SQLite ([#43](https://github.com/PabloAlaniz/omniwebhook/issues/43)) ([3da91f2](https://github.com/PabloAlaniz/omniwebhook/commit/3da91f2a85ed155d1204689a28b70ae63b21bf44))
+* el registro guarda por qué un intento no tuvo respuesta ([#42](https://github.com/PabloAlaniz/omniwebhook/issues/42)) ([92bd0ed](https://github.com/PabloAlaniz/omniwebhook/commit/92bd0edff0e3af4c0e0a6797ee730daf24e365e1))
+* el tiempo de espera del envío acepta decimales ([#47](https://github.com/PabloAlaniz/omniwebhook/issues/47)) ([29bf4cf](https://github.com/PabloAlaniz/omniwebhook/commit/29bf4cf8d5e837b946ea93e9e96f6abfc80c6863))
+* el user-agent del envío se puede reemplazar con su propia opción ([#50](https://github.com/PabloAlaniz/omniwebhook/issues/50)) ([be2e66f](https://github.com/PabloAlaniz/omniwebhook/commit/be2e66f7675e1d413eff4a048a421fd4a6319c16))
+* revisar un destino con la política completa del emisor ([#48](https://github.com/PabloAlaniz/omniwebhook/issues/48)) ([3190921](https://github.com/PabloAlaniz/omniwebhook/commit/3190921d4bfcd50f5cc85e0d71a4da78b2aaab37))
+* un firmante por destino, que llega desde el directorio ([#49](https://github.com/PabloAlaniz/omniwebhook/issues/49)) ([a399553](https://github.com/PabloAlaniz/omniwebhook/commit/a399553e161c19d2ded92561e64d64b6f4204d95))
+
 ## [0.5.0](https://github.com/PabloAlaniz/omniwebhook/compare/v0.4.0...v0.5.0) (2026-11-25)
 
 
