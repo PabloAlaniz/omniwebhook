@@ -37,6 +37,11 @@ times in a row and has gone 5 days without a single delivery. Both conditions ar
 failures in a short while are an outage that recovers. They are changed with
 `policy: { windowSeconds, minFailures }` (`health_policy=HealthPolicy(...)`).
 
+That is why a receiver that responds 401 or 404 because of a mistake in its deploy takes days to
+come up for disabling, and meanwhile its deliveries are closed as `rejected` without being
+retried. How to notice it sooner and resend what was lost is in
+[a receiver broken by a deploy](estados-y-reintentos.md#a-receiver-broken-by-a-deploy).
+
 **The package reports, it does not disable.** Storing that state and notifying the endpoint's
 owner is up to you. As long as `resolve` keeps returning the endpoint, deliveries to it continue;
 when it returns `null` (`None`), its pending deliveries are cancelled.
