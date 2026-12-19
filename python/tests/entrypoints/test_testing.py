@@ -25,11 +25,12 @@ from omniwebhook.standard import (
 )
 from omniwebhook.testing import SignedScheme, signed_request, tampered
 from tests.support.dobles import RelojFijo
+from tests.support.secretos import secreto_estandar
 
 AHORA = 1_700_000_000
 RELOJ = RelojFijo(AHORA)
 TEXTO = "secreto-sintetico"
-ESTANDAR = "whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE="
+ESTANDAR = secreto_estandar()
 CUERPO = '{"id":"evt_1","event_id":"Ev1","ñ":true}'
 
 Fila = tuple[SignedScheme, Verifier, dict[str, Any], str]

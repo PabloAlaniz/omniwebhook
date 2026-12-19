@@ -34,10 +34,11 @@ from omniwebhook.domain.destination import InspectedDestination, inspect_destina
 from omniwebhook.domain.signature_pairs import parse_pairs
 from omniwebhook.standard import standard_scheme, standard_signer
 from tests.support.dobles import RelojFijo
+from tests.support.secretos import secreto_estandar
 
 AHORA = 1_700_000_000
 RELOJ = RelojFijo(AHORA)
-SECRETO = "whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE="
+SECRETO = secreto_estandar()
 RESULTADOS = {"ok", "unconfigured", "missing", "ambiguous", "malformed", "invalid", "stale"}
 
 ESQUEMAS: dict[str, Verifier] = {

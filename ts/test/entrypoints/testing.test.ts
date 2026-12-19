@@ -25,11 +25,12 @@ import {
   tampered,
   toFetchRequest,
 } from '../../src/testing';
+import { standardSecret } from '../support/secrets';
 
 const NOW = 1_700_000_000;
 const clock = { now: () => NOW };
 const TEXT = 'secreto-sintetico';
-const STANDARD = 'whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE=';
+const STANDARD = standardSecret();
 const BODY = '{"id":"evt_1","event_id":"Ev1","ñ":true}';
 
 type Row = readonly [SignedScheme, Verifier, Partial<SignedRequestOptions>, string];

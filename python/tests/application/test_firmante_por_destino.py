@@ -1,7 +1,6 @@
 """Un destino puede traer su propio firmante (sección 7 y decisión 0013)."""
 
 import asyncio
-import base64
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -41,14 +40,15 @@ from omniwebhook.standard import (
     standard_signer,
 )
 from tests.support.dobles import AzarFijo, Cronometro, RelojFijo, TokensFijos
+from tests.support.secretos import secreto_estandar
 
 AHORA = 1_700_000_000
 CUERPO = b'{"type":"pedido.creado"}'
 URL = "https://hooks.ejemplo.test/entrada"
-DEL_EMISOR = "whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE="
+DEL_EMISOR = secreto_estandar()
 # Secretos sintéticos, armados acá para que no parezcan secretos reales en el código.
-ACTUAL = "whsec_" + base64.b64encode(b"cliente-1-secreto-actual-sintetico").decode()
-ANTERIOR = "whsec_" + base64.b64encode(b"cliente-1-secreto-anterior-sintetico").decode()
+ACTUAL = secreto_estandar("cliente-1-secreto-actual-sintetico")
+ANTERIOR = secreto_estandar("cliente-1-secreto-anterior-sintetico")
 
 
 @pytest.fixture(params=[False, True], ids=["sincrónico", "asincrónico"])

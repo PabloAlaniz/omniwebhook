@@ -23,9 +23,10 @@ import {
 } from '../../src/index';
 import { otelDeliveryLedger, otelReceptionObserver, otelTransport } from '../../src/otel';
 import { standardSigner } from '../../src/standard';
+import { standardSecret } from '../support/secrets';
 
 const NOW = 1_700_000_000;
-const SECRET = 'whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE=';
+const SECRET = standardSecret();
 
 beforeAll(() => {
   propagation.setGlobalPropagator(new W3CTraceContextPropagator());

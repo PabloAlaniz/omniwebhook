@@ -1,4 +1,3 @@
-import base64
 import time
 from collections.abc import Sequence
 
@@ -36,9 +35,10 @@ from omniwebhook.adapters.clock import MonotonicTimer, SystemClock
 from omniwebhook.adapters.tokens import SystemRandom, random_message_id, random_tokens
 from omniwebhook.standard import standard_scheme, standard_signer
 from omniwebhook.starlette import to_incoming_request, to_response
+from tests.support.secretos import secreto_estandar
 from tests.support.servidor import servidor
 
-SECRETOS = ["whsec_" + base64.b64encode(b"omniwebhook-secreto-sintetico-01").decode()]
+SECRETOS = [secreto_estandar()]
 CUERPO = b'{"type":"pedido.creado"}'
 
 

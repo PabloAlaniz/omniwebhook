@@ -8,6 +8,7 @@ import {
   standardScheme,
   standardSigner,
 } from '../../src/standard';
+import { standardSecret } from '../support/secrets';
 import { loadVector } from '../support/vectors';
 
 interface SignCase {
@@ -36,7 +37,7 @@ describe('vectores de firmar/standard', () => {
   });
 
   it('lo que se firma se verifica con el mismo secreto', async () => {
-    const secrets = ['whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE='];
+    const secrets = [standardSecret()];
     const payload = new TextEncoder().encode('{"hola":"mundo"}');
 
     const signed = await standardSigner({ secrets }).sign({
@@ -131,7 +132,7 @@ describe('las claves del formato estándar', () => {
 });
 
 describe('combinedSigner', () => {
-  const SECRET = 'whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE=';
+  const SECRET = standardSecret();
   const payload = new TextEncoder().encode('{"hola":"mundo"}');
   const message = { id: 'msg_1', timestamp: 1000, payload, endpointId: 'ep_1' };
   const clock = { now: () => 1000 };

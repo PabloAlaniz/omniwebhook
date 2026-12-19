@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { type CliIo, runCli } from '../../src/cli';
+import { standardSecret } from '../support/secrets';
 
 const SECRET = 'secreto-sintetico';
 const BODY = '{"id":"evt_1","ñ":true}';
@@ -76,7 +77,7 @@ describe('la línea de comandos', () => {
     ['shopify', 'FIRMA', []],
     ['hmac-body', 'FIRMA', ['--header', 'x-firma', '--prefix', 'v1=', '--encoding', 'base64']],
   ])('%s: firma y verifica', async (scheme, variable, extra) => {
-    const env = { FIRMA: SECRET, ESTANDAR: 'whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE=' };
+    const env = { FIRMA: SECRET, ESTANDAR: standardSecret() };
     const common = ['--scheme', scheme, '--secret-env', variable, ...extra];
     const signing = io({ env });
     expect(await runCli(['sign', ...common, '--body', 'cuerpo.json'], signing.io)).toBe(0);

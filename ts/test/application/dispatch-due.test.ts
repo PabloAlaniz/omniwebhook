@@ -12,6 +12,7 @@ import {
 } from '../../src/index';
 import { standardSigner } from '../../src/standard';
 import { describeOutbox } from '../contracts/outbox';
+import { standardSecret } from '../support/secrets';
 
 describeOutbox('MemoryOutbox', () => new MemoryOutbox());
 
@@ -342,7 +343,7 @@ describe('DispatchDue', () => {
       outbox,
       endpoints: { resolve: async () => ({ url: 'https://hooks.ejemplo.test/entrada' }) },
       sender: new SendWebhook({
-        signer: standardSigner({ secrets: ['whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE='] }),
+        signer: standardSigner({ secrets: [standardSecret()] }),
         transport: { post },
         resolver: { resolve: async () => ['93.184.216.34'] },
         ledger,
