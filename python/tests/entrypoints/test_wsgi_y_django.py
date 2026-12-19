@@ -1,4 +1,3 @@
-import base64
 import io
 from collections.abc import Iterable
 from typing import Any
@@ -23,8 +22,9 @@ from omniwebhook import (
 from omniwebhook.adapters.clock import SystemClock
 from omniwebhook.django import to_incoming_request, to_response
 from omniwebhook.standard import standard_scheme, standard_signer
+from tests.support.secretos import secreto_estandar
 
-SECRETOS = ["whsec_" + base64.b64encode(b"omniwebhook-secreto-sintetico-01").decode()]
+SECRETOS = [secreto_estandar()]
 CUERPO = b'{"type":"pedido.creado"}'
 
 if not settings.configured:

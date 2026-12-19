@@ -31,9 +31,10 @@ from omniwebhook.standard import (
     standard_signer,
 )
 from tests.support.dobles import RelojFijo
+from tests.support.secretos import secreto_estandar
 
 SECRETO = "secreto-sintetico-uno"
-SECRETO_ESTANDAR = "whsec_" + base64.b64encode(b"omniwebhook-secreto-sintetico-01").decode()
+SECRETO_ESTANDAR = secreto_estandar()
 
 
 @pytest.mark.parametrize("tolerancia", [0, -5, 1.5, True])

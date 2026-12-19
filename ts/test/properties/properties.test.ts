@@ -18,13 +18,14 @@ import {
   type Verifier,
 } from '../../src/index';
 import { standardScheme, standardSigner } from '../../src/standard';
+import { standardSecret } from '../support/secrets';
 
 // Lo que interpreta entrada ajena no puede lanzar: cualquier cosa que llegue termina en uno
 // de los resultados definidos. Los vectores cubren los casos pensados; esto, los que no.
 
 const NOW = 1_700_000_000;
 const clock = { now: () => NOW };
-const SECRET = 'whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE=';
+const SECRET = standardSecret();
 const OUTCOMES = ['ok', 'unconfigured', 'missing', 'ambiguous', 'malformed', 'invalid', 'stale'];
 
 const SCHEMES: ReadonlyArray<readonly [string, Verifier]> = [

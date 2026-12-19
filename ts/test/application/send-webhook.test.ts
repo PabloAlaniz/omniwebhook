@@ -10,10 +10,11 @@ import {
   USER_AGENT,
 } from '../../src/index';
 import { standardScheme, standardSigner } from '../../src/standard';
+import { standardSecret } from '../support/secrets';
 import { loadVector } from '../support/vectors';
 
 const NOW = 1_700_000_000;
-const SECRETS = ['whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE='];
+const SECRETS = [standardSecret()];
 const PAYLOAD = new TextEncoder().encode('{"type":"pedido.creado"}');
 const PUBLIC = '93.184.216.34';
 

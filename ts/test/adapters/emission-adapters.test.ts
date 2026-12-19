@@ -10,9 +10,10 @@ import {
 } from '../../src/index';
 import { createNodeSender, nodeDnsResolver, nodeTransport } from '../../src/node';
 import { standardSigner } from '../../src/standard';
+import { standardSecret } from '../support/secrets';
 
 const BODY = new TextEncoder().encode('{"hola":"mundo"}');
-const SECRETS = ['whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE='];
+const SECRETS = [standardSecret()];
 
 describe('fetchTransport', () => {
   const base = {

@@ -26,7 +26,8 @@ import {
   standardSigner,
 } from '../../dist/standard.js';
 
-const SECRET = 'whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE=';
+// Armado al correr: ningún secreto queda escrito con la forma de uno real
+const SECRET = `whsec_${btoa('omniwebhook-secreto-sintetico-01')}`;
 const URL_DESTINO = 'https://hooks.ejemplo.test/entrada';
 
 function check(what, actual, expected) {

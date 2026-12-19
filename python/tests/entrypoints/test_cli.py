@@ -8,10 +8,11 @@ from pathlib import Path
 import pytest
 
 from omniwebhook.cli import CliIo, run_cli
+from tests.support.secretos import secreto_estandar
 from tests.support.servidor import servidor
 
 SECRETO = "secreto-sintetico"
-ESTANDAR = "whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE="
+ESTANDAR = secreto_estandar()
 CUERPO = '{"id":"evt_1","ñ":true}'
 FIRMAR = ["--scheme", "stripe", "--secret-env", "FIRMA", "--body", "cuerpo.json"]
 VERIFICAR = ["verify", "--scheme", "stripe", "--secret-env", "FIRMA", "--request"]

@@ -14,11 +14,12 @@ from omniwebhook.standard import (
     standard_signer,
 )
 from tests.support.dobles import RelojFijo
+from tests.support.secretos import secreto_estandar
 from tests.support.vectors import Caso, casos, nombre
 
 CASOS = casos("firmar/standard-v2a")
 FIRMADOS = [caso for caso in CASOS if "headers" in caso["expected"]]
-SECRETO = "whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE="
+SECRETO = secreto_estandar()
 
 
 def _mensaje(caso: Caso) -> OutgoingMessage:

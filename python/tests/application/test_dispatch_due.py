@@ -32,6 +32,7 @@ from omniwebhook import (
 )
 from omniwebhook.standard import native_signer, standard_signer
 from tests.contracts.outbox import CASOS_DE_BANDEJA, reproducir_bandeja, reproducir_bandeja_async
+from tests.support.secretos import secreto_estandar
 from tests.support.vectors import Caso, nombre
 
 AHORA = 1_700_000_000
@@ -301,7 +302,7 @@ class _Destinos:
 
 def test_de_punta_a_punta_lo_encolado_se_firma_se_envia_y_queda_registrado() -> None:
     bandeja, registro, transporte = MemoryOutbox(), MemoryDeliveryLedger(), _Transporte()
-    secreto = "whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE="
+    secreto = secreto_estandar()
     despacho = create_dispatcher(
         outbox=bandeja,
         endpoints=_Destinos(),

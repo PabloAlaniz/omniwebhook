@@ -16,16 +16,17 @@ import {
   standardScheme,
   standardSigner,
 } from '../../src/standard';
+import { standardSecret } from '../support/secrets';
 
 // Un destino puede traer su propio firmante (sección 7 y decisión 0013).
 
 const NOW = 1_700_000_000;
 const PAYLOAD = new TextEncoder().encode('{"type":"pedido.creado"}');
 const URL = 'https://hooks.ejemplo.test/entrada';
-const SENDER_SECRET = 'whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE=';
+const SENDER_SECRET = standardSecret();
 // Secretos sintéticos, armados acá para que no parezcan secretos reales en el código.
-const CURRENT = `whsec_${btoa('cliente-1-secreto-actual-sintetico')}`;
-const PREVIOUS = `whsec_${btoa('cliente-1-secreto-anterior-sintetico')}`;
+const CURRENT = standardSecret('cliente-1-secreto-actual-sintetico');
+const PREVIOUS = standardSecret('cliente-1-secreto-anterior-sintetico');
 
 function build() {
   const ledger = new MemoryDeliveryLedger();

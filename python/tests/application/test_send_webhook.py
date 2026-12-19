@@ -28,10 +28,11 @@ from omniwebhook import (
 )
 from omniwebhook.standard import standard_scheme, standard_signer
 from tests.support.dobles import AzarFijo, Cronometro, RelojFijo
+from tests.support.secretos import secreto_estandar
 from tests.support.vectors import Caso, casos, nombre
 
 AHORA = 1_700_000_000
-SECRETOS = ["whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE="]
+SECRETOS = [secreto_estandar()]
 CUERPO = b'{"type":"pedido.creado"}'
 PUBLICA = "93.184.216.34"
 URL = "https://hooks.ejemplo.test/entrada"

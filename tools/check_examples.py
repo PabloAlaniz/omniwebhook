@@ -10,6 +10,7 @@ Uso: `python3 tools/check_examples.py`. Necesita `pnpm install`, `pnpm build` y 
 
 from __future__ import annotations
 
+import base64
 import os
 import shutil
 import socket
@@ -101,7 +102,7 @@ def check_outbox() -> list[str]:
     """Encola en una transacción y despacha contra el receptor de Starlette, con el formato estándar."""
     url = os.environ["OMNIWEBHOOK_PG_URL"]
     port = free_port()
-    secret = "whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE="  # sintético
+    secret = "whsec_" + base64.b64encode(b"omniwebhook-secreto-sintetico-01").decode()  # sintético
     env = {**os.environ, "PORT": str(port)}
     receiver = subprocess.Popen(  # noqa: S603
         [*PYTHON, "-c", RECEIVER, secret],
