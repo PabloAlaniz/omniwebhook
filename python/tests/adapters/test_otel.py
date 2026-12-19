@@ -37,9 +37,10 @@ from omniwebhook.otel import (
 )
 from omniwebhook.standard import native_signer, standard_signer
 from tests.support.dobles import Cronometro
+from tests.support.secretos import secreto_estandar
 
 AHORA = 1_700_000_000
-SECRETO = "whsec_b21uaXdlYmhvb2stc2VjcmV0by1zaW50ZXRpY28tMDE="
+SECRETO = secreto_estandar()
 PEDIDO = TransportRequest(
     url="https://hooks.ejemplo.test/entrada/token-secreto?clave=1",
     address="93.184.216.34",
