@@ -201,6 +201,30 @@
    }
   },
   {
+   "name": "escape incompleto en la ruta",
+   "url": "https://hooks.ejemplo.test/%",
+   "allow_http": false,
+   "allowed_networks": [],
+   "resolved": [
+    "93.184.216.34"
+   ],
+   "expected": {
+    "result": "allowed"
+   }
+  },
+  {
+   "name": "escape incompleto en la consulta y el fragmento",
+   "url": "https://hooks.ejemplo.test/entrada?a=%#%zz",
+   "allow_http": false,
+   "allowed_networks": [],
+   "resolved": [
+    "93.184.216.34"
+   ],
+   "expected": {
+    "result": "allowed"
+   }
+  },
+  {
    "name": "puerto máximo",
    "url": "https://hooks.ejemplo.test:65535/",
    "allow_http": false,
