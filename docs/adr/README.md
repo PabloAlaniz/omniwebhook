@@ -21,3 +21,4 @@ anterior.
 | [0013](0013-firmante-por-destino.md) | Un firmante por destino, que llega desde el directorio | Aceptada |
 | [0014](0014-user-agent-configurable.md) | El `user-agent` se puede reemplazar, con una opción propia | Aceptada |
 | [0015](0015-paquete-de-go.md) | Un paquete de Go que empieza por emitir | Aceptada |
+| [0016](0016-ipv6-que-llevan-una-ipv4.md) | Las IPv6 que llevan una IPv4 adentro se bloquean enteras | Aceptada |

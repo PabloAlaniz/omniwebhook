@@ -23,3 +23,4 @@ previous one is updated.
 | [0013](0013-firmante-por-destino.md) | One signer per endpoint, coming from the directory | Accepted |
 | [0014](0014-user-agent-configurable.md) | The `user-agent` can be replaced, with an option of its own | Accepted |
 | [0015](0015-paquete-de-go.md) | A Go package that starts with sending | Accepted |
+| [0016](0016-ipv6-que-llevan-una-ipv4.md) | IPv6 addresses that carry an IPv4 one inside are blocked whole | Accepted |
