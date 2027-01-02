@@ -21,6 +21,7 @@
         },
         "ts/src/domain/package-version.ts",
         "python/src/omniwebhook/domain/package_version.py",
+        "go/domain/version.go",
         {
           "type": "toml",
           "path": "python/uv.lock",

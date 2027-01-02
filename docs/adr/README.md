@@ -20,3 +20,4 @@ anterior.
 | [0012](0012-bandeja-sobre-sqlite.md) | Una bandeja sobre SQLite, sin bloqueo de filas | Aceptada |
 | [0013](0013-firmante-por-destino.md) | Un firmante por destino, que llega desde el directorio | Aceptada |
 | [0014](0014-user-agent-configurable.md) | El `user-agent` se puede reemplazar, con una opción propia | Aceptada |
+| [0015](0015-paquete-de-go.md) | Un paquete de Go que empieza por emitir | Aceptada |

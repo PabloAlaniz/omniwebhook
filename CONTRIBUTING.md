@@ -11,7 +11,8 @@
 
 ## Preparar el entorno
 
-Hace falta Node 22 o superior con pnpm, y Python 3.11 o superior con [uv](https://docs.astral.sh/uv/).
+Hace falta Node 22 o superior con pnpm, Python 3.11 o superior con [uv](https://docs.astral.sh/uv/)
+y Go 1.25 o superior.
 
 ```bash
 pnpm install
@@ -31,6 +32,11 @@ uv run mypy
 for ejemplo in ../examples/python-*/app.py; do uv run mypy "$ejemplo"; done
 uv run lint-imports
 uv run pytest
+
+# En go/: lo mismo para Go. Los tests incluyen los vectores y la dirección de las dependencias.
+test -z "$(gofmt -l .)"
+go vet ./...
+go test -race ./...
 ```
 
 La integración continua corre exactamente esto.
@@ -71,7 +77,8 @@ sólo usa APIs web. La integración continua corre el mismo archivo en Deno y en
 ## Interoperabilidad
 
 `tools/interop.py` levanta un agente por paquete y les manda los mismos pedidos: los vectores y
-miles de variaciones al azar. Comprueba que lo que firma uno lo verifica el otro, que los dos
+miles de variaciones al azar. El de Go participa en lo que implementa: firmar y las reglas de la
+entrega. Comprueba que lo que firma uno lo verifica el otro, que los dos
 responden lo mismo ante cualquier pedido y, con `OMNIWEBHOOK_PG_URL`, que comparten una misma tabla
 de reservas.
 

@@ -28,7 +28,8 @@ else:
   and each one is filled in by an adapter.
 - **The same behaviour in every language.** There is a [specification](spec/SPEC.en.md) and shared
   conformance vectors. The TypeScript and Python packages run the same cases, and an
-  interoperability test compares them request by request.
+  interoperability test compares them request by request. The Go package, which for now only
+  sends, runs the sending cases and takes part in the same test.
 
 ## The two rules that are not negotiable
 
@@ -46,10 +47,13 @@ npm install standardwebhooks              # only for omniwebhook/standard
 
 pip install omniwebhook                   # Python
 pip install "omniwebhook[standard]"       # with the Standard Webhooks reference library
+
+go get github.com/PabloAlaniz/omniwebhook/go   # Go: sending only
 ```
 
 The other Python extras (`httpx`, `starlette`, `django`, `postgres`, `firestore`, `ed25519`,
-`otel`) are described in the [package README](python/README.en.md).
+`otel`) are described in the [package README](python/README.en.md). The Go package has no
+dependencies; what it includes is in [its README](go/README.en.md).
 
 ## Receiving
 
@@ -172,6 +176,10 @@ The PostgreSQL stores of both packages use the same table: an event processed by
 one language is recognised as a duplicate by the other. The Redis stores share reservations too:
 they run the same scripts. The same holds for the delivery ledger and the outbox, and for SQLite.
 
+The Go package covers the sending side for now: both Standard Webhooks signatures, the URL
+policy, classification, retries, endpoint health, event types and a sender over `net/http` that
+connects to the validated address. It does not receive, and it has no stores and no outbox.
+
 ## Documentation
 
 All of this reads better on the [documentation site](https://pabloalaniz.github.io/omniwebhook/en/), which has search.
@@ -207,6 +215,7 @@ All of this reads better on the [documentation site](https://pabloalaniz.github.
 | [`spec/`](spec/) | The specification and the conformance vectors |
 | [`ts/`](ts/) | The TypeScript package (npm) |
 | [`python/`](python/) | The Python package (PyPI) |
+| [`go/`](go/) | The Go package, which sends |
 | [`tools/`](tools/) | The vector generator and the interoperability test |
 | [`examples/`](examples/) | A minimal receiver per runtime, tested in CI |
 | [`docs/`](docs/) | The guides and the architecture decisions |

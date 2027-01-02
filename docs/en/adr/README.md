@@ -22,3 +22,4 @@ previous one is updated.
 | [0012](0012-bandeja-sobre-sqlite.md) | An outbox on SQLite, without row locking | Accepted |
 | [0013](0013-firmante-por-destino.md) | One signer per endpoint, coming from the directory | Accepted |
 | [0014](0014-user-agent-configurable.md) | The `user-agent` can be replaced, with an option of its own | Accepted |
+| [0015](0015-paquete-de-go.md) | A Go package that starts with sending | Accepted |

@@ -24,7 +24,8 @@
 - **任意服务商、任意数据库、任意 HTTP 客户端。** 核心对它们一无所知：它们都是端口（port），各自由
   一个适配器实现。
 - **每种语言的行为完全一致。** 项目有一份[规范](spec/SPEC.en.md)和一组共享的一致性测试向量。
-  TypeScript 包和 Python 包运行相同的用例，并且有互操作测试逐个请求地对比两者。
+  TypeScript 包和 Python 包运行相同的用例，并且有互操作测试逐个请求地对比两者。Go 包目前只负责发送，
+  它运行发送相关的用例，并参与同一个测试。
 
 ## 两条不可妥协的规则
 
@@ -41,10 +42,13 @@ npm install standardwebhooks              # 仅 omniwebhook/standard 需要
 
 pip install omniwebhook                   # Python
 pip install "omniwebhook[standard]"       # 附带 Standard Webhooks 参考库
+
+go get github.com/PabloAlaniz/omniwebhook/go   # Go：仅用于发送
 ```
 
 Python 的其他可选依赖（`httpx`、`starlette`、`django`、`postgres`、`firestore`、`ed25519`、
-`otel`）见[包的 README](python/README.en.md)（英文）。
+`otel`）见[包的 README](python/README.en.md)（英文）。Go 包没有任何依赖，它包含的内容见
+[它的 README](go/README.en.md)（英文）。
 
 ## 接收
 
@@ -165,6 +169,10 @@ attempt = send.execute(
 两个包的 PostgreSQL 存储使用同一张表：一种语言的服务处理过的事件，另一种语言的服务会把它识别为
 重复。Redis 存储同样共享预留：两边运行的是相同的脚本。投递记录和发件箱也是如此，SQLite 亦然。
 
+Go 包目前只覆盖发送一侧：Standard Webhooks 的两种签名、URL 策略、响应分类、重试、目标端点的健康
+状态、事件类型，以及一个基于 `net/http`、只连接到已校验地址的发送器。它不负责接收，也不提供存储
+和发件箱。
+
 ## 文档
 
 这些内容在[文档站点](https://pabloalaniz.github.io/omniwebhook/en/)上阅读更方便，并支持搜索。
@@ -202,6 +210,7 @@ attempt = send.execute(
 | [`spec/`](spec/) | 规范和一致性测试向量 |
 | [`ts/`](ts/) | TypeScript 包（npm） |
 | [`python/`](python/) | Python 包（PyPI） |
+| [`go/`](go/) | Go 包，只负责发送 |
 | [`tools/`](tools/) | 测试向量生成器和互操作测试 |
 | [`examples/`](examples/) | 每种运行环境一个最小化的接收端，均在 CI 中测试 |
 | [`docs/`](docs/) | 使用指南和架构决策 |

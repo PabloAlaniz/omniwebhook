@@ -239,6 +239,7 @@ interoperability test checks that one package dispatches what the other enqueued
 - **A service to deploy.** The package is a library: it brings no server, dashboard or administration
   API.
 - **A scheduler or a queue of its own.** The dispatcher relies on whatever is already in use.
-- **A third language.** The guide and the published vectors leave it prepared, but it is not part of
-  these three sprints.
+- **A complete third language.** The Go package arrived after these three sprints and covers only
+  the sending side ([decision 0015](../adr/0015-paquete-de-go.md)). Receiving, the stores and the
+  outbox in Go have no date.
 - **A mode that skips verification.** Not even for development: that is what the testing helpers are for.

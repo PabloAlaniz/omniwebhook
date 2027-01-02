@@ -13,7 +13,8 @@
 
 ## Setting up the environment
 
-You need Node 22 or later with pnpm, and Python 3.11 or later with [uv](https://docs.astral.sh/uv/).
+You need Node 22 or later with pnpm, Python 3.11 or later with [uv](https://docs.astral.sh/uv/)
+and Go 1.25 or later.
 
 ```bash
 pnpm install
@@ -33,6 +34,11 @@ uv run mypy
 for ejemplo in ../examples/python-*/app.py; do uv run mypy "$ejemplo"; done
 uv run lint-imports
 uv run pytest
+
+# In go/: the same for Go. The tests include the vectors and the direction of the dependencies.
+test -z "$(gofmt -l .)"
+go vet ./...
+go test -race ./...
 ```
 
 Continuous integration runs exactly this.
@@ -73,7 +79,8 @@ uses only web APIs. Continuous integration runs the same file on Deno and on Bun
 ## Interoperability
 
 `tools/interop.py` starts one agent per package and sends them the same requests: the vectors and
-thousands of random variations. It checks that what one signs the other verifies, that both give
+thousands of random variations. The Go one takes part in what it implements: signing and the
+delivery rules. It checks that what one signs the other verifies, that both give
 the same response to any request and, with `OMNIWEBHOOK_PG_URL`, that they share one and the same
 reservations table.
 
