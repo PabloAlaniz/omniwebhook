@@ -305,6 +305,55 @@
    }
   },
   {
+   "name": "«64:ff9b:0:ffff::»",
+   "address": "64:ff9b:0:ffff::",
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "name": "«64:ff9b:2::»",
+   "address": "64:ff9b:2::",
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "name": "«2001:1::»",
+   "address": "2001:1::",
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "name": "«2001:ffff:ffff:ffff:ffff:ffff:ffff:ffff»",
+   "address": "2001:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "name": "«2003::»",
+   "address": "2003::",
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "name": "«2001:ffff::»",
+   "address": "2001:ffff::",
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "name": "«2000:ffff:ffff:ffff:ffff:ffff:ffff:ffff»",
+   "address": "2000:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
    "name": "«0.0.0.0»",
    "address": "0.0.0.0",
    "expected": {
@@ -615,6 +664,76 @@
   {
    "name": "«ff02::1»",
    "address": "ff02::1",
+   "expected": {
+    "blocked": true
+   }
+  },
+  {
+   "name": "«64:ff9b:1::»",
+   "address": "64:ff9b:1::",
+   "expected": {
+    "blocked": true
+   }
+  },
+  {
+   "name": "«64:ff9b:1::a00:1»",
+   "address": "64:ff9b:1::a00:1",
+   "expected": {
+    "blocked": true
+   }
+  },
+  {
+   "name": "«64:ff9b:1:ffff:ffff:ffff:ffff:ffff»",
+   "address": "64:ff9b:1:ffff:ffff:ffff:ffff:ffff",
+   "expected": {
+    "blocked": true
+   }
+  },
+  {
+   "name": "«2001::»",
+   "address": "2001::",
+   "expected": {
+    "blocked": true
+   }
+  },
+  {
+   "name": "«2001::a00:1»",
+   "address": "2001::a00:1",
+   "expected": {
+    "blocked": true
+   }
+  },
+  {
+   "name": "«2001:0:ffff:ffff:ffff:ffff:ffff:ffff»",
+   "address": "2001:0:ffff:ffff:ffff:ffff:ffff:ffff",
+   "expected": {
+    "blocked": true
+   }
+  },
+  {
+   "name": "«2002::»",
+   "address": "2002::",
+   "expected": {
+    "blocked": true
+   }
+  },
+  {
+   "name": "«2002:a00:1::»",
+   "address": "2002:a00:1::",
+   "expected": {
+    "blocked": true
+   }
+  },
+  {
+   "name": "«2002:7f00:1::1»",
+   "address": "2002:7f00:1::1",
+   "expected": {
+    "blocked": true
+   }
+  },
+  {
+   "name": "«2002:ffff:ffff:ffff:ffff:ffff:ffff:ffff»",
+   "address": "2002:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
    "expected": {
     "blocked": true
    }

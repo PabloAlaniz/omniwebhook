@@ -333,7 +333,24 @@ def differential_verify(agents: list[Agent], report: Report, rng: random.Random,
 
 
 ADDRESS_ALPHABET = "0123456789abcdefABCDEF:::...%/ gx-"
-ADDRESS_PARTS = ["::", "ffff", "0", "127", "10", "255", "256", "fe80", "64:ff9b", "1.2.3.4", "0x7f", "00", ""]
+ADDRESS_PARTS = [
+    "::",
+    "ffff",
+    "0",
+    "127",
+    "10",
+    "255",
+    "256",
+    "fe80",
+    "64:ff9b",
+    "64:ff9b:1",
+    "2001",
+    "2002",
+    "1.2.3.4",
+    "0x7f",
+    "00",
+    "",
+]
 
 
 def random_address(rng: random.Random) -> str:

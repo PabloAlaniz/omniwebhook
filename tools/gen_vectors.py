@@ -2740,7 +2740,8 @@ BLOCKED_NETS = [
         "0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 "
         "192.0.0.0/24 192.0.2.0/24 "
         "192.168.0.0/16 198.18.0.0/15 198.51.100.0/24 203.0.113.0/24 224.0.0.0/4 240.0.0.0/4 "
-        "::/128 ::1/128 64:ff9b::/96 100::/64 2001:db8::/32 fc00::/7 fe80::/10 ff00::/8"
+        "::/128 ::1/128 64:ff9b::/96 64:ff9b:1::/48 100::/64 2001::/32 2001:db8::/32 2002::/16 "
+        "fc00::/7 fe80::/10 ff00::/8"
     ).split()
 ]
 
@@ -2804,7 +2805,11 @@ def entregar_direcciones() -> Vector:
         "::ffff:7f00:1 ::ffff:10.0.0.1 ::ffff:169.254.169.254 64:ff9b::1 64:ff9b::7f00:1 100:: "
         "100::ffff 2001:db8:: 2001:db8::1 fc00:: fd12:3456:789a::1 "
         "fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff fe80:: fe80::1 "
-        "febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff ff00:: ff02::1"
+        "febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff ff00:: ff02::1 "
+        # Las que llevan una IPv4 adentro y llegan a ella por una pasarela.
+        "64:ff9b:1:: 64:ff9b:1::a00:1 64:ff9b:1:ffff:ffff:ffff:ffff:ffff 2001:: 2001::a00:1 "
+        "2001:0:ffff:ffff:ffff:ffff:ffff:ffff 2002:: 2002:a00:1:: 2002:7f00:1::1 "
+        "2002:ffff:ffff:ffff:ffff:ffff:ffff:ffff"
     )
     junk = ["", "ejemplo.test", "1.2.3", "1.2.3.4.5", "256.1.1.1", "1.2.3.4/24", "gggg::1", " 8.8.8.8"]
     junk += [
@@ -2818,6 +2823,8 @@ def entregar_direcciones() -> Vector:
     ]
     junk += ["12345::", "::1.2.3", "1:2:3:4:5:6:7", "fe80::1%eth0", "1.2.3.-4", "::g"]
     public += " 1:2:3:4:5:6:7:: ::2:3:4:5:6:7:8 1:2:3:4:5:6:1.2.3.4 1::8 2001:DB7::1"
+    public += " 64:ff9b:0:ffff:: 64:ff9b:2:: 2001:1:: 2001:ffff:ffff:ffff:ffff:ffff:ffff:ffff 2003::"
+    public += " 2001:ffff:: 2000:ffff:ffff:ffff:ffff:ffff:ffff:ffff"
     cases = []
     for text, want in [
         *((a, False) for a in public.split()),
