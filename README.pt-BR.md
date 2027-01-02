@@ -28,7 +28,8 @@ resto:
   são portas, e cada uma é resolvida por um adaptador.
 - **O mesmo comportamento em cada linguagem.** Existe uma [especificação](spec/SPEC.en.md) e vetores
   de conformidade compartilhados. O pacote de TypeScript e o de Python executam os mesmos casos, e
-  um teste de interoperabilidade compara os dois requisição por requisição.
+  um teste de interoperabilidade compara os dois requisição por requisição. O pacote de Go, que
+  por enquanto só emite, roda os casos de emissão e entra no mesmo teste.
 
 ## As duas regras que não se negociam
 
@@ -46,10 +47,13 @@ npm install standardwebhooks              # só para omniwebhook/standard
 
 pip install omniwebhook                   # Python
 pip install "omniwebhook[standard]"       # com a biblioteca de referência do Standard Webhooks
+
+go get github.com/PabloAlaniz/omniwebhook/go   # Go: só para emitir
 ```
 
 Os demais extras de Python (`httpx`, `starlette`, `django`, `postgres`, `firestore`, `ed25519`,
-`otel`) estão descritos no [README do pacote](python/README.en.md) (em inglês).
+`otel`) estão descritos no [README do pacote](python/README.en.md) (em inglês). O pacote de Go não
+tem dependências; o que ele traz está no [README dele](go/README.en.md) (em inglês).
 
 ## Receber
 
@@ -173,6 +177,11 @@ serviço em uma linguagem é reconhecido como duplicado pelo outro. Os de Redis 
 as reservas: executam os mesmos scripts. O mesmo vale para o registro de entregas e a caixa de
 saída, e para o SQLite.
 
+O pacote de Go cobre por enquanto o lado de emitir: as duas assinaturas do Standard Webhooks, a
+política de URLs, a classificação, as retentativas, a saúde de um destino, os tipos de evento e um
+envio sobre `net/http` que se conecta ao endereço validado. Ele não recebe, e não traz armazéns
+nem caixa de saída.
+
 ## Documentação
 
 Tudo isto se lê melhor no [site de documentação](https://pabloalaniz.github.io/omniwebhook/en/), que tem busca.
@@ -210,6 +219,7 @@ Os documentos abaixo estão em inglês; os originais em espanhol ficam nas mesma
 | [`spec/`](spec/) | A especificação e os vetores de conformidade |
 | [`ts/`](ts/) | O pacote de TypeScript (npm) |
 | [`python/`](python/) | O pacote de Python (PyPI) |
+| [`go/`](go/) | O pacote de Go, que emite |
 | [`tools/`](tools/) | O gerador de vetores e o teste de interoperabilidade |
 | [`examples/`](examples/) | Um receptor mínimo por ambiente, testado na integração contínua |
 | [`docs/`](docs/) | Os guias e as decisões de arquitetura |

@@ -1,6 +1,6 @@
 name: Fuzzing
 
-# Cada noche compara los dos paquetes con una semilla nueva y muchas más variaciones que la
+# Cada noche compara los paquetes con una semilla nueva y muchas más variaciones que la
 # integración continua. Si aparece una diferencia, abre un issue con la semilla para repetirla.
 
 on:
@@ -39,11 +39,13 @@ jobs:
         with: { node-version: "24", cache: pnpm }
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with: { python-version: "3.13" }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version: stable, cache: false }
       - run: pnpm install --frozen-lockfile
       - run: uv sync --locked
         working-directory: python
       - run: pnpm build
-      - name: Comparar los dos paquetes
+      - name: Comparar los paquetes
         id: fuzz
         env:
           SEED: ${{ inputs.seed }}

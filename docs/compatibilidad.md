@@ -9,6 +9,8 @@ Qué se puede dar por estable, qué entornos se soportan y cómo se avisa un cam
 - **Python:** lo que está en `__all__` de `omniwebhook` y lo que exportan los módulos de la raíz
   (`omniwebhook.standard`, `omniwebhook.postgres`, `omniwebhook.sqlite`, `omniwebhook.redis`, `omniwebhook.key_value`, `omniwebhook.httpx`,
   `omniwebhook.starlette`, `omniwebhook.django`, `omniwebhook.discord`, `omniwebhook.firestore`, `omniwebhook.otel`, `omniwebhook.testing`).
+- **Go:** lo que exportan `github.com/PabloAlaniz/omniwebhook/go` y sus paquetes `domain`,
+  `application` y `adapters/...`. Lo que está en `internal/` e `interop/` no es API pública.
 - **La línea de comandos:** los comandos `sign`, `verify`, `send` y `keygen`, sus opciones y sus códigos de
   salida.
 - **Los nombres de la telemetría:** las métricas y los atributos de la [guía](telemetria.md).
@@ -47,11 +49,12 @@ pueden seguir usando la misma base.
 |---|---|---|
 | Node | 22 | 22, 24 y 26 |
 | Python | 3.11 | 3.11 a 3.14 |
+| Go | 1.25 | 1.25 y la última estable |
 | Deno | 2 | La última 2.x, con una prueba de humo |
 | Bun | 1 | La última, con una prueba de humo |
 | Cloudflare Workers | — | Todavía no se prueba en la integración continua |
 
-Una versión de Node o de Python se soporta mientras la mantenga su propio proyecto. Cuando deja
+Una versión de Node, de Python o de Go se soporta mientras la mantenga su propio proyecto. Cuando deja
 de recibir correcciones de seguridad, la siguiente versión menor del paquete puede dejar de
 soportarla; nunca una de parche.
 

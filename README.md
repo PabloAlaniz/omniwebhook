@@ -23,7 +23,8 @@ procesar dos veces, un reintento a mano. `omniwebhook` separa las reglas de todo
   puertos, y cada uno se resuelve con un adaptador.
 - **El mismo comportamiento en cada lenguaje.** Hay una [especificación](spec/SPEC.md) y vectores de
   conformidad compartidos. El paquete de TypeScript y el de Python corren los mismos casos, y una
-  prueba de interoperabilidad los compara pedido por pedido.
+  prueba de interoperabilidad los compara pedido por pedido. El de Go, que por ahora sólo emite,
+  corre los de emitir y entra en la misma prueba.
 
 ## Las dos reglas que no se negocian
 
@@ -40,10 +41,13 @@ npm install standardwebhooks              # sólo para omniwebhook/standard
 
 pip install omniwebhook                   # Python
 pip install "omniwebhook[standard]"       # con la librería de referencia de Standard Webhooks
+
+go get github.com/PabloAlaniz/omniwebhook/go   # Go: sólo para emitir
 ```
 
 Los demás extras de Python (`httpx`, `starlette`, `django`, `postgres`, `firestore`, `ed25519`,
-`otel`) están descritos en el [README del paquete](python/README.md).
+`otel`) están descritos en el [README del paquete](python/README.md). El paquete de Go no tiene
+dependencias; lo que trae está en [su README](go/README.md).
 
 ## Recibir
 
@@ -169,6 +173,11 @@ Los de Redis también comparten las reservas: corren los mismos scripts.
 Lo mismo pasa con el registro de entregas: los intentos que registra uno los lee el otro. Y lo
 mismo con SQLite.
 
+El paquete de Go cubre por ahora el lado de emitir: las dos firmas de Standard Webhooks, la
+política de URLs, la clasificación, los reintentos, la salud de un destino, los tipos de evento y
+un envío sobre `net/http` que se conecta a la dirección validada. No recibe, y no trae almacenes
+ni bandeja de salida.
+
 ## Documentación
 
 Todo esto se lee mejor en el [sitio de documentación](https://pabloalaniz.github.io/omniwebhook/), con buscador.
@@ -204,6 +213,7 @@ Todo esto se lee mejor en el [sitio de documentación](https://pabloalaniz.githu
 | [`spec/`](spec/) | La especificación y los vectores de conformidad |
 | [`ts/`](ts/) | El paquete de TypeScript (npm) |
 | [`python/`](python/) | El paquete de Python (PyPI) |
+| [`go/`](go/) | El paquete de Go, que emite |
 | [`tools/`](tools/) | El generador de vectores y la prueba de interoperabilidad |
 | [`examples/`](examples/) | Un receptor mínimo por entorno, probado en la integración continua |
 | [`docs/`](docs/) | Las guías y las decisiones de arquitectura |

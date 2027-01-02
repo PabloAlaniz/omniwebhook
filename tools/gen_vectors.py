@@ -2943,6 +2943,14 @@ def entregar_url() -> Vector:
         case("nombre internacionalizado en su forma ASCII", "https://xn--maana-pta.test/", "allowed", ok),
         case("etiqueta que empieza con dígitos", "https://1a.2b.test/", "allowed", ok),
         case("puerto cero", f"https://{host}:0/", "allowed", ok),
+        # El resto de la URL es cualquier cosa: la política no lo interpreta.
+        case("escape incompleto en la ruta", f"https://{host}/%", "allowed", ok),
+        case(
+            "escape incompleto en la consulta y el fragmento",
+            f"https://{host}/entrada?a=%#%zz",
+            "allowed",
+            ok,
+        ),
         case("puerto máximo", f"https://{host}:65535/", "allowed", ok),
         case("ruta con caracteres fuera de ASCII", f"https://{host}/señal?año=1", "allowed", ok),
         case("arroba en la ruta", f"https://{host}/a@b", "allowed", ok),

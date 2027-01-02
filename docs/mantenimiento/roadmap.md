@@ -236,6 +236,7 @@ interoperabilidad comprueba que un paquete despacha lo que encoló el otro.
 - **Un servicio para desplegar.** El paquete es una librería: no trae servidor, panel ni API de
   administración.
 - **Un planificador o una cola propios.** El despachador se apoya en lo que ya se use.
-- **Un tercer lenguaje.** La guía y los vectores publicados lo dejan preparado, pero no entra en
-  estos tres sprints.
+- **Un tercer lenguaje completo.** El paquete de Go llegó después de estos tres sprints y cubre
+  sólo el lado de emitir ([decisión 0015](../adr/0015-paquete-de-go.md)). Recibir, los almacenes y
+  la bandeja de salida en Go no tienen fecha.
 - **Un modo que saltee la verificación.** Ni para desarrollo: para eso están las ayudas de prueba.

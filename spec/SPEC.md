@@ -502,7 +502,7 @@ Un mensaje tiene `id`, `timestamp` (segundos) y `payload` (bytes).
   menor que el `max_body_bytes` por defecto de la sección 6.2, así lo que un paquete emite el otro
   lo recibe sin configurar nada.
 - Cada intento lleva una cabecera `user-agent`. Por defecto tiene la forma
-  `omniwebhook/<versión del paquete> (<lenguaje>)`, donde el lenguaje es `typescript` o `python`.
+  `omniwebhook/<versión del paquete> (<lenguaje>)`, donde el lenguaje es `typescript`, `python` o `go`.
   Por ejemplo, `omniwebhook/0.4.0 (python)`. Sirve para que quien recibe pueda reconocer el
   tráfico; no es una prueba de origen, que para eso está la firma.
 - Quien integra PUEDE reemplazar ese valor con la opción `user_agent`. Tiene que ser un texto no

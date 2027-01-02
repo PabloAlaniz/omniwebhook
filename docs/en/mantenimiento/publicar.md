@@ -2,7 +2,7 @@
 
 > **Translation.** This is a translation of the [Spanish original](../../mantenimiento/publicar.md). If the two disagree, the Spanish text wins.
 
-The two packages always carry the same version and are published together.
+The packages always carry the same version and are published together.
 
 ## The circuit
 
@@ -11,6 +11,9 @@ The two packages always carry the same version and are published together.
    with the next version and the CHANGELOG, computed from those commits.
 3. Merging that pull request creates the tag and the release on GitHub.
 4. The same workflow publishes to npm and to PyPI from that tag, after running the tests.
+5. The Go module is not uploaded to any registry: the workflow creates a second tag on the same
+   commit, with the folder in front (`go/v1.2.3`). It is the one
+   `go get github.com/PabloAlaniz/omniwebhook/go@v1.2.3` looks for, because the module lives in `go/`.
 
 The version is written in a single place (`.release-please-manifest.json`) and the tool copies it to
 `ts/package.json`, `python/pyproject.toml` and `python/uv.lock`.
@@ -49,12 +52,13 @@ release-please proposes 1.0.0.
 - **Dependency inventory.** The `sbom` job attaches to the release on GitHub one SBOM in SPDX
   format per package. Publishing does not depend on it: if it fails, the packages go out anyway.
 - **The version number inside the code.** `PACKAGE_VERSION` lives in
-  `ts/src/domain/package-version.ts` and in `python/src/omniwebhook/domain/package_version.py`, and
-  it is what goes in the `user-agent` header. Release-please updates it together with the manifests,
+  `ts/src/domain/package-version.ts` and in `python/src/omniwebhook/domain/package_version.py`
+  (`PackageVersion` in `go/domain/version.go`), and it is what goes in the `user-agent` header. Release-please updates it together with the manifests,
   and a test in each package fails if they do not match.
 
 ## If something goes wrong
 
 A published version cannot be replaced. If one package was published and the other was not, the
-cause is fixed and only the job that failed is re-run. If the published version has an error, a
+cause is fixed and only the job that failed is re-run. The tag of the Go module is not moved
+either: the module proxy keeps what it saw the first time. If the published version has an error, a
 new one is published; the previous one is not deleted.

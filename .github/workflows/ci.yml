@@ -149,6 +149,29 @@ jobs:
       - run: uv run lint-imports
       - run: uv run pytest
 
+  go:
+    name: go (${{ matrix.go }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ["1.25", "stable"]
+    defaults:
+      run: { working-directory: go }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      # Sin caché: el módulo no tiene dependencias que bajar.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version: "${{ matrix.go }}", cache: false }
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -d .; exit 1; }
+      - run: go vet ./...
+      # Incluye los vectores de conformidad, la dirección de las dependencias entre capas y las
+      # pruebas con entrada al azar, que acá corren con sus semillas.
+      - run: go test -race ./...
+
   python-integration:
     name: python (almacenes PostgreSQL, Redis y Firestore)
     runs-on: ubuntu-latest
@@ -220,6 +243,8 @@ jobs:
         with: { node-version: "24", cache: pnpm }
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with: { python-version: "3.13" }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version: stable, cache: false }
       - run: pnpm install --frozen-lockfile
       - run: uv sync --locked
         working-directory: python

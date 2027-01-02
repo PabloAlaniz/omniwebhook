@@ -11,6 +11,8 @@ What you can rely on as stable, which runtimes are supported and how a change is
 - **Python:** what is in `__all__` of `omniwebhook` and what is exported by the root modules
   (`omniwebhook.standard`, `omniwebhook.postgres`, `omniwebhook.sqlite`, `omniwebhook.redis`, `omniwebhook.key_value`, `omniwebhook.httpx`,
   `omniwebhook.starlette`, `omniwebhook.django`, `omniwebhook.discord`, `omniwebhook.firestore`, `omniwebhook.otel`, `omniwebhook.testing`).
+- **Go:** what is exported by `github.com/PabloAlaniz/omniwebhook/go` and its packages `domain`,
+  `application` and `adapters/...`. What is in `internal/` and `interop/` is not public API.
 - **The command line:** the `sign`, `verify`, `send` and `keygen` commands, their options and their exit
   codes.
 - **The telemetry names:** the metrics and the attributes in the [guide](telemetria.md).
@@ -49,11 +51,12 @@ can keep using the same database.
 |---|---|---|
 | Node | 22 | 22, 24 and 26 |
 | Python | 3.11 | 3.11 to 3.14 |
+| Go | 1.25 | 1.25 and the latest stable |
 | Deno | 2 | The latest 2.x, with a smoke test |
 | Bun | 1 | The latest, with a smoke test |
 | Cloudflare Workers | — | Not yet tested in continuous integration |
 
-A version of Node or of Python is supported for as long as its own project maintains it. When it
+A version of Node, of Python or of Go is supported for as long as its own project maintains it. When it
 stops receiving security fixes, the next minor version of the package may stop
 supporting it; never a patch version.
 

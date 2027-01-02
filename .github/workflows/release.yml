@@ -1,8 +1,9 @@
 name: Release
 
 # Al llegar a main, mantiene abierto el pull request de la próxima versión. Cuando ese pull
-# request se integra, crea el tag y publica los dos paquetes con publicación de confianza:
-# sin tokens guardados, cada registro comprueba que quien publica es este workflow.
+# request se integra, crea el tag y publica los paquetes de npm y PyPI con publicación de
+# confianza: sin tokens guardados, cada registro comprueba que quien publica es este workflow.
+# El módulo de Go no se sube a ningún registro: se publica con un tag propio.
 
 on:
   push:
@@ -102,6 +103,33 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           attestations: true
+
+  go:
+    name: publicar el módulo de Go
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version: stable, cache: false }
+      - run: go test ./...
+        working-directory: go
+      # Un módulo que vive en una carpeta se publica con un tag que lleva la carpeta adelante:
+      # `go/v1.2.3` es lo que busca `go get github.com/PabloAlaniz/omniwebhook/go@v1.2.3`.
+      - name: Crear el tag del módulo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/go/$TAG" -f sha="$(git rev-parse HEAD)"
 
   sbom:
     name: adjuntar el inventario de dependencias

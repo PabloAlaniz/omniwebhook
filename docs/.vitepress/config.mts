@@ -214,6 +214,7 @@ export default defineConfig({
     '.github/**',
     'ts/**',
     'python/**',
+    'go/**',
     'tools/**',
     'spec/vectors/**',
     'examples/*/**',

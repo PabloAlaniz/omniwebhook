@@ -517,8 +517,8 @@ A message has `id`, `timestamp` (seconds) and `payload` (bytes).
   default value is smaller than the default `max_body_bytes` of section 6.2, so what one package
   sends the other receives without configuring anything.
 - Each attempt carries a `user-agent` header. By default it has the form
-  `omniwebhook/<versión del paquete> (<lenguaje>)`, where the language is `typescript` or
-  `python`. For example, `omniwebhook/0.4.0 (python)`. It lets the receiver recognize the
+  `omniwebhook/<versión del paquete> (<lenguaje>)`, where the language is `typescript`,
+  `python` or `go`. For example, `omniwebhook/0.4.0 (python)`. It lets the receiver recognize the
   traffic; it is not a proof of origin, which is what the signature is for.
 - The integrator MAY replace that value with the `user_agent` option. It has to be a non-empty
   text of visible ASCII characters (`0x21` to `0x7E`) and spaces, with no spaces at the beginning

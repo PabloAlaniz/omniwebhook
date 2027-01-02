@@ -1,6 +1,6 @@
 # Cómo se publica una versión
 
-Los dos paquetes llevan siempre la misma versión y se publican juntos.
+Los paquetes llevan siempre la misma versión y se publican juntos.
 
 ## El circuito
 
@@ -9,6 +9,9 @@ Los dos paquetes llevan siempre la misma versión y se publican juntos.
    con la próxima versión y el CHANGELOG, calculados a partir de esos commits.
 3. Integrar ese pull request crea el tag y la versión en GitHub.
 4. El mismo workflow publica en npm y en PyPI desde ese tag, después de correr los tests.
+5. El módulo de Go no se sube a ningún registro: el workflow crea un segundo tag sobre el mismo
+   commit, con la carpeta adelante (`go/v1.2.3`). Es el que busca
+   `go get github.com/PabloAlaniz/omniwebhook/go@v1.2.3`, porque el módulo vive en `go/`.
 
 La versión se escribe en un solo lugar (`.release-please-manifest.json`) y la herramienta la copia a
 `ts/package.json`, `python/pyproject.toml` y `python/uv.lock`.
@@ -47,12 +50,13 @@ release-please propone 1.0.0.
 - **Inventario de dependencias.** El job `sbom` adjunta a la versión en GitHub un SBOM en formato
   SPDX por paquete. No condiciona la publicación: si falla, los paquetes salen igual.
 - **El número de versión dentro del código.** `PACKAGE_VERSION` vive en
-  `ts/src/domain/package-version.ts` y en `python/src/omniwebhook/domain/package_version.py`, y
-  es lo que va en la cabecera `user-agent`. Release-please lo actualiza junto con los manifiestos,
+  `ts/src/domain/package-version.ts` y en `python/src/omniwebhook/domain/package_version.py`
+  (`PackageVersion` en `go/domain/version.go`), y es lo que va en la cabecera `user-agent`. Release-please lo actualiza junto con los manifiestos,
   y un test de cada paquete falla si no coinciden.
 
 ## Si algo sale mal
 
 Una versión publicada no se puede reemplazar. Si un paquete se publicó y el otro no, se corrige la
-causa y se vuelve a correr sólo el job que falló. Si la versión publicada tiene un error, se
+causa y se vuelve a correr sólo el job que falló. El tag del módulo de Go tampoco se mueve: el
+proxy de módulos guarda lo que vio la primera vez. Si la versión publicada tiene un error, se
 publica una nueva; no se borra la anterior.

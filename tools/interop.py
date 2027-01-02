@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Prueba de interoperabilidad entre los paquetes.
 
-Levanta un agente por paquete y les manda los mismos pedidos. Comprueba tres cosas:
+Levanta un agente por paquete y les manda los mismos pedidos. Los de TypeScript y Python
+implementan todo; el de Go, lo que hace falta para emitir, así que participa en lo que firma
+y en las reglas de la entrega. Comprueba tres cosas:
 
 1. Lo que firma un paquete lo verifica el otro, y también la librería de referencia del
    formato estándar.
@@ -13,7 +15,8 @@ Levanta un agente por paquete y les manda los mismos pedidos. Comprueba tres cos
    `OMNIWEBHOOK_PG_URL`, también sobre PostgreSQL.
 
 Uso: `python3 tools/interop.py [--seed N] [--rounds N]`. Antes hay que compilar el paquete
-de TypeScript (`pnpm build`). No importa ninguno de los paquetes.
+de TypeScript (`pnpm build`), y hace falta tener Go instalado. No importa ninguno de los
+paquetes.
 """
 
 from __future__ import annotations
@@ -70,14 +73,12 @@ class Report:
         self.failures: list[str] = []
 
     def same(self, what: str, data: Json, replies: dict[str, Json]) -> None:
-        """Los dos paquetes tienen que responder lo mismo, y ninguno puede romperse."""
+        """Todos los paquetes tienen que responder lo mismo, y ninguno puede romperse."""
         self.checked += 1
-        (first_name, first), (second_name, second) = replies.items()
-        if first != second or "crashed" in first:
-            self.failures.append(
-                f"{what}\n  pedido: {json.dumps(data, ensure_ascii=True)}\n"
-                f"  {first_name}: {json.dumps(first)}\n  {second_name}: {json.dumps(second)}"
-            )
+        first = next(iter(replies.values()))
+        if any(reply != first or "crashed" in reply for reply in replies.values()):
+            answers = "".join(f"\n  {name}: {json.dumps(reply)}" for name, reply in replies.items())
+            self.failures.append(f"{what}\n  pedido: {json.dumps(data, ensure_ascii=True)}{answers}")
 
     def expect(self, what: str, got: Any, wanted: Any) -> None:
         self.checked += 1
@@ -117,13 +118,15 @@ PAYLOADS = [
 ]
 
 
-def cross_signing(agents: list[Agent], report: Report, rng: random.Random, rounds: int) -> None:
+def cross_signing(
+    agents: list[Agent], emitters: list[Agent], report: Report, rng: random.Random, rounds: int
+) -> None:
     payloads = [*PAYLOADS, *(rng.randbytes(rng.randrange(1, 4096)) for _ in range(rounds))]
     for index, payload in enumerate(payloads):
         now = int(time.time())
         identifier = f"msg_{index}_{rng.getrandbits(64):x}"
         secrets = SECRETS[: 1 + index % 2]
-        for signer in agents:
+        for signer in emitters:
             signed = signer.ask("sign", secrets=secrets, id=identifier, timestamp=now, payload=b64(payload))
             report.expect(f"{signer.name} firma el mensaje {index}", signed.get("outcome"), "signed")
             if signed.get("outcome") != "signed":
@@ -147,7 +150,9 @@ def cross_signing(agents: list[Agent], report: Report, rng: random.Random, round
                 report.expect(f"{pair} con la librería de referencia", got, {"valid": True})
 
 
-def cross_key_signing(agents: list[Agent], report: Report, rng: random.Random, rounds: int) -> None:
+def cross_key_signing(
+    agents: list[Agent], emitters: list[Agent], report: Report, rng: random.Random, rounds: int
+) -> None:
     """Lo mismo con la firma asimétrica: uno firma con la clave privada y el otro verifica con la pública."""
     payloads = [*PAYLOADS, *(rng.randbytes(rng.randrange(1, 4096)) for _ in range(rounds))]
     for index, payload in enumerate(payloads):
@@ -163,8 +168,8 @@ def cross_key_signing(agents: list[Agent], report: Report, rng: random.Random, r
             "payload": b64(payload),
             "endpoint_id": endpoint,
         }
-        # Ed25519 es determinista: los dos paquetes tienen que dar la misma firma y las mismas claves.
-        signed = both(agents, report, f"firma asimétrica del mensaje {index}", "sign_key", data)
+        # Ed25519 es determinista: todos los paquetes tienen que dar la misma firma y las mismas claves.
+        signed = both(emitters, report, f"firma asimétrica del mensaje {index}", "sign_key", data)
         report.expect(f"se firma el mensaje {index} con clave privada", signed.get("outcome"), "signed")
         if signed.get("outcome") != "signed":
             continue
@@ -492,7 +497,7 @@ def normal_host(host: str | None) -> str | None:
 
 
 def check_url(agents: list[Agent], report: Report, data: Json, expected: str | None = None) -> None:
-    """Los dos paquetes coinciden, y lo que aceptan lo entiende igual el analizador de cada plataforma."""
+    """Los paquetes coinciden, y lo que aceptan lo entiende igual el analizador de cada plataforma."""
     what = f"URL {data['url']!r}"
     replies = {agent.name: agent.ask("url", **data) for agent in agents}
     # El analizador de cada plataforma escribe distinto una misma dirección: se compara aparte.
@@ -513,7 +518,10 @@ def check_url(agents: list[Agent], report: Report, data: Json, expected: str | N
         report.expect(f"{what}: el host que ve el analizador de {name}", seen, normal_host(reply["host"]))
 
 
-def differential_domain(agents: list[Agent], report: Report, rng: random.Random, rounds: int) -> None:  # noqa: C901, PLR0912 un caso por dominio, partirlo no lo aclara
+def differential_domain(  # noqa: C901, PLR0912 un caso por dominio, partirlo no lo aclara
+    receivers: list[Agent], agents: list[Agent], report: Report, rng: random.Random, rounds: int
+) -> None:
+    """Las reglas de la entrega, con todos los paquetes; `receivers` son los que además reciben."""
     for case in cases("entregar/direcciones"):
         both(agents, report, f"dirección {case['address']!r}", "address", {"address": case["address"]})
     for _ in range(rounds * 40):
@@ -551,7 +559,7 @@ def differential_domain(agents: list[Agent], report: Report, rng: random.Random,
             )
 
     for case in cases("recibir/respuesta-http"):
-        both(agents, report, f"estado HTTP de {case['outcome']}", "status", {"outcome": case["outcome"]})
+        both(receivers, report, f"estado HTTP de {case['outcome']}", "status", {"outcome": case["outcome"]})
 
     for case in cases("entregar/tipos"):
         data = {"type": case["type"], "patterns": case["patterns"]}
@@ -785,13 +793,16 @@ def main() -> int:
         Agent("typescript", ["node", "interop/agent.mjs"], ROOT / "ts"),
         Agent("python", ["uv", "run", "--quiet", "python", "interop/agent.py"], ROOT / "python"),
     ]
+    # El paquete de Go sólo emite: firma y aplica las reglas de la entrega, pero no verifica
+    # ni tiene almacenes.
+    emitters = [*agents, Agent("go", ["go", "run", "./interop"], ROOT / "go")]
     report = Report()
     rng = random.Random(arguments.seed)  # noqa: S311
     try:
-        cross_signing(agents, report, rng, arguments.rounds)
-        cross_key_signing(agents, report, rng, arguments.rounds)
+        cross_signing(agents, emitters, report, rng, arguments.rounds)
+        cross_key_signing(agents, emitters, report, rng, arguments.rounds)
         differential_verify(agents, report, rng, arguments.rounds)
-        differential_domain(agents, report, rng, arguments.rounds)
+        differential_domain(agents, emitters, report, rng, arguments.rounds)
         with tempfile.TemporaryDirectory() as folder:
             sqlite_url = f"sqlite:{Path(folder) / 'interop.db'}"
             shared_store(agents, report, sqlite_url)
@@ -805,7 +816,7 @@ def main() -> int:
         else:
             print("Sin OMNIWEBHOOK_PG_URL: no se prueban las tablas compartidas en PostgreSQL.")
     finally:
-        for agent in agents:
+        for agent in emitters:
             agent.close()
 
     for failure in report.failures[: arguments.show]:
