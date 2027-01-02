@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/PabloAlaniz/omniwebhook/compare/v0.6.0...v0.7.0) (2027-01-02)
+
+
+### Features
+
+* un paquete de Go para emitir ([#58](https://github.com/PabloAlaniz/omniwebhook/issues/58)) ([e60168c](https://github.com/PabloAlaniz/omniwebhook/commit/e60168c88eb84462e9a9a18c544a9e841622851e))
+
 ## [0.6.0](https://github.com/PabloAlaniz/omniwebhook/compare/v0.5.0...v0.6.0) (2026-12-18)
 
 
