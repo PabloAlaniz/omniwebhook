@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/PabloAlaniz/omniwebhook/compare/v0.7.0...v0.8.0) (2027-01-02)
+
+
+### Features
+
+* las IPv6 que llevan una IPv4 adentro se bloquean enteras ([#60](https://github.com/PabloAlaniz/omniwebhook/issues/60)) ([04e423d](https://github.com/PabloAlaniz/omniwebhook/commit/04e423d0a8abe1463ede04b6537cdd4731372132))
+
 ## [0.7.0](https://github.com/PabloAlaniz/omniwebhook/compare/v0.6.0...v0.7.0) (2027-01-02)
 
 
